@@ -286,22 +286,17 @@ def build_context_for_school(
 ) -> Tuple[str, List[RegulationSection]]:
     """
     선택한 대학원에 맞춰 AI에게 전달할 규정 본문을 구성합니다.
-    - 단일 대학원 선택 시: [대학원 학칙] + [해당 대학원 시행세칙 전체] + [공통 부속 규정]
-    - '전체 비교' 선택 시: [대학원 학칙] + [일반/특수대학원 13곳 중 질문 관련 조항 + 부칙]
-      (서버 응답 속도와 정확도를 동시에 지키기 위해 핵심 쪽만 압축 전달)
+    ※ 우선순위: [1순위] 선택한 대학원의 학칙시행세칙 (세부 기준 최우선)
+               → [보조] 질문 관련 부속 규정 (장학/연계/통합)
+               → [2순위] 대학원 학칙 (상위 기본 규정 참고용)
     """
     chosen: List[RegulationSection] = []
-
-    if "대학원 학칙" in sections:
-        chosen.append(sections["대학원 학칙"])
 
     if selected_school == "전체 비교":
         keywords = _expand_query_keywords(question)
         parts = []
-        if "대학원 학칙" in sections:
-            sec = sections["대학원 학칙"]
-            parts.append(f"====================\n[규정 구분: {sec.title}]\n====================\n{sec.full_text}")
 
+        # 1순위: 각 대학원별 학칙시행세칙 우선 배치
         for school in ["일반대학원", *SPECIAL_GRAD_SCHOOLS]:
             if school not in sections:
                 continue
@@ -312,7 +307,6 @@ def build_context_for_school(
             for pno, txt in sec.pages:
                 if not keywords or "부칙" in txt or any(kw in txt for kw in keywords):
                     selected_pages.append((pno, txt))
-            # 일치하는 쪽이 너무 적으면 앞/뒤 요약 쪽 포함
             if not selected_pages:
                 selected_pages = sec.pages[:3]
             # 대학원당 최대 3쪽 이내로 정리하여 Vercel에서도 빠른 응답 속도 확보
@@ -330,23 +324,35 @@ def build_context_for_school(
                 for pno, txt in selected_pages
             ]
             parts.append(
-                f"====================\n[규정 구분: {sec.title}]\n====================\n"
+                f"====================\n[1순위 · 세부 시행세칙: {sec.title}]\n====================\n"
                 + "\n\n".join(chunks)
             )
 
+        # 보조: 질문 관련 부속 규정
         for common_key in ["장학금 지급규정", "학·석사 연계과정 운영 규정", "석·박사 통합과정 운영 규정"]:
             if common_key in sections:
                 sec = sections[common_key]
                 if any(kw in sec.title or any(kw in t for _, t in sec.pages) for kw in keywords):
                     chosen.append(sec)
-                    parts.append(f"====================\n[규정 구분: {sec.title}]\n====================\n{sec.full_text}")
+                    parts.append(f"====================\n[세부 부속 규정: {sec.title}]\n====================\n{sec.full_text}")
+
+        # 2순위: 상위 기본 규정(대학원 학칙)은 참고용으로 뒤에 배치
+        if "대학원 학칙" in sections:
+            sec = sections["대학원 학칙"]
+            chosen.append(sec)
+            parts.append(f"====================\n[2순위 · 상위 기본 규정(참고): {sec.title}]\n====================\n{sec.full_text}")
 
         return "\n\n".join(parts), chosen
 
-    # 단일 대학원 선택: 대학원 학칙 + 해당 대학원 시행세칙 전체 + 질문 관련 부속 규정
+    # 단일 대학원 선택:
+    # 1순위) 선택한 대학원의 학칙시행세칙 전체
+    parts = []
     if selected_school in sections:
-        chosen.append(sections[selected_school])
+        sec = sections[selected_school]
+        chosen.append(sec)
+        parts.append(f"====================\n[1순위 · 최우선 세부 규정: {sec.title}]\n====================\n{sec.full_text}")
 
+    # 1.5순위) 질문과 직접 관련된 세부 부속 규정
     q_lower = question.lower()
     conditional_commons = [
         ("장학금 지급규정", ["장학", "감면", "등록금", "성적", "평점"]),
@@ -355,15 +361,21 @@ def build_context_for_school(
     ]
     for common_key, triggers in conditional_commons:
         if common_key in sections and (not q_lower or any(t in q_lower for t in triggers)):
-            chosen.append(sections[common_key])
+            sec = sections[common_key]
+            chosen.append(sec)
+            parts.append(f"====================\n[세부 부속 규정: {sec.title}]\n====================\n{sec.full_text}")
 
     if "기타 공통 규정" in sections:
-        chosen.append(sections["기타 공통 규정"])
+        sec = sections["기타 공통 규정"]
+        chosen.append(sec)
+        parts.append(f"====================\n[기타 참고 규정: {sec.title}]\n====================\n{sec.full_text}")
 
-    parts = [
-        f"====================\n[규정 구분: {sec.title}]\n====================\n{sec.full_text}"
-        for sec in chosen
-    ]
+    # 2순위) 상위 기본 규정(대학원 학칙)은 시행세칙에 없는 공통 사항 확인용으로 뒤에 배치
+    if "대학원 학칙" in sections:
+        sec = sections["대학원 학칙"]
+        chosen.append(sec)
+        parts.append(f"====================\n[2순위 · 상위 기본 규정(참고): {sec.title}]\n====================\n{sec.full_text}")
+
     return "\n\n".join(parts), chosen
 
 
