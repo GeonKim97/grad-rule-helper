@@ -1,10 +1,8 @@
 """
-규정 문서(PDF, TXT, MD)를 읽고 대학원별로 깔끔하게 정리해 주는 모듈입니다.
-비유하자면, 책장에 꽂힌 두꺼운 학칙·시행세칙 규정집에서
-필요한 대학원 쪽만 빠르게 찾아 펼쳐 주는 '사서 선생님' 역할을 합니다.
-
-※ 웹 배포(Vercel)에서도 0.01초 만에 규정을 불러올 수 있도록
-   미리 정리된 빠른 색인 파일(data/regulations_cache.json)을 함께 지원합니다.
+학사 규정(학칙·시행세칙) 및 입학 모집요강 문서를 읽고
+대학원별·전형별로 깔끔하게 정리해 주는 모듈입니다.
+비유하자면, 책장에 꽂힌 [학사 규정집]과 [입학 모집요강]에서
+필요한 쪽만 빠르게 찾아 펼쳐 주는 '사서 선생님' 역할을 합니다.
 """
 
 from __future__ import annotations
@@ -39,6 +37,12 @@ GRAD_SCHOOL_OPTIONS: List[str] = [
     *SPECIAL_GRAD_SCHOOLS,
 ]
 
+ADMISSION_TRACK_OPTIONS: List[str] = [
+    "전체 (내국인+외국인)",
+    "내국인 신(편)입생",
+    "외국인 전형",
+]
+
 # '전체 비교' 질문 시 빠른 핵심 발췌를 돕는 일상어 -> 규정어 보조 키워드
 SYNONYM_GROUPS: List[List[str]] = [
     ["논문", "학점", "대체", "비논문", "졸업", "학위수여", "청구논문", "추가학점", "이수학점"],
@@ -48,12 +52,13 @@ SYNONYM_GROUPS: List[List[str]] = [
     ["장학", "장학금", "성적", "감면", "지급"],
     ["외국어", "종합시험", "면제", "자격시험", "영어", "어학"],
     ["연계", "통합", "석박사", "학석사"],
+    ["입학", "원서", "전형", "일정", "면접", "실기", "제출서류", "전형료", "모집", "외국인"],
 ]
 
 
 @dataclass
 class RegulationSection:
-    """대학원별 또는 공통 규정 한 묶음의 정보"""
+    """대학원별 또는 공통 규정/입학요강 한 묶음의 정보"""
 
     key: str
     title: str
@@ -125,13 +130,97 @@ def _guess_key_from_filename(filename: str) -> Tuple[str, str]:
     return "기타 공통 규정", stem
 
 
+def _guess_admission_key(filename: str) -> Tuple[str, str]:
+    """입학 모집요강 파일 이름에서 전형 구분을 판별합니다."""
+    stem = Path(filename).stem
+    if "외국인" in stem:
+        return "외국인 전형", stem
+    return "내국인 신(편)입생", stem
+
+
+def _list_doc_files(directory: Path) -> List[Path]:
+    if not directory.exists():
+        return []
+    return sorted(
+        p
+        for p in directory.iterdir()
+        if p.is_file() and p.suffix.lower() in {".pdf", ".txt", ".md"} and not p.name.startswith(".")
+    )
+
+
+def _read_plain_or_pdf_pages(file_path: Path) -> List[Tuple[int, str]]:
+    suffix = file_path.suffix.lower()
+    pages: List[Tuple[int, str]] = []
+    if suffix == ".pdf":
+        try:
+            reader = PdfReader(str(file_path))
+        except Exception:
+            return pages
+        for idx, page in enumerate(reader.pages):
+            txt = (page.extract_text() or "").strip()
+            if txt:
+                pages.append((idx + 1, txt))
+    else:
+        try:
+            txt = file_path.read_text(encoding="utf-8").strip()
+        except UnicodeDecodeError:
+            txt = file_path.read_text(encoding="cp949", errors="ignore").strip()
+        if txt:
+            pages.append((1, txt))
+    return pages
+
+
+def _save_sections_cache(
+    cache_path: Path,
+    sections: Dict[str, RegulationSection],
+    loaded_files: List[str],
+) -> None:
+    payload = {
+        "loaded_files": loaded_files,
+        "sections": [
+            {
+                "key": sec.key,
+                "title": sec.title,
+                "source_file": sec.source_file,
+                "pages": [[pno, txt] for pno, txt in sec.pages],
+            }
+            for sec in sections.values()
+        ],
+    }
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    cache_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+
+
+def _try_load_sections_cache(
+    source_dir: Path,
+    cache_path: Path | None,
+) -> Tuple[Dict[str, RegulationSection], List[str]] | None:
+    if cache_path is None or not cache_path.exists():
+        return None
+    try:
+        cached = json.loads(cache_path.read_text(encoding="utf-8"))
+        cached_files = cached.get("loaded_files", [])
+        current_files = [p.name for p in _list_doc_files(source_dir)]
+        if not current_files or current_files == cached_files:
+            sections: Dict[str, RegulationSection] = {}
+            for item in cached.get("sections", []):
+                sec = RegulationSection(
+                    key=item["key"],
+                    title=item["title"],
+                    source_file=item["source_file"],
+                    pages=[(int(p[0]), str(p[1])) for p in item.get("pages", [])],
+                )
+                sections[sec.key] = sec
+            return sections, cached_files
+    except Exception:
+        return None
+    return None
+
+
 def parse_regulations_from_files(regulations_dir: Path) -> Tuple[Dict[str, RegulationSection], List[str]]:
-    """PDF/TXT/MD 원본 파일들을 직접 읽어 대학원별 섹션으로 나눕니다."""
+    """data/regulations/ 폴더의 학칙·시행세칙 파일들을 대학원별 섹션으로 나눕니다."""
     sections: Dict[str, RegulationSection] = {}
     loaded_files: List[str] = []
-
-    if not regulations_dir.exists():
-        return sections, loaded_files
 
     def add_page(key: str, title: str, source_file: str, page_no: int, text: str) -> None:
         cleaned = text.strip()
@@ -146,17 +235,9 @@ def parse_regulations_from_files(regulations_dir: Path) -> Tuple[Dict[str, Regul
             )
         sections[key].pages.append((page_no, cleaned))
 
-    target_files = sorted(
-        p
-        for p in regulations_dir.iterdir()
-        if p.is_file() and p.suffix.lower() in {".pdf", ".txt", ".md"} and not p.name.startswith(".")
-    )
-
-    for file_path in target_files:
-        suffix = file_path.suffix.lower()
+    for file_path in _list_doc_files(regulations_dir):
         loaded_files.append(file_path.name)
-
-        if suffix == ".pdf":
+        if file_path.suffix.lower() == ".pdf":
             try:
                 reader = PdfReader(str(file_path))
             except Exception:
@@ -184,88 +265,66 @@ def parse_regulations_from_files(regulations_dir: Path) -> Tuple[Dict[str, Regul
                 for idx, txt in enumerate(page_texts):
                     add_page(key, title, file_path.name, idx + 1, txt)
         else:
-            try:
-                txt = file_path.read_text(encoding="utf-8")
-            except UnicodeDecodeError:
-                txt = file_path.read_text(encoding="cp949", errors="ignore")
             key, title = _guess_key_from_filename(file_path.name)
-            add_page(key, title, file_path.name, 1, txt)
+            for pno, txt in _read_plain_or_pdf_pages(file_path):
+                add_page(key, title, file_path.name, pno, txt)
 
     return sections, loaded_files
-
-
-def save_regulations_cache(
-    cache_path: Path,
-    sections: Dict[str, RegulationSection],
-    loaded_files: List[str],
-) -> None:
-    """파싱 결과를 빠른 JSON 색인 파일로 저장합니다."""
-    payload = {
-        "loaded_files": loaded_files,
-        "sections": [
-            {
-                "key": sec.key,
-                "title": sec.title,
-                "source_file": sec.source_file,
-                "pages": [[pno, txt] for pno, txt in sec.pages],
-            }
-            for sec in sections.values()
-        ],
-    }
-    cache_path.parent.mkdir(parents=True, exist_ok=True)
-    cache_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
 
 
 def load_regulation_sections(
     regulations_dir: Path,
     cache_path: Path | None = None,
 ) -> Tuple[Dict[str, RegulationSection], List[str]]:
-    """
-    빠른 색인 파일(regulations_cache.json)이 최신 상태이면 즉시 읽고,
-    없거나 새 규정 파일이 추가되었으면 원본 PDF/TXT를 다시 읽어옵니다.
-    """
-    if cache_path is not None and cache_path.exists():
-        # 원본 파일 목록이 캐시와 같으면 초고속 로드 (Vercel 콜드스타트 0.01초)
-        try:
-            cached = json.loads(cache_path.read_text(encoding="utf-8"))
-            cached_files = cached.get("loaded_files", [])
-            current_files = (
-                sorted(
-                    p.name
-                    for p in regulations_dir.iterdir()
-                    if p.is_file()
-                    and p.suffix.lower() in {".pdf", ".txt", ".md"}
-                    and not p.name.startswith(".")
-                )
-                if regulations_dir.exists()
-                else []
-            )
-            if not current_files or current_files == cached_files:
-                sections: Dict[str, RegulationSection] = {}
-                for item in cached.get("sections", []):
-                    sec = RegulationSection(
-                        key=item["key"],
-                        title=item["title"],
-                        source_file=item["source_file"],
-                        pages=[(int(p[0]), str(p[1])) for p in item.get("pages", [])],
-                    )
-                    sections[sec.key] = sec
-                return sections, cached_files
-        except Exception:
-            pass
+    cached = _try_load_sections_cache(regulations_dir, cache_path)
+    if cached is not None:
+        return cached
 
     sections, loaded_files = parse_regulations_from_files(regulations_dir)
     if cache_path is not None and sections:
         try:
-            save_regulations_cache(cache_path, sections, loaded_files)
+            _save_sections_cache(cache_path, sections, loaded_files)
         except OSError:
-            # Vercel 등 읽기 전용 서버에서는 캐시 쓰기를 건너뜀
+            pass
+    return sections, loaded_files
+
+
+def load_admission_sections(
+    admissions_dir: Path,
+    cache_path: Path | None = None,
+) -> Tuple[Dict[str, RegulationSection], List[str]]:
+    """data/admissions/ 폴더의 입학 모집요강 파일들을 전형별로 불러옵니다."""
+    cached = _try_load_sections_cache(admissions_dir, cache_path)
+    if cached is not None:
+        return cached
+
+    sections: Dict[str, RegulationSection] = {}
+    loaded_files: List[str] = []
+
+    for file_path in _list_doc_files(admissions_dir):
+        loaded_files.append(file_path.name)
+        pages = _read_plain_or_pdf_pages(file_path)
+        if not pages:
+            continue
+        track_key, title = _guess_admission_key(file_path.name)
+        # 같은 전형 파일이 여러 개여도 모두 보존되도록 고유 키 부여
+        sec_key = track_key if track_key not in sections else f"{track_key}::{file_path.stem}"
+        sections[sec_key] = RegulationSection(
+            key=sec_key,
+            title=title,
+            source_file=file_path.name,
+            pages=pages,
+        )
+
+    if cache_path is not None and sections:
+        try:
+            _save_sections_cache(cache_path, sections, loaded_files)
+        except OSError:
             pass
     return sections, loaded_files
 
 
 def _expand_query_keywords(question: str) -> List[str]:
-    """질문에서 핵심 단어를 뽑고 관련 규정 동의어를 함께 묶어줍니다."""
     tokens = [t for t in re.findall(r"[가-힣A-Za-z0-9]{2,}", question) if len(t) >= 2]
     stopwords = {"있나요", "인가요", "가능한가요", "여부", "관련", "안내", "어떻게", "무엇", "대신", "할수"}
     keywords = [t for t in tokens if t not in stopwords]
@@ -285,7 +344,7 @@ def build_context_for_school(
     question: str = "",
 ) -> Tuple[str, List[RegulationSection]]:
     """
-    선택한 대학원에 맞춰 AI에게 전달할 규정 본문을 구성합니다.
+    학사 규정 본문을 구성합니다.
     ※ 우선순위: [1순위] 선택한 대학원의 학칙시행세칙 (세부 기준 최우선)
                → [보조] 질문 관련 부속 규정 (장학/연계/통합)
                → [2순위] 대학원 학칙 (상위 기본 규정 참고용)
@@ -296,7 +355,6 @@ def build_context_for_school(
         keywords = _expand_query_keywords(question)
         parts = []
 
-        # 1순위: 각 대학원별 학칙시행세칙 우선 배치
         for school in ["일반대학원", *SPECIAL_GRAD_SCHOOLS]:
             if school not in sections:
                 continue
@@ -309,7 +367,6 @@ def build_context_for_school(
                     selected_pages.append((pno, txt))
             if not selected_pages:
                 selected_pages = sec.pages[:3]
-            # 대학원당 최대 3쪽 이내로 정리하여 Vercel에서도 빠른 응답 속도 확보
             if len(selected_pages) > 3:
                 scored = sorted(
                     selected_pages,
@@ -328,7 +385,6 @@ def build_context_for_school(
                 + "\n\n".join(chunks)
             )
 
-        # 보조: 질문 관련 부속 규정
         for common_key in ["장학금 지급규정", "학·석사 연계과정 운영 규정", "석·박사 통합과정 운영 규정"]:
             if common_key in sections:
                 sec = sections[common_key]
@@ -336,7 +392,6 @@ def build_context_for_school(
                     chosen.append(sec)
                     parts.append(f"====================\n[세부 부속 규정: {sec.title}]\n====================\n{sec.full_text}")
 
-        # 2순위: 상위 기본 규정(대학원 학칙)은 참고용으로 뒤에 배치
         if "대학원 학칙" in sections:
             sec = sections["대학원 학칙"]
             chosen.append(sec)
@@ -344,15 +399,12 @@ def build_context_for_school(
 
         return "\n\n".join(parts), chosen
 
-    # 단일 대학원 선택:
-    # 1순위) 선택한 대학원의 학칙시행세칙 전체
     parts = []
     if selected_school in sections:
         sec = sections[selected_school]
         chosen.append(sec)
         parts.append(f"====================\n[1순위 · 최우선 세부 규정: {sec.title}]\n====================\n{sec.full_text}")
 
-    # 1.5순위) 질문과 직접 관련된 세부 부속 규정
     q_lower = question.lower()
     conditional_commons = [
         ("장학금 지급규정", ["장학", "감면", "등록금", "성적", "평점"]),
@@ -370,12 +422,41 @@ def build_context_for_school(
         chosen.append(sec)
         parts.append(f"====================\n[기타 참고 규정: {sec.title}]\n====================\n{sec.full_text}")
 
-    # 2순위) 상위 기본 규정(대학원 학칙)은 시행세칙에 없는 공통 사항 확인용으로 뒤에 배치
     if "대학원 학칙" in sections:
         sec = sections["대학원 학칙"]
         chosen.append(sec)
         parts.append(f"====================\n[2순위 · 상위 기본 규정(참고): {sec.title}]\n====================\n{sec.full_text}")
 
+    return "\n\n".join(parts), chosen
+
+
+def build_context_for_admission(
+    admission_sections: Dict[str, RegulationSection],
+    admission_track: str = "전체 (내국인+외국인)",
+) -> Tuple[str, List[RegulationSection]]:
+    """선택한 입학 전형(전체 / 내국인 신·편입생 / 외국인 전형)에 맞춰 모집요강 본문을 구성합니다."""
+    chosen: List[RegulationSection] = []
+    for key, sec in admission_sections.items():
+        if admission_track == "내국인 신(편)입생":
+            if key.startswith("내국인"):
+                chosen.append(sec)
+        elif admission_track == "외국인 전형":
+            if key.startswith("외국인"):
+                chosen.append(sec)
+        else:
+            chosen.append(sec)
+
+    # 일치하는 전형이 없으면 전체 요강 사용
+    if not chosen:
+        chosen = list(admission_sections.values())
+
+    # 내국인 요강 -> 외국인 요강 순으로 보기 좋게 정렬
+    chosen.sort(key=lambda s: (1 if "외국인" in s.title else 0, s.title))
+
+    parts = [
+        f"====================\n[입학 모집요강: {sec.title}]\n====================\n{sec.full_text}"
+        for sec in chosen
+    ]
     return "\n\n".join(parts), chosen
 
 
@@ -387,11 +468,13 @@ def extract_matching_original_clauses(
 ) -> List[Dict[str, str]]:
     """
     [근거 조항 원문 펼쳐보기]에서 실제 PDF 원문을 그대로 대조할 수 있도록
-    언급된 조항 번호(예: 제24조, 부칙)나 검색어가 포함된 실제 원문 단락을 찾아 반환합니다.
+    언급된 조항 번호(예: 제24조, 부칙), 입학요강 항목명(예: 전형일정, 제출서류),
+    또는 검색어가 포함된 실제 원문 단락을 찾아 반환합니다.
     """
     results: List[Dict[str, str]] = []
     seen = set()
 
+    # 1) 학칙·시행세칙 조항 패턴 추출
     patterns: List[str] = []
     for item in article_numbers:
         for m in re.findall(r"제\s*\d+\s*조(?:의\s*\d+)?|부\s*칙", item):
@@ -399,11 +482,24 @@ def extract_matching_original_clauses(
             if compact not in patterns:
                 patterns.append(compact)
 
+    # 2) 입학요강 항목명(예: 전형일정, 지원자격, 제출서류, 장학제도 등)도 함께 매칭 후보로 추가
+    topic_hints: List[str] = []
+    for item in article_numbers:
+        for tok in re.findall(r"[가-힣]{2,}", item):
+            if tok not in {"관련", "조항", "항목", "안내", "대학원", "모집요강"} and tok not in topic_hints:
+                topic_hints.append(tok)
+
     kw = keyword.strip()
 
     for sec in target_sections:
         for page_no, page_text in sec.pages:
-            blocks = re.split(r"(?=(?:^|\n)\s*(?:제\s*\d+\s*조(?:의\s*\d+)?|부\s*칙))", page_text)
+            # 조항이 있는 문서는 조항 단위로, 입학요강처럼 조항이 없는 문서는 쪽 단위로 분리
+            has_articles = bool(re.search(r"(?:^|\n)\s*제\s*\d+\s*조", page_text))
+            blocks = (
+                re.split(r"(?=(?:^|\n)\s*(?:제\s*\d+\s*조(?:의\s*\d+)?|부\s*칙))", page_text)
+                if has_articles
+                else [page_text]
+            )
             for block in blocks:
                 cleaned = block.strip()
                 if len(cleaned) < 10:
@@ -414,11 +510,16 @@ def extract_matching_original_clauses(
                 if kw:
                     if kw in cleaned:
                         matched_label = f"검색어 '{kw}'"
-                elif patterns:
+                else:
                     for pat in patterns:
                         if pat in compact_block:
                             matched_label = pat
                             break
+                    if not matched_label and not has_articles:
+                        for hint in topic_hints:
+                            if hint in cleaned:
+                                matched_label = hint
+                                break
 
                 if matched_label:
                     uid = (sec.title, page_no, cleaned[:60])
