@@ -58,7 +58,7 @@ ADMISSION_YEAR_OPTIONS: List[str] = [
 ]
 
 # Vercel이 자동으로 인식하는 최상위 FastAPI 앱 변수
-app = FastAPI(title="대학원 학사 AI 어이스턴스")
+app = FastAPI(title="대학원 학사 AI 어시스턴스")
 
 # 메모리 캐시 (규정 문서를 한 번만 불러와 빠르게 재사용)
 _REGULATION_CACHE = None
