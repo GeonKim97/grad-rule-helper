@@ -627,6 +627,55 @@
       border-bottom: 2px solid #cddbf0;
     }
     tr:hover td { background: #f8fbff; }
+    tr.editing-row td { background: var(--suwon-gold-soft) !important; }
+
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn-mini {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--suwon-navy);
+      transition: all 0.14s;
+    }
+    .btn-mini:hover {
+      background: var(--suwon-navy-soft);
+      border-color: var(--suwon-navy);
+    }
+    .btn-mini.danger {
+      color: var(--red);
+      border-color: #fecaca;
+    }
+    .btn-mini.danger:hover {
+      background: var(--red-bg);
+      border-color: var(--red);
+    }
+
+    .edit-panel {
+      background: #fdfcf7;
+      border: 1px solid #ead89b;
+      border-left: 5px solid var(--suwon-gold-deep);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .edit-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 11px;
+      font-weight: 800;
+      color: var(--suwon-navy);
+      font-size: 0.94rem;
+    }
 
     .privacy-note {
       font-size: 0.8rem;
@@ -807,9 +856,14 @@
 
           <!-- 탭 1: 2. 상담 메모 -->
           <div id="panelMemo" class="tab-panel" role="tabpanel">
+            <div class="form-group">
+              <label for="memoCounselor">담당 상담원 (응대 직원)</label>
+              <input type="text" id="memoCounselor" placeholder="예: 김교학 (한 번 입력하면 다음 상담에도 유지됩니다)" />
+            </div>
+
             <div class="grid-2 form-group">
               <div>
-                <label for="memoName">상담자 이름 (가명 권장)</label>
+                <label for="memoName">민원인(학생) 이름 (가명 권장)</label>
                 <input type="text" id="memoName" placeholder="예: 김가상" />
               </div>
               <div>
@@ -859,11 +913,77 @@
 
           <!-- 탭 2: 상담 목록 -->
           <div id="panelList" class="tab-panel hidden" role="tabpanel">
+            <!-- 선택한 상담 내역 수정 패널 -->
+            <div id="editPanel" class="edit-panel hidden">
+              <div class="edit-panel-header">
+                <span>✏️ 선택한 상담 내역 수정</span>
+                <button id="cancelEditTopBtn" class="btn-mini" type="button">닫기</button>
+              </div>
+              <div class="grid-2 form-group">
+                <div>
+                  <label for="editTimestamp">상담일시</label>
+                  <input type="text" id="editTimestamp" />
+                </div>
+                <div>
+                  <label for="editCounselor">담당 상담원</label>
+                  <input type="text" id="editCounselor" placeholder="예: 김교학" />
+                </div>
+              </div>
+              <div class="grid-2 form-group">
+                <div>
+                  <label for="editSchool">대학원 구분</label>
+                  <input type="text" id="editSchool" />
+                </div>
+                <div>
+                  <label for="editYear">입학년도 / 전형</label>
+                  <input type="text" id="editYear" />
+                </div>
+              </div>
+              <div class="grid-2 form-group">
+                <div>
+                  <label for="editName">민원인(학생) 이름</label>
+                  <input type="text" id="editName" />
+                </div>
+                <div>
+                  <label for="editStudentId">가상 학번</label>
+                  <input type="text" id="editStudentId" />
+                </div>
+              </div>
+              <div class="grid-2 form-group">
+                <div>
+                  <label for="editDept">학과 / 전공</label>
+                  <input type="text" id="editDept" />
+                </div>
+                <div>
+                  <label for="editCitations">근거 조항 / 출처</label>
+                  <input type="text" id="editCitations" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="editQuestion">질문 내용</label>
+                <input type="text" id="editQuestion" />
+              </div>
+              <div class="form-group">
+                <label for="editSummary">답변 요약</label>
+                <textarea id="editSummary"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="editNotes">특이사항</label>
+                <textarea id="editNotes"></textarea>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button id="saveEditBtn" class="btn btn-primary" type="button">💾 수정 저장</button>
+                <button id="cancelEditBtn" class="btn btn-secondary" type="button">취소</button>
+              </div>
+            </div>
+
+            <div id="listAlert" class="hidden" style="margin-top: 0; margin-bottom: 12px;"></div>
+
             <div class="history-toolbar">
               <input
                 type="text"
                 id="historyFilter"
-                placeholder="이름, 대학원, 학과, 키워드로 상담 목록 찾기..."
+                placeholder="담당자, 이름, 대학원, 학과, 키워드로 상담 목록 찾기..."
               />
               <button id="downloadCsvBtn" class="btn btn-success" type="button">📥 CSV 다운로드</button>
             </div>
@@ -872,11 +992,13 @@
               <table>
                 <thead>
                   <tr>
+                    <th>관리</th>
                     <th>상담일시</th>
+                    <th>담당상담원</th>
                     <th>대학원구분</th>
                     <th>입학년도/전형</th>
                     <th>가상학번</th>
-                    <th>상담자이름</th>
+                    <th>민원인(학생)</th>
                     <th>학과</th>
                     <th>질문내용</th>
                     <th>답변요약</th>
@@ -899,8 +1021,9 @@
 
   <script>
     const STORAGE_KEY = "grad_rule_helper_consultations_v1";
+    const COUNSELOR_KEY = "grad_rule_helper_last_counselor_v1";
     const COLUMNS = [
-      "상담일시", "대학원구분", "입학년도", "가상학번",
+      "상담일시", "담당상담원", "대학원구분", "입학년도", "가상학번",
       "상담자이름", "학과", "질문내용", "답변요약", "근거조항", "특이사항"
     ];
 
@@ -908,6 +1031,7 @@
     let quickQuestionsByScope = { academic: [], admission: [], all: [] };
     let lastSearchData = null;
     let consultations = [];
+    let editingIndex = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -1017,9 +1141,18 @@
       }
 
       try {
+        const lastCounselor = localStorage.getItem(COUNSELOR_KEY);
+        if (lastCounselor) $("memoCounselor").value = lastCounselor;
+
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          consultations = JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          // 기존에 저장된 데이터에도 담당상담원 필드가 자연스럽게 호환되도록 보정
+          consultations = (parsed || []).map((row) => {
+            const normalized = {};
+            COLUMNS.forEach((col) => { normalized[col] = row[col] || ""; });
+            return normalized;
+          });
         } else {
           const res = await fetch("/api/consultations");
           const data = await res.json();
@@ -1206,13 +1339,18 @@
     }
 
     async function saveMemo() {
+      const counselor = $("memoCounselor").value.trim();
       const name = $("memoName").value.trim();
       const summary = $("memoSummary").value.trim();
       const notes = $("memoNotes").value.trim();
 
       if (!name && !summary && !notes) {
-        showBanner("saveAlert", "error", "상담자 이름이나 상담 내용을 한 가지 이상 입력해 주세요.");
+        showBanner("saveAlert", "error", "민원인 이름이나 상담 내용을 한 가지 이상 입력해 주세요.");
         return;
+      }
+
+      if (counselor) {
+        localStorage.setItem(COUNSELOR_KEY, counselor);
       }
 
       const now = new Date();
@@ -1225,6 +1363,7 @@
 
       const payload = {
         상담일시: timestamp,
+        담당상담원: counselor || "미입력",
         대학원구분: $("memoSchool").value.trim() || (lastSearchData ? lastSearchData.school : $("schoolSelect").value),
         입학년도: yearOrTrack,
         가상학번: $("memoStudentId").value.trim() || "미입력",
@@ -1248,33 +1387,137 @@
 
       consultations.unshift(payload);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
+      closeEditPanel();
       renderHistoryTable();
 
       $("memoName").value = "";
       $("memoStudentId").value = "";
       $("memoDept").value = "";
       $("memoNotes").value = "";
-      showBanner("saveAlert", "success", "상담 내역이 저장되었습니다! 오른쪽 위 [상담 목록] 탭에서 확인하실 수 있어요.");
+      showBanner("saveAlert", "success", "상담 내역이 저장되었습니다! 오른쪽 위 [상담 목록] 탭에서 확인·수정하실 수 있어요.");
+    }
+
+    async function syncAllToServer() {
+      try {
+        await fetch("/api/consultations", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rows: consultations }),
+        });
+      } catch (err) {
+        // Vercel 읽기 전용 환경에서도 브라우저 저장소 기준으로 정상 동작
+      }
+    }
+
+    function openEditPanel(index) {
+      const row = consultations[index];
+      if (!row) return;
+      editingIndex = index;
+      $("editTimestamp").value = row["상담일시"] || "";
+      $("editCounselor").value = row["담당상담원"] || "";
+      $("editSchool").value = row["대학원구분"] || "";
+      $("editYear").value = row["입학년도"] || "";
+      $("editName").value = row["상담자이름"] || "";
+      $("editStudentId").value = row["가상학번"] || "";
+      $("editDept").value = row["학과"] || "";
+      $("editQuestion").value = row["질문내용"] || "";
+      $("editSummary").value = row["답변요약"] || "";
+      $("editCitations").value = row["근거조항"] || "";
+      $("editNotes").value = row["특이사항"] || "";
+
+      hideBanner("listAlert");
+      $("editPanel").classList.remove("hidden");
+      renderHistoryTable();
+      $("editPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function closeEditPanel() {
+      editingIndex = null;
+      $("editPanel").classList.add("hidden");
+    }
+
+    async function saveEditedRow() {
+      if (editingIndex === null || !consultations[editingIndex]) return;
+
+      const updated = {
+        상담일시: $("editTimestamp").value.trim(),
+        담당상담원: $("editCounselor").value.trim() || "미입력",
+        대학원구분: $("editSchool").value.trim(),
+        입학년도: $("editYear").value.trim(),
+        가상학번: $("editStudentId").value.trim() || "미입력",
+        상담자이름: $("editName").value.trim() || "미입력",
+        학과: $("editDept").value.trim() || "미입력",
+        질문내용: $("editQuestion").value.trim(),
+        답변요약: $("editSummary").value.trim(),
+        근거조항: $("editCitations").value.trim(),
+        특이사항: $("editNotes").value.trim(),
+      };
+
+      consultations[editingIndex] = updated;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
+      await syncAllToServer();
+
+      closeEditPanel();
+      renderHistoryTable();
+      showBanner("listAlert", "success", "선택한 상담 내역이 깔끔하게 수정되었습니다!");
+    }
+
+    async function deleteRow(index) {
+      if (!consultations[index]) return;
+      const target = consultations[index];
+      const label = target["상담자이름"] || target["질문내용"] || "선택한 항목";
+      if (!confirm(`'${label}' 상담 내역을 목록에서 삭제할까요?`)) return;
+
+      consultations.splice(index, 1);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
+      await syncAllToServer();
+
+      if (editingIndex === index) {
+        closeEditPanel();
+      } else if (editingIndex !== null && editingIndex > index) {
+        editingIndex -= 1;
+      }
+      renderHistoryTable();
+      showBanner("listAlert", "info", "상담 내역이 삭제되었습니다.");
     }
 
     function renderHistoryTable() {
       const kw = $("historyFilter").value.trim().toLowerCase();
-      const filtered = kw
-        ? consultations.filter((row) =>
-            COLUMNS.some((col) => String(row[col] || "").toLowerCase().includes(kw))
-          )
-        : consultations;
+      const entries = consultations
+        .map((row, idx) => ({ row, idx }))
+        .filter(({ row }) =>
+          !kw || COLUMNS.some((col) => String(row[col] || "").toLowerCase().includes(kw))
+        );
 
       $("historyCountPill").textContent = String(consultations.length);
       const tbody = $("historyBody");
-      if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:#64748b; padding:24px;">저장된 상담 목록이 없습니다.</td></tr>';
+      if (!entries.length) {
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; color:#64748b; padding:24px;">저장된 상담 목록이 없습니다.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = filtered
-        .map((row) => `<tr>${COLUMNS.map((col) => `<td>${escapeHtml(row[col] || "")}</td>`).join("")}</tr>`)
+      tbody.innerHTML = entries
+        .map(({ row, idx }) => {
+          const rowClass = editingIndex === idx ? ' class="editing-row"' : "";
+          const cells = COLUMNS.map((col) => `<td>${escapeHtml(row[col] || "")}</td>`).join("");
+          return `<tr${rowClass}>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn-mini edit-row-btn" data-idx="${idx}">✏️ 수정</button>
+                <button type="button" class="btn-mini danger delete-row-btn" data-idx="${idx}">삭제</button>
+              </div>
+            </td>
+            ${cells}
+          </tr>`;
+        })
         .join("");
+
+      tbody.querySelectorAll(".edit-row-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openEditPanel(Number(btn.dataset.idx)));
+      });
+      tbody.querySelectorAll(".delete-row-btn").forEach((btn) => {
+        btn.addEventListener("click", () => deleteRow(Number(btn.dataset.idx)));
+      });
     }
 
     function downloadExcelCsv() {
@@ -1320,6 +1563,9 @@
     $("rawVerifyBtn").addEventListener("click", runRawVerify);
     $("applyMemoBtn").addEventListener("click", applyToMemo);
     $("saveMemoBtn").addEventListener("click", saveMemo);
+    $("saveEditBtn").addEventListener("click", saveEditedRow);
+    $("cancelEditBtn").addEventListener("click", () => { closeEditPanel(); renderHistoryTable(); });
+    $("cancelEditTopBtn").addEventListener("click", () => { closeEditPanel(); renderHistoryTable(); });
     $("historyFilter").addEventListener("input", renderHistoryTable);
     $("downloadCsvBtn").addEventListener("click", downloadExcelCsv);
 

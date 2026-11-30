@@ -1,5 +1,5 @@
 """
-상담 메모를 CSV 파일로 읽고 저장하며,
+상담 메모를 CSV 파일로 읽고 저장·수정하며,
 엑셀(Excel)에서 한글이 깨지지 않게 내려받도록 도와주는 모듈입니다.
 (무거운 외부 라이브러리 없이 파이썬 기본 csv 도구만 사용해 Vercel 배포에도 가볍습니다.)
 """
@@ -15,6 +15,7 @@ from typing import Dict, List
 
 COLUMNS: List[str] = [
     "상담일시",
+    "담당상담원",
     "대학원구분",
     "입학년도",
     "가상학번",
@@ -27,6 +28,10 @@ COLUMNS: List[str] = [
 ]
 
 
+def _normalize_row(raw: Dict[str, str]) -> Dict[str, str]:
+    return {col: str(raw.get(col) or "").strip() for col in COLUMNS}
+
+
 def _read_csv_rows(path: Path) -> List[Dict[str, str]]:
     if not path.exists():
         return []
@@ -34,8 +39,7 @@ def _read_csv_rows(path: Path) -> List[Dict[str, str]]:
     with path.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         for raw in reader:
-            row = {col: (raw.get(col) or "").strip() for col in COLUMNS}
-            rows.append(row)
+            rows.append(_normalize_row(raw))
     return rows
 
 
@@ -57,39 +61,36 @@ def load_consultations(sample_path: Path, working_path: Path) -> List[Dict[str, 
     return []
 
 
+def save_all_consultations(working_path: Path, rows: List[Dict[str, str]]) -> None:
+    """
+    수정·삭제된 전체 상담 목록을 로컬 CSV에 반영합니다.
+    Vercel(읽기 전용 파일 시스템)에서는 오류 없이 안전하게 건너뜁니다.
+    """
+    try:
+        working_path.parent.mkdir(parents=True, exist_ok=True)
+        with working_path.open("w", encoding="utf-8-sig", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=COLUMNS)
+            writer.writeheader()
+            for row in rows:
+                writer.writerow(_normalize_row(row))
+    except OSError:
+        pass
+
+
 def append_consultation(
     sample_path: Path,
     working_path: Path,
     record: Dict[str, str],
 ) -> Dict[str, str]:
-    """
-    새 상담 내역 1건을 만듭니다.
-    로컬 PC에서는 data/consultations.csv에도 함께 저장하고,
-    읽기 전용 서버(Vercel)에서는 오류 없이 브라우저 저장소와 연동되도록 새 항목을 반환합니다.
-    """
-    new_row = {
-        "상담일시": record.get("상담일시") or datetime.now().strftime("%Y-%m-%d %H:%M"),
-        "대학원구분": (record.get("대학원구분") or "").strip(),
-        "입학년도": (record.get("입학년도") or "").strip(),
-        "가상학번": (record.get("가상학번") or "").strip(),
-        "상담자이름": (record.get("상담자이름") or "").strip(),
-        "학과": (record.get("학과") or "").strip(),
-        "질문내용": (record.get("질문내용") or "").strip(),
-        "답변요약": (record.get("답변요약") or "").strip(),
-        "근거조항": (record.get("근거조항") or "").strip(),
-        "특이사항": (record.get("특이사항") or "").strip(),
-    }
+    """새 상담 내역 1건을 추가하고 생성된 항목을 반환합니다."""
+    new_row = _normalize_row(record)
+    if not new_row["상담일시"]:
+        new_row["상담일시"] = datetime.now().strftime("%Y-%m-%d %H:%M")
 
     try:
         existing = load_consultations(sample_path, working_path)
-        updated = [new_row, *existing]
-        working_path.parent.mkdir(parents=True, exist_ok=True)
-        with working_path.open("w", encoding="utf-8-sig", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=COLUMNS)
-            writer.writeheader()
-            writer.writerows(updated)
+        save_all_consultations(working_path, [new_row, *existing])
     except OSError:
-        # Vercel 서버리스 환경은 파일 쓰기가 제한되므로 정상 통과 (브라우저에 안전 저장)
         pass
 
     return new_row
@@ -101,5 +102,5 @@ def rows_to_excel_csv_bytes(rows: List[Dict[str, str]]) -> bytes:
     writer = csv.DictWriter(buffer, fieldnames=COLUMNS)
     writer.writeheader()
     for row in rows:
-        writer.writerow({col: (row.get(col) or "") for col in COLUMNS})
+        writer.writerow(_normalize_row(row))
     return buffer.getvalue().encode("utf-8-sig")

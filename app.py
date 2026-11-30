@@ -18,7 +18,12 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from consultations import append_consultation, load_consultations, rows_to_excel_csv_bytes
+from consultations import (
+    append_consultation,
+    load_consultations,
+    rows_to_excel_csv_bytes,
+    save_all_consultations,
+)
 from gemini_helper import ask_regulation_qa, get_api_key_status
 from regulations import (
     ADMISSION_TRACK_OPTIONS,
@@ -119,6 +124,8 @@ class RawVerifyRequest(BaseModel):
 
 
 class ConsultationRequest(BaseModel):
+    상담일시: str = ""
+    담당상담원: str = ""
     대학원구분: str = ""
     입학년도: str = ""
     가상학번: str = ""
@@ -128,6 +135,10 @@ class ConsultationRequest(BaseModel):
     답변요약: str = ""
     근거조항: str = ""
     특이사항: str = ""
+
+
+class SyncConsultationsRequest(BaseModel):
+    rows: List[Dict[str, str]] = []
 
 
 class ExportCsvRequest(BaseModel):
@@ -273,6 +284,13 @@ def save_consultation(req: ConsultationRequest):
         record=req.model_dump(),
     )
     return {"ok": True, "row": new_row}
+
+
+@app.put("/api/consultations")
+def sync_consultations(req: SyncConsultationsRequest):
+    """상담 목록에서 수정·삭제된 내역을 로컬 CSV에 동기화합니다."""
+    save_all_consultations(WORKING_CSV_PATH, req.rows)
+    return {"ok": True, "count": len(req.rows)}
 
 
 @app.post("/api/export-csv")
