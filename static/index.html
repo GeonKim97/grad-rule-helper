@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>대학원 학사·입학 AI 어시스턴스 | 수원대학교</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/static/icon-192.png" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+  <meta name="theme-color" content="#003670" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="대학원 AI" />
   <link
     rel="stylesheet"
     as="style"
@@ -278,6 +285,86 @@
       margin-top: 18px;
       font-size: 0.78rem;
       color: var(--ink-subtle);
+    }
+
+    /* ========== 처음 접속 시 앱 설치 안내 모달 (PC · 안드로이드 · 아이폰) ========== */
+    .install-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 22, 50, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .install-modal {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-radius: 18px;
+      border-top: 5px solid var(--suwon-gold);
+      padding: 28px 24px 24px;
+      box-shadow: 0 24px 54px rgba(0, 22, 50, 0.3);
+      text-align: center;
+    }
+    .install-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      margin: 0 auto 14px;
+      display: block;
+      box-shadow: 0 6px 16px rgba(0, 54, 112, 0.24);
+    }
+    .install-title {
+      margin: 0 0 8px 0;
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--suwon-navy);
+      letter-spacing: -0.02em;
+    }
+    .install-desc {
+      margin: 0 0 18px 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+    .install-guide {
+      background: var(--suwon-navy-soft);
+      border: 1px solid #c9daf0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      text-align: left;
+      font-size: 0.85rem;
+      color: var(--suwon-navy-dark);
+      line-height: 1.6;
+    }
+    .install-guide strong {
+      color: var(--suwon-navy);
+    }
+    .install-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-header-install {
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(233, 184, 0, 0.65);
+      background: rgba(233, 184, 0, 0.16);
+      color: var(--suwon-gold);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-header-install:hover {
+      background: var(--suwon-gold);
+      color: var(--suwon-navy-dark);
     }
 
     @media (max-width: 720px) {
@@ -828,6 +915,23 @@
   </style>
 </head>
 <body>
+  <!-- 처음 접속 시 앱 설치 안내 팝업 (PC · 안드로이드 · 아이폰) -->
+  <div id="installBackdrop" class="install-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="install-modal">
+      <img src="/static/icon-192.png" alt="대학원 AI 앱 아이콘" class="install-icon" />
+      <h2 id="installTitle" class="install-title">앱으로 설치해서 바로 쓰시겠어요?</h2>
+      <p class="install-desc">
+        <strong>대학원 학사·입학 AI 어시스턴스</strong>를 PC 바탕화면이나<br />
+        스마트폰 홈 화면에 설치하면 한 번 클릭으로 바로 열 수 있어요.
+      </p>
+      <div id="installGuideBox" class="install-guide hidden"></div>
+      <div class="install-actions">
+        <button id="installLaterBtn" class="btn btn-secondary" type="button">나중에</button>
+        <button id="installNowBtn" class="btn btn-primary" type="button">📲 설치</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 교학팀 전용 비밀번호 잠금 화면 -->
   <div id="authScreen" class="auth-screen hidden">
     <div class="auth-card">
@@ -870,6 +974,7 @@
           <strong>THE UNIVERSITY OF SUWON</strong>
           GRADUATE SCHOOL ACADEMIC &amp; ADMISSIONS
         </div>
+        <button id="headerInstallBtn" class="btn-header-install hidden" type="button">📲 앱 설치</button>
         <button id="logoutBtn" class="btn-logout hidden" type="button">🔒 로그아웃</button>
       </div>
     </header>
@@ -1175,6 +1280,7 @@
   <script>
     const STORAGE_KEY = "grad_rule_helper_consultations_v1";
     const COUNSELOR_KEY = "grad_rule_helper_last_counselor_v1";
+    const INSTALL_DISMISSED_KEY = "grad_rule_helper_install_dismissed_v1";
     const COLUMNS = [
       "상담일시", "담당상담원", "대학원구분", "입학년도", "가상학번",
       "상담자이름", "학과", "질문내용", "답변요약", "근거조항", "특이사항"
@@ -1187,6 +1293,7 @@
     let editingIndex = null;
     let passwordEnabled = false;
     let appInitialized = false;
+    let deferredInstallPrompt = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -1788,7 +1895,111 @@
       URL.revokeObjectURL(url);
     }
 
+    // ========== PWA 앱 설치(PC · 안드로이드 · 아이폰) ==========
+    function isRunningStandalone() {
+      return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function isIosDevice() {
+      return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    }
+
+    function openInstallModal(fromManualButton = false) {
+      if (isRunningStandalone()) return;
+      const guideBox = $("installGuideBox");
+      if (isIosDevice()) {
+        guideBox.innerHTML =
+          "<strong>📱 아이폰(Safari) 설치 방법</strong><br/>" +
+          "1. 화면 아래(또는 위) <strong>공유 버튼(⬆️)</strong>을 눌러 주세요.<br/>" +
+          "2. 메뉴에서 <strong>[홈 화면에 추가]</strong> → 오른쪽 위 <strong>[추가]</strong>를 누르면 완료됩니다!";
+        guideBox.classList.remove("hidden");
+        $("installNowBtn").textContent = "확인했어요";
+      } else {
+        if (!fromManualButton) {
+          guideBox.classList.add("hidden");
+        }
+        $("installNowBtn").textContent = "📲 설치";
+      }
+      $("installBackdrop").classList.remove("hidden");
+    }
+
+    function closeInstallModal(rememberDismiss = true) {
+      $("installBackdrop").classList.add("hidden");
+      if (rememberDismiss) {
+        localStorage.setItem(INSTALL_DISMISSED_KEY, "1");
+      }
+    }
+
+    async function handleInstallClick() {
+      if (isIosDevice()) {
+        closeInstallModal(true);
+        return;
+      }
+
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          $("headerInstallBtn").classList.add("hidden");
+        }
+        closeInstallModal(true);
+        return;
+      }
+
+      // 브라우저가 자동 설치 창을 아직 띄울 수 없는 경우 쉬운 수동 설치 안내 표시
+      const guideBox = $("installGuideBox");
+      guideBox.innerHTML =
+        "<strong>💡 브라우저에서 바로 설치하는 방법</strong><br/>" +
+        "• <strong>PC(크롬/엣지):</strong> 주소창 오른쪽 끝 <strong>설치 아이콘(⬇️)</strong> 또는 메뉴(⋮) → <strong>앱 설치</strong> 클릭<br/>" +
+        "• <strong>안드로이드(크롬):</strong> 오른쪽 위 메뉴(⋮) → <strong>앱 설치 / 홈 화면에 추가</strong> 선택";
+      guideBox.classList.remove("hidden");
+      $("installNowBtn").textContent = "닫기";
+      $("installNowBtn").onclick = () => closeInstallModal(true);
+    }
+
+    function initPwaInstall() {
+      // 서비스 워커 등록
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+
+      // 이미 설치된 앱 창으로 열려 있으면 설치 버튼/팝업 숨김
+      if (isRunningStandalone()) {
+        $("headerInstallBtn").classList.add("hidden");
+        return;
+      }
+
+      $("headerInstallBtn").classList.remove("hidden");
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        $("headerInstallBtn").classList.remove("hidden");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        $("headerInstallBtn").classList.add("hidden");
+        closeInstallModal(true);
+      });
+
+      // 처음 접속했을 때 설치 여부 팝업 자동 표시
+      if (!localStorage.getItem(INSTALL_DISMISSED_KEY)) {
+        setTimeout(() => openInstallModal(false), 350);
+      }
+    }
+
     // 인증 이벤트 연결
+    $("installNowBtn").addEventListener("click", handleInstallClick);
+    $("installLaterBtn").addEventListener("click", () => closeInstallModal(true));
+    $("headerInstallBtn").addEventListener("click", () => {
+      $("installNowBtn").onclick = null;
+      openInstallModal(true);
+    });
     $("authLoginBtn").addEventListener("click", handleLogin);
     $("authPasswordInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") handleLogin();
@@ -1825,6 +2036,7 @@
     $("historyFilter").addEventListener("input", renderHistoryTable);
     $("downloadCsvBtn").addEventListener("click", downloadExcelCsv);
 
+    initPwaInstall();
     checkAuthAndBoot();
   </script>
 </body>

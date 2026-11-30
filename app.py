@@ -51,8 +51,11 @@ ADMISSIONS_DIR = BASE_DIR / "data" / "admissions"
 ADMISSIONS_CACHE_PATH = BASE_DIR / "data" / "admissions_cache.json"
 SAMPLE_CSV_PATH = BASE_DIR / "data" / "sample_consultations.csv"
 WORKING_CSV_PATH = BASE_DIR / "data" / "consultations.csv"
-STATIC_INDEX_PATH = BASE_DIR / "static" / "index.html"
-STATIC_LOGO_PATH = BASE_DIR / "static" / "suwon-logo.png"
+STATIC_DIR = BASE_DIR / "static"
+STATIC_INDEX_PATH = STATIC_DIR / "index.html"
+STATIC_LOGO_PATH = STATIC_DIR / "suwon-logo.png"
+STATIC_MANIFEST_PATH = STATIC_DIR / "manifest.json"
+STATIC_SW_PATH = STATIC_DIR / "sw.js"
 
 ACADEMIC_QUICK_QUESTIONS: List[str] = [
     "논문 대신 학점 대체 가능 여부",
@@ -183,6 +186,31 @@ def serve_home():
 def serve_logo():
     """수원대학교 공식 로고 이미지를 반환합니다."""
     return FileResponse(STATIC_LOGO_PATH, media_type="image/png")
+
+
+@app.get("/manifest.json")
+def serve_manifest():
+    """PC·모바일 앱 설치(PWA)를 위한 매니페스트 파일을 반환합니다."""
+    return FileResponse(STATIC_MANIFEST_PATH, media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+def serve_service_worker():
+    """PWA 앱 설치용 서비스 워커를 반환합니다."""
+    return FileResponse(
+        STATIC_SW_PATH,
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"},
+    )
+
+
+@app.get("/static/{icon_name}")
+def serve_pwa_icon(icon_name: str):
+    """PWA 앱 아이콘(PNG)을 안전하게 반환합니다."""
+    allowed = {"icon-192.png", "icon-512.png", "apple-touch-icon.png"}
+    if icon_name not in allowed:
+        return JSONResponse(status_code=404, content={"detail": "Not found"})
+    return FileResponse(STATIC_DIR / icon_name, media_type="image/png")
 
 
 @app.get("/api/auth/status")
