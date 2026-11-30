@@ -34,6 +34,7 @@ REGULATIONS_CACHE_PATH = BASE_DIR / "data" / "regulations_cache.json"
 SAMPLE_CSV_PATH = BASE_DIR / "data" / "sample_consultations.csv"
 WORKING_CSV_PATH = BASE_DIR / "data" / "consultations.csv"
 STATIC_INDEX_PATH = BASE_DIR / "static" / "index.html"
+STATIC_LOGO_PATH = BASE_DIR / "static" / "suwon-logo.png"
 
 QUICK_QUESTIONS: List[str] = [
     "논문 대신 학점 대체 가능 여부",
@@ -57,7 +58,7 @@ ADMISSION_YEAR_OPTIONS: List[str] = [
 ]
 
 # Vercel이 자동으로 인식하는 최상위 FastAPI 앱 변수
-app = FastAPI(title="대학원 학사 규정 Q&A 및 상담 메모 앱")
+app = FastAPI(title="대학원 학사 AI 어이스턴스")
 
 # 메모리 캐시 (규정 문서를 한 번만 불러와 빠르게 재사용)
 _REGULATION_CACHE = None
@@ -102,6 +103,12 @@ class ExportCsvRequest(BaseModel):
 def serve_home():
     """메인 웹 화면을 보여줍니다."""
     return FileResponse(STATIC_INDEX_PATH)
+
+
+@app.get("/static/suwon-logo.png")
+def serve_logo():
+    """수원대학교 공식 로고 이미지를 반환합니다."""
+    return FileResponse(STATIC_LOGO_PATH, media_type="image/png")
 
 
 @app.get("/api/meta")
