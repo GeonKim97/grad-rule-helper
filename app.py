@@ -14,10 +14,18 @@ from datetime import datetime
 from pathlib import Path
 from typing import Dict, List
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
+from auth import (
+    clear_session_cookie,
+    is_password_enabled,
+    is_request_authenticated,
+    require_auth,
+    set_session_cookie,
+    verify_password,
+)
 from consultations import (
     append_consultation,
     load_consultations,
@@ -107,6 +115,10 @@ def _get_admissions():
     return _ADMISSION_CACHE
 
 
+class LoginRequest(BaseModel):
+    password: str = ""
+
+
 class SearchRequest(BaseModel):
     scope: str = "academic"  # "academic" | "admission" | "all"
     school: str = "일반대학원"
@@ -173,7 +185,40 @@ def serve_logo():
     return FileResponse(STATIC_LOGO_PATH, media_type="image/png")
 
 
-@app.get("/api/meta")
+@app.get("/api/auth/status")
+def auth_status(request: Request):
+    """잠금 기능 활성화 여부와 현재 로그인 상태를 반환합니다. (비밀번호는 절대 노출 안 함)"""
+    return {
+        "password_enabled": is_password_enabled(),
+        "authenticated": is_request_authenticated(request),
+    }
+
+
+@app.post("/api/auth/login")
+def auth_login(req: LoginRequest, request: Request, response: Response):
+    """입력된 비밀번호를 검증하고 맞으면 안전한 출입증 쿠키를 발급합니다."""
+    if not req.password.strip():
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "error_message": "비밀번호를 입력해 주세요."},
+        )
+    if not verify_password(req.password):
+        return JSONResponse(
+            status_code=401,
+            content={"ok": False, "error_message": "비밀번호가 일치하지 않아요. 다시 확인해 주세요."},
+        )
+    set_session_cookie(request, response)
+    return {"ok": True}
+
+
+@app.post("/api/auth/logout")
+def auth_logout(response: Response):
+    """출입증 쿠키를 삭제해 로그아웃합니다."""
+    clear_session_cookie(response)
+    return {"ok": True}
+
+
+@app.get("/api/meta", dependencies=[Depends(require_auth)])
 def get_meta():
     """화면 초기 구성에 필요한 대학원 목록, 퀵 질문(학사/입학/전체)을 반환합니다."""
     reg_sections, reg_files = _get_regulations()
@@ -193,7 +238,7 @@ def get_meta():
     }
 
 
-@app.post("/api/search")
+@app.post("/api/search", dependencies=[Depends(require_auth)])
 def search_regulation(req: SearchRequest):
     """선택한 분야(학사/입학/전체)·대학원·조건에 맞춰 3단 답변과 원문 대조 단락을 반환합니다."""
     question = req.question.strip()
@@ -249,7 +294,7 @@ def search_regulation(req: SearchRequest):
     }
 
 
-@app.post("/api/verify-raw")
+@app.post("/api/verify-raw", dependencies=[Depends(require_auth)])
 def verify_raw_clauses(req: RawVerifyRequest):
     """[근거 조항 원문 펼쳐보기] 안에서 사용자가 입력한 단어로 실제 PDF 원문을 직접 검색합니다."""
     scope = req.scope if req.scope in {"academic", "admission", "all"} else "academic"
@@ -268,14 +313,14 @@ def verify_raw_clauses(req: RawVerifyRequest):
     return {"matches": matches}
 
 
-@app.get("/api/consultations")
+@app.get("/api/consultations", dependencies=[Depends(require_auth)])
 def get_consultations():
     """초기(샘플 또는 로컬 저장) 상담 이력 목록을 반환합니다."""
     rows = load_consultations(SAMPLE_CSV_PATH, WORKING_CSV_PATH)
     return {"rows": rows}
 
 
-@app.post("/api/consultations")
+@app.post("/api/consultations", dependencies=[Depends(require_auth)])
 def save_consultation(req: ConsultationRequest):
     """새 상담 메모를 저장하고(로컬 CSV 반영), 생성된 항목을 반환합니다."""
     new_row = append_consultation(
@@ -286,14 +331,14 @@ def save_consultation(req: ConsultationRequest):
     return {"ok": True, "row": new_row}
 
 
-@app.put("/api/consultations")
+@app.put("/api/consultations", dependencies=[Depends(require_auth)])
 def sync_consultations(req: SyncConsultationsRequest):
     """상담 목록에서 수정·삭제된 내역을 로컬 CSV에 동기화합니다."""
     save_all_consultations(WORKING_CSV_PATH, req.rows)
     return {"ok": True, "count": len(req.rows)}
 
 
-@app.post("/api/export-csv")
+@app.post("/api/export-csv", dependencies=[Depends(require_auth)])
 def export_csv(req: ExportCsvRequest):
     """전달받은 상담 목록을 엑셀용 UTF-8 BOM CSV 파일로 내려받습니다."""
     csv_bytes = rows_to_excel_csv_bytes(req.rows)

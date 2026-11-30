@@ -157,6 +157,129 @@
       letter-spacing: 0.14em;
     }
 
+    .header-right {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-logout {
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-logout:hover {
+      background: rgba(233, 184, 0, 0.22);
+      border-color: var(--suwon-gold);
+      color: var(--suwon-gold);
+    }
+
+    /* ========== 교학팀 전용 비밀번호 잠금 화면 ========== */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 54, 112, 0.12) 0%, transparent 48%),
+        radial-gradient(circle at 85% 85%, rgba(233, 184, 0, 0.14) 0%, transparent 45%),
+        var(--bg);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--suwon-navy);
+      border-radius: 16px;
+      padding: 32px 28px 28px;
+      box-shadow: 0 18px 42px rgba(0, 33, 71, 0.12);
+      text-align: center;
+    }
+    .auth-logo {
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+    .auth-logo img {
+      height: 40px;
+      width: auto;
+      display: block;
+    }
+    .auth-title {
+      margin: 0 0 6px 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--suwon-navy);
+      letter-spacing: -0.02em;
+    }
+    .auth-sub {
+      margin: 0 0 22px 0;
+      font-size: 0.88rem;
+      color: var(--ink-subtle);
+    }
+    .auth-badge {
+      display: inline-block;
+      background: var(--suwon-gold-soft);
+      color: #6b4e00;
+      border: 1px solid #f0dc98;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .auth-input-wrap {
+      position: relative;
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    .auth-input-wrap input {
+      width: 100%;
+      padding: 12px 44px 12px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-family: inherit;
+    }
+    .auth-input-wrap input:focus {
+      outline: none;
+      border-color: var(--suwon-navy);
+      box-shadow: 0 0 0 3px rgba(0, 54, 112, 0.13);
+    }
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 0.95rem;
+      color: var(--ink-subtle);
+      padding: 4px;
+    }
+    .auth-submit {
+      width: 100%;
+      padding: 12px;
+      font-size: 0.98rem;
+    }
+    .auth-foot {
+      margin-top: 18px;
+      font-size: 0.78rem;
+      color: var(--ink-subtle);
+    }
+
     @media (max-width: 720px) {
       .header { padding: 16px 18px; }
       .header-divider, .header-en { display: none; }
@@ -705,7 +828,34 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <!-- 교학팀 전용 비밀번호 잠금 화면 -->
+  <div id="authScreen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <img src="/static/suwon-logo.png" alt="수원대학교 로고" />
+      </div>
+      <div><span class="auth-badge">🔒 교학팀 전용 접속 인증</span></div>
+      <h1 class="auth-title">대학원 학사·입학 AI 어시스턴스</h1>
+      <p class="auth-sub">접속을 위해 교학팀 비밀번호를 입력해 주세요.</p>
+
+      <div class="auth-input-wrap">
+        <input
+          type="password"
+          id="authPasswordInput"
+          placeholder="비밀번호 입력"
+          autocomplete="current-password"
+        />
+        <button id="togglePwBtn" class="pw-toggle" type="button" title="비밀번호 보기/숨기기">👁️</button>
+      </div>
+
+      <button id="authLoginBtn" class="btn btn-primary auth-submit" type="button">🔓 접속하기</button>
+      <div id="authError" class="hidden" style="text-align: left;"></div>
+      <div class="auth-foot">인증 후 12시간 동안 자동 유지됩니다.</div>
+    </div>
+  </div>
+
+  <!-- 메인 앱 화면 (인증 확인 전까지 숨김) -->
+  <div id="mainApp" class="container hidden">
     <!-- 수원대학교 브랜드 헤더 -->
     <header class="header">
       <div class="brand-group">
@@ -715,9 +865,12 @@
         <div class="header-divider" aria-hidden="true"></div>
         <h1 class="header-title">대학원 학사·입학 AI 어시스턴스</h1>
       </div>
-      <div class="header-en" aria-hidden="true">
-        <strong>THE UNIVERSITY OF SUWON</strong>
-        GRADUATE SCHOOL ACADEMIC &amp; ADMISSIONS
+      <div class="header-right">
+        <div class="header-en" aria-hidden="true">
+          <strong>THE UNIVERSITY OF SUWON</strong>
+          GRADUATE SCHOOL ACADEMIC &amp; ADMISSIONS
+        </div>
+        <button id="logoutBtn" class="btn-logout hidden" type="button">🔒 로그아웃</button>
       </div>
     </header>
 
@@ -1032,6 +1185,8 @@
     let lastSearchData = null;
     let consultations = [];
     let editingIndex = null;
+    let passwordEnabled = false;
+    let appInitialized = false;
 
     const $ = (id) => document.getElementById(id);
 
@@ -1117,9 +1272,95 @@
       $(elId).classList.add("hidden");
     }
 
+    function showLockScreen(message = "") {
+      $("mainApp").classList.add("hidden");
+      $("authScreen").classList.remove("hidden");
+      $("authPasswordInput").value = "";
+      if (message) {
+        showBanner("authError", "error", message);
+      } else {
+        hideBanner("authError");
+      }
+      setTimeout(() => $("authPasswordInput").focus(), 50);
+    }
+
+    function showMainApp() {
+      $("authScreen").classList.add("hidden");
+      $("mainApp").classList.remove("hidden");
+      $("logoutBtn").classList.toggle("hidden", !passwordEnabled);
+    }
+
+    async function checkAuthAndBoot() {
+      try {
+        const res = await fetch("/api/auth/status");
+        const data = await res.json();
+        passwordEnabled = Boolean(data.password_enabled);
+        if (passwordEnabled && !data.authenticated) {
+          showLockScreen();
+          return;
+        }
+        showMainApp();
+        if (!appInitialized) {
+          appInitialized = true;
+          await initApp();
+        }
+      } catch (err) {
+        showLockScreen("서버와 연결을 확인하지 못했어요. 잠시 후 새로고침(F5)해 주세요.");
+      }
+    }
+
+    async function handleLogin() {
+      const pw = $("authPasswordInput").value.trim();
+      if (!pw) {
+        showBanner("authError", "error", "비밀번호를 입력해 주세요.");
+        $("authPasswordInput").focus();
+        return;
+      }
+      hideBanner("authError");
+      const btn = $("authLoginBtn");
+      btn.disabled = true;
+      btn.textContent = "확인 중...";
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: pw }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showBanner("authError", "error", data.error_message || "비밀번호가 일치하지 않아요.");
+          $("authPasswordInput").select();
+          return;
+        }
+        showMainApp();
+        if (!appInitialized) {
+          appInitialized = true;
+          await initApp();
+        }
+      } catch (err) {
+        showBanner("authError", "error", "잠시 연결이 원활하지 않아요. 다시 시도해 주세요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔓 접속하기";
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        await fetch("/api/auth/logout", { method: "POST" });
+      } catch (err) {
+        // ignore
+      }
+      showLockScreen("안전하게 로그아웃되었습니다.");
+    }
+
     async function initApp() {
       try {
         const res = await fetch("/api/meta");
+        if (res.status === 401) {
+          showLockScreen("로그인 시간이 만료되었어요. 비밀번호를 다시 입력해 주세요.");
+          return;
+        }
         const meta = await res.json();
 
         $("schoolSelect").innerHTML = meta.schools
@@ -1195,6 +1436,10 @@
             question,
           }),
         });
+        if (res.status === 401) {
+          showLockScreen("로그인 시간이 만료되었어요. 비밀번호를 다시 입력해 주세요.");
+          return;
+        }
         const data = await res.json();
 
         if (!data.ok) {
@@ -1543,7 +1788,18 @@
       URL.revokeObjectURL(url);
     }
 
-    // 이벤트 연결
+    // 인증 이벤트 연결
+    $("authLoginBtn").addEventListener("click", handleLogin);
+    $("authPasswordInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleLogin();
+    });
+    $("togglePwBtn").addEventListener("click", () => {
+      const inp = $("authPasswordInput");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+    $("logoutBtn").addEventListener("click", handleLogout);
+
+    // 앱 이벤트 연결
     document.querySelectorAll(".scope-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchScope(btn.dataset.scope));
     });
@@ -1569,7 +1825,7 @@
     $("historyFilter").addEventListener("input", renderHistoryTable);
     $("downloadCsvBtn").addEventListener("click", downloadExcelCsv);
 
-    initApp();
+    checkAuthAndBoot();
   </script>
 </body>
 </html>
