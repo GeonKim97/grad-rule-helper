@@ -37,9 +37,11 @@ from regulations import (
     ADMISSION_TRACK_OPTIONS,
     GRAD_SCHOOL_OPTIONS,
     build_context_for_admission,
+    build_context_for_laws,
     build_context_for_school,
     extract_matching_original_clauses,
     load_admission_sections,
+    load_law_sections,
     load_regulation_sections,
 )
 
@@ -49,6 +51,8 @@ REGULATIONS_DIR = BASE_DIR / "data" / "regulations"
 REGULATIONS_CACHE_PATH = BASE_DIR / "data" / "regulations_cache.json"
 ADMISSIONS_DIR = BASE_DIR / "data" / "admissions"
 ADMISSIONS_CACHE_PATH = BASE_DIR / "data" / "admissions_cache.json"
+LAWS_DIR = BASE_DIR / "data" / "laws"
+LAWS_CACHE_PATH = BASE_DIR / "data" / "laws_cache.json"
 SAMPLE_CSV_PATH = BASE_DIR / "data" / "sample_consultations.csv"
 WORKING_CSV_PATH = BASE_DIR / "data" / "consultations.csv"
 STATIC_DIR = BASE_DIR / "static"
@@ -75,12 +79,21 @@ ADMISSION_QUICK_QUESTIONS: List[str] = [
     "신입생 장학제도 안내",
 ]
 
+LAW_QUICK_QUESTIONS: List[str] = [
+    "대학원 수업연한 및 학위 수여 기준",
+    "석·박사 통합과정 및 학·석사 연계과정 법령 기준",
+    "대학원 입학 자격 및 정원 외 모집 기준",
+    "국내·외 대학 교육과정 공동운영 및 학점 인정",
+    "계약학과 설치·운영 법적 근거",
+    "학칙 위임 사항 및 부칙 확인",
+]
+
 ALL_QUICK_QUESTIONS: List[str] = [
     "정시·추가·최종모집 전형 일정",
     "논문 대신 학점 대체 가능 여부",
     "신입학·편입학 지원 자격 및 제출서류",
     "휴학 가능 기간 및 신청 절차",
-    "모집 학과(전공) 및 신입생 장학제도",
+    "대학원 수업연한 및 학위 수여 기준",
     "수료 기준 학점과 연구등록 안내",
 ]
 
@@ -99,9 +112,10 @@ ADMISSION_YEAR_OPTIONS: List[str] = [
 # Vercel이 자동으로 인식하는 최상위 FastAPI 앱 변수
 app = FastAPI(title="대학원 학사·입학 AI 어시스턴스")
 
-# 메모리 캐시 (규정·입학요강 문서를 한 번만 불러와 빠르게 재사용)
+# 메모리 캐시 (규정·입학요강·법령 문서를 한 번만 불러와 빠르게 재사용)
 _REGULATION_CACHE = None
 _ADMISSION_CACHE = None
+_LAW_CACHE = None
 
 
 def _get_regulations():
@@ -116,6 +130,13 @@ def _get_admissions():
     if _ADMISSION_CACHE is None:
         _ADMISSION_CACHE = load_admission_sections(ADMISSIONS_DIR, ADMISSIONS_CACHE_PATH)
     return _ADMISSION_CACHE
+
+
+def _get_laws():
+    global _LAW_CACHE
+    if _LAW_CACHE is None:
+        _LAW_CACHE = load_law_sections(LAWS_DIR, LAWS_CACHE_PATH)
+    return _LAW_CACHE
 
 
 class LoginRequest(BaseModel):
@@ -161,6 +182,10 @@ class ExportCsvRequest(BaseModel):
 
 
 def _build_context_by_scope(scope: str, school: str, admission_track: str, question: str):
+    if scope == "law":
+        law_sections, _ = _get_laws()
+        return build_context_for_laws(law_sections, question)
+
     if scope == "admission":
         adm_sections, _ = _get_admissions()
         return build_context_for_admission(adm_sections, admission_track)
@@ -170,8 +195,10 @@ def _build_context_by_scope(scope: str, school: str, admission_track: str, quest
         reg_ctx, reg_targets = build_context_for_school(reg_sections, school, question)
         adm_sections, _ = _get_admissions()
         adm_ctx, adm_targets = build_context_for_admission(adm_sections, admission_track)
-        combined_ctx = "\n\n".join(part for part in [adm_ctx, reg_ctx] if part.strip())
-        return combined_ctx, [*adm_targets, *reg_targets]
+        law_sections, _ = _get_laws()
+        law_ctx, law_targets = build_context_for_laws(law_sections, question)
+        combined_ctx = "\n\n".join(part for part in [reg_ctx, adm_ctx, law_ctx] if part.strip())
+        return combined_ctx, [*reg_targets, *adm_targets, *law_targets]
 
     return build_context_for_school(reg_sections, school, question)
 
@@ -248,9 +275,10 @@ def auth_logout(response: Response):
 
 @app.get("/api/meta", dependencies=[Depends(require_auth)])
 def get_meta():
-    """화면 초기 구성에 필요한 대학원 목록, 퀵 질문(학사/입학/전체)을 반환합니다."""
+    """화면 초기 구성에 필요한 대학원 목록, 퀵 질문(학사/입학/법령/전체)을 반환합니다."""
     reg_sections, reg_files = _get_regulations()
     adm_sections, adm_files = _get_admissions()
+    law_sections, law_files = _get_laws()
     return {
         "api_key_ready": get_api_key_status(),
         "schools": GRAD_SCHOOL_OPTIONS,
@@ -259,16 +287,18 @@ def get_meta():
         "quick_questions": {
             "academic": ACADEMIC_QUICK_QUESTIONS,
             "admission": ADMISSION_QUICK_QUESTIONS,
+            "law": LAW_QUICK_QUESTIONS,
             "all": ALL_QUICK_QUESTIONS,
         },
-        "loaded_files": reg_files + adm_files,
-        "section_count": len(reg_sections) + len(adm_sections),
+        "law_file_count": len(law_files),
+        "loaded_files": reg_files + adm_files + law_files,
+        "section_count": len(reg_sections) + len(adm_sections) + len(law_sections),
     }
 
 
 @app.post("/api/search", dependencies=[Depends(require_auth)])
 def search_regulation(req: SearchRequest):
-    """선택한 분야(학사/입학/전체)·대학원·조건에 맞춰 3단 답변과 원문 대조 단락을 반환합니다."""
+    """선택한 분야(학사/입학/법령/전체)·대학원·조건에 맞춰 3단 답변과 원문 대조 단락을 반환합니다."""
     question = req.question.strip()
     if not question:
         return JSONResponse(
@@ -276,7 +306,7 @@ def search_regulation(req: SearchRequest):
             content={"ok": False, "error_message": "질문이나 키워드를 먼저 입력해 주세요."},
         )
 
-    scope = req.scope if req.scope in {"academic", "admission", "all"} else "academic"
+    scope = req.scope if req.scope in {"academic", "admission", "law", "all"} else "academic"
     context_text, target_sections = _build_context_by_scope(
         scope=scope,
         school=req.school,
@@ -325,7 +355,7 @@ def search_regulation(req: SearchRequest):
 @app.post("/api/verify-raw", dependencies=[Depends(require_auth)])
 def verify_raw_clauses(req: RawVerifyRequest):
     """[근거 조항 원문 펼쳐보기] 안에서 사용자가 입력한 단어로 실제 PDF 원문을 직접 검색합니다."""
-    scope = req.scope if req.scope in {"academic", "admission", "all"} else "academic"
+    scope = req.scope if req.scope in {"academic", "admission", "law", "all"} else "academic"
     _, target_sections = _build_context_by_scope(
         scope=scope,
         school=req.school,

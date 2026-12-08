@@ -53,6 +53,7 @@ SYNONYM_GROUPS: List[List[str]] = [
     ["외국어", "종합시험", "면제", "자격시험", "영어", "어학"],
     ["연계", "통합", "석박사", "학석사"],
     ["입학", "원서", "전형", "일정", "면접", "실기", "제출서류", "전형료", "모집", "외국인"],
+    ["고등교육법", "시행령", "법령", "수업연한", "정원", "계약학과", "공동운영", "학위"],
 ]
 
 
@@ -324,6 +325,40 @@ def load_admission_sections(
     return sections, loaded_files
 
 
+def load_law_sections(
+    laws_dir: Path,
+    cache_path: Path | None = None,
+) -> Tuple[Dict[str, RegulationSection], List[str]]:
+    """data/laws/ 폴더의 고등교육법 및 시행령 등 국가법령 문서를 불러옵니다."""
+    cached = _try_load_sections_cache(laws_dir, cache_path)
+    if cached is not None:
+        return cached
+
+    sections: Dict[str, RegulationSection] = {}
+    loaded_files: List[str] = []
+
+    for file_path in _list_doc_files(laws_dir):
+        loaded_files.append(file_path.name)
+        pages = _read_plain_or_pdf_pages(file_path)
+        if not pages:
+            continue
+        stem = file_path.stem
+        sec_key = stem if stem not in sections else f"{stem}::{len(sections)}"
+        sections[sec_key] = RegulationSection(
+            key=sec_key,
+            title=stem,
+            source_file=file_path.name,
+            pages=pages,
+        )
+
+    if cache_path is not None and sections:
+        try:
+            _save_sections_cache(cache_path, sections, loaded_files)
+        except OSError:
+            pass
+    return sections, loaded_files
+
+
 def _expand_query_keywords(question: str) -> List[str]:
     tokens = [t for t in re.findall(r"[가-힣A-Za-z0-9]{2,}", question) if len(t) >= 2]
     stopwords = {"있나요", "인가요", "가능한가요", "여부", "관련", "안내", "어떻게", "무엇", "대신", "할수"}
@@ -457,6 +492,47 @@ def build_context_for_admission(
         f"====================\n[입학 모집요강: {sec.title}]\n====================\n{sec.full_text}"
         for sec in chosen
     ]
+    return "\n\n".join(parts), chosen
+
+
+def build_context_for_laws(
+    law_sections: Dict[str, RegulationSection],
+    question: str = "",
+) -> Tuple[str, List[RegulationSection]]:
+    """
+    고등교육법·시행령 등 법령 본문을 구성합니다.
+    문서가 길 경우(예: 40쪽 이상) 질문 키워드 및 '대학원'·'부칙' 관련 쪽을 우선 선별해
+    빠른 응답 속도를 유지합니다.
+    """
+    chosen = list(law_sections.values())
+    if not chosen:
+        return "", []
+
+    keywords = _expand_query_keywords(question)
+    parts: List[str] = []
+
+    for sec in chosen:
+        total_chars = sum(len(txt) for _, txt in sec.pages)
+        if total_chars <= 38000 or not keywords:
+            parts.append(f"====================\n[상위 법령: {sec.title}]\n====================\n{sec.full_text}")
+            continue
+
+        scored = sorted(
+            sec.pages,
+            key=lambda item: (
+                sum(item[1].count(kw) for kw in keywords) * 3
+                + (2 if "대학원" in item[1] else 0)
+                + (1 if "부칙" in item[1] else 0)
+            ),
+            reverse=True,
+        )[:18]
+        scored.sort(key=lambda item: item[0])
+        chunks = [f"[출처: {sec.source_file} / {sec.title} / p.{pno}]\n{txt}" for pno, txt in scored]
+        parts.append(
+            f"====================\n[상위 법령: {sec.title}]\n====================\n"
+            + "\n\n".join(chunks)
+        )
+
     return "\n\n".join(parts), chosen
 
 
