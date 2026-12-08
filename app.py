@@ -241,7 +241,13 @@ def serve_service_worker():
 @app.get("/static/{icon_name}")
 def serve_pwa_icon(icon_name: str):
     """PWA 앱 아이콘 및 공식 마스코트 이미지(PNG)를 안전하게 반환합니다."""
-    allowed = {"icon-192.png", "icon-512.png", "apple-touch-icon.png", "suwon-mascot.png"}
+    allowed = {
+        "icon-192.png",
+        "icon-512.png",
+        "apple-touch-icon.png",
+        "mascot-left.png",
+        "mascot-right.png",
+    }
     if icon_name not in allowed:
         return JSONResponse(status_code=404, content={"detail": "Not found"})
     return FileResponse(STATIC_DIR / icon_name, media_type="image/png")
