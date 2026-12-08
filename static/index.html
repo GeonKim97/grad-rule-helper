@@ -42,6 +42,7 @@
       --card: #ffffff;
       --sidebar-w: 256px;
       --shadow-sm: 0 2px 10px rgba(0, 33, 71, 0.05);
+      --shadow-md: 0 10px 26px rgba(0, 33, 71, 0.08);
       --shadow-lg: 0 18px 44px rgba(0, 22, 50, 0.18);
     }
 
@@ -52,11 +53,11 @@
       font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.58;
+      line-height: 1.56;
       min-height: 100vh;
     }
 
-    /* ========== 전체 앱 쉘 (왼쪽 사이드바 + 오른쪽 메인) ========== */
+    /* ========== 앱 쉘 ========== */
     .app-shell {
       display: flex;
       min-height: 100vh;
@@ -80,28 +81,58 @@
       transition: transform 0.22s ease;
     }
 
-    .sidebar-brand {
-      padding: 20px 18px 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    /* 클릭 시 대표화면(홈)으로 이동하는 로고 버튼 영역 */
+    .sidebar-brand-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 18px 18px 16px;
+      cursor: pointer;
+      color: inherit;
+      font-family: inherit;
+      transition: background 0.15s ease;
+    }
+    .sidebar-brand-btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .sidebar-brand-btn.home-active {
+      background: rgba(233, 184, 0, 0.12);
+    }
+    .sidebar-logo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
     }
     .sidebar-logo-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       background: #ffffff;
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: 10px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
-      margin-bottom: 12px;
     }
     .sidebar-logo-pill img {
-      height: 28px;
+      height: 26px;
       width: auto;
       display: block;
     }
+    .home-hint-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--suwon-gold);
+      background: rgba(233, 184, 0, 0.16);
+      border: 1px solid rgba(233, 184, 0, 0.45);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
     .sidebar-app-name {
       margin: 0;
-      font-size: 1.06rem;
+      font-size: 1.03rem;
       font-weight: 800;
       line-height: 1.35;
       letter-spacing: -0.02em;
@@ -109,7 +140,7 @@
     }
     .sidebar-app-en {
       margin-top: 3px;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 700;
       letter-spacing: 0.1em;
       color: var(--suwon-gold);
@@ -119,18 +150,16 @@
     .sidebar-nav {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 12px;
+      padding: 14px 12px;
     }
 
-    .nav-group {
-      margin-bottom: 20px;
-    }
+    .nav-group { margin-bottom: 18px; }
     .nav-group-label {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: rgba(255, 255, 255, 0.56);
-      padding: 0 10px 7px;
+      padding: 0 10px 6px;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -142,14 +171,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 12px;
-      margin-bottom: 4px;
+      padding: 9px 12px;
+      margin-bottom: 3px;
       border: 1px solid transparent;
       border-radius: 10px;
       background: transparent;
-      color: rgba(255, 255, 255, 0.84);
+      color: rgba(255, 255, 255, 0.85);
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       text-align: left;
@@ -171,9 +200,7 @@
       align-items: center;
       gap: 9px;
     }
-    .nav-sub-item {
-      padding-left: 18px;
-    }
+    .nav-sub-item { padding-left: 16px; }
 
     .nav-badge {
       display: inline-flex;
@@ -183,15 +210,15 @@
       height: 20px;
       padding: 0 6px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 800;
       background: var(--suwon-gold);
       color: var(--suwon-navy-dark);
     }
     .nav-badge-soft {
       background: rgba(255, 255, 255, 0.18);
-      color: rgba(255, 255, 255, 0.9);
-      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 0.69rem;
     }
 
     .sidebar-footer {
@@ -203,10 +230,10 @@
     }
     .sidebar-action-btn {
       width: 100%;
-      padding: 9px 12px;
+      padding: 8px 12px;
       border-radius: 9px;
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -234,7 +261,6 @@
       color: #ffffff;
     }
 
-    /* 모바일 사이드바 백드롭 */
     .sidebar-backdrop {
       position: fixed;
       inset: 0;
@@ -252,15 +278,14 @@
       min-height: 100vh;
     }
 
-    /* 슬림 상단 바 */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 13px 26px;
+      padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -285,19 +310,16 @@
       font-size: 1.15rem;
       cursor: pointer;
     }
-    .page-title-wrap {
-      min-width: 0;
-    }
     .page-title {
       margin: 0;
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: var(--suwon-navy);
       letter-spacing: -0.02em;
     }
     .page-subtitle {
       margin: 1px 0 0;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--ink-subtle);
     }
     .topbar-actions {
@@ -307,54 +329,355 @@
       flex-shrink: 0;
     }
 
-    /* 본문 콘텐츠 래퍼 */
     .content-body {
-      padding: 24px 28px 44px;
+      padding: 20px 24px 44px;
       flex: 1;
     }
-    .search-container {
-      max-width: 980px;
-      margin: 0 auto;
-    }
-    .records-container {
-      max-width: 1360px;
+    .wide-container {
+      max-width: 1420px;
       margin: 0 auto;
     }
 
     @media (max-width: 960px) {
-      .sidebar {
-        transform: translateX(-100%);
-      }
-      .sidebar.open {
-        transform: translateX(0);
-      }
-      .main-area {
-        margin-left: 0;
-      }
-      .menu-toggle-btn {
-        display: inline-flex;
-      }
-      .topbar {
-        padding: 12px 16px;
-      }
-      .content-body {
-        padding: 16px 14px 36px;
-      }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; }
+      .menu-toggle-btn { display: inline-flex; }
+      .topbar { padding: 11px 14px; }
+      .content-body { padding: 14px 12px 36px; }
     }
 
-    /* ========== 카드 & 폼 ========== */
+    /* ========== 대표화면 (홈 대시보드) ========== */
+    .home-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(122deg, var(--suwon-navy-dark) 0%, var(--suwon-navy) 58%, var(--suwon-navy-mid) 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      border-bottom: 4px solid var(--suwon-gold);
+      padding: 28px 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 30px rgba(0, 33, 71, 0.2);
+    }
+    .home-hero::before {
+      content: "";
+      position: absolute;
+      right: -45px;
+      top: -65px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(233, 184, 0, 0.18) 0%, rgba(233, 184, 0, 0) 70%);
+      pointer-events: none;
+    }
+    .home-hero::after {
+      content: "";
+      position: absolute;
+      right: 120px;
+      bottom: -95px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      border: 18px solid rgba(255, 255, 255, 0.045);
+      pointer-events: none;
+    }
+    .home-hero-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .home-hero-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--suwon-gold);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .home-hero h2 {
+      margin: 0;
+      font-size: 1.56rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .home-date-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .hero-search-box {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 13px;
+      padding: 8px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      box-shadow: 0 8px 22px rgba(0, 18, 42, 0.22);
+    }
+    .hero-search-box select {
+      width: auto;
+      min-width: 142px;
+      border: 1px solid #d5e0ee;
+      background: #f4f7fc;
+      font-weight: 700;
+      color: var(--suwon-navy);
+    }
+    .hero-search-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 0.98rem;
+      padding: 10px 10px;
+    }
+    .hero-search-box input:focus {
+      box-shadow: none;
+    }
+    @media (max-width: 720px) {
+      .home-hero { padding: 20px 18px; }
+      .home-hero h2 { font-size: 1.25rem; }
+      .hero-search-box { flex-direction: column; align-items: stretch; }
+    }
+
+    .quick-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 1200px) {
+      .quick-cards-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .quick-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .launch-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px 14px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .launch-card:hover {
+      border-color: var(--suwon-navy);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .launch-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .launch-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--suwon-navy-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+    .launch-count {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--suwon-navy);
+      background: var(--suwon-gold-soft);
+      border: 1px solid #f0dc98;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .launch-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--suwon-navy);
+    }
+    .launch-desc {
+      font-size: 0.78rem;
+      color: var(--ink-subtle);
+      line-height: 1.4;
+    }
+
+    .home-split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) {
+      .home-split-grid { grid-template-columns: 1fr; }
+    }
+
+    .mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .mini-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafd;
+      border: 1px solid #e6edf7;
+    }
+    .mini-row-title {
+      font-size: 0.89rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .mini-row-sub {
+      font-size: 0.79rem;
+      color: var(--ink-subtle);
+      margin-top: 2px;
+    }
+    .mini-row-right {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--suwon-navy);
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    /* ========== 규정 검색 탭: 좌우 2단 분할 (왼쪽: 검색·답변 | 오른쪽: 원문 뷰어) ========== */
+    .search-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .viewer-pane {
+      position: sticky;
+      top: 74px;
+      min-width: 0;
+    }
+    @media (max-width: 1120px) {
+      .search-split { grid-template-columns: 1fr; }
+      .viewer-pane { position: static; }
+    }
+
+    .viewer-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--suwon-navy);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 96px);
+      overflow: hidden;
+    }
+    .viewer-header {
+      padding: 15px 18px 12px;
+      background: #f8fafd;
+      border-bottom: 1px solid var(--border);
+    }
+    .viewer-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .viewer-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--suwon-navy);
+    }
+    .viewer-mode-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--suwon-navy-soft);
+      color: var(--suwon-navy);
+      border: 1px solid #c9daf0;
+    }
+    .viewer-body {
+      padding: 14px 18px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .viewer-clause {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 11px;
+      background: #ffffff;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .viewer-clause.highlighted {
+      border-color: var(--suwon-gold-deep);
+      background: var(--suwon-gold-soft);
+      box-shadow: 0 0 0 2px rgba(233, 184, 0, 0.25);
+    }
+    .viewer-clause-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--suwon-navy);
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .viewer-clause-tag {
+      background: var(--suwon-navy-soft);
+      color: var(--suwon-navy);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+    }
+    .viewer-clause-text {
+      white-space: pre-wrap;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      line-height: 1.62;
+    }
+    mark.hl {
+      background: #fde047;
+      color: #0f172a;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    /* ========== 카드 & 폼 공통 ========== */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 22px;
-      margin-bottom: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
       box-shadow: var(--shadow-sm);
     }
 
     .section-title {
       margin: 0 0 14px 0;
-      font-size: 1.05rem;
+      font-size: 1.03rem;
       font-weight: 800;
       color: var(--suwon-navy);
       display: flex;
@@ -373,16 +696,16 @@
     .title-accent {
       display: inline-block;
       width: 5px;
-      height: 18px;
+      height: 17px;
       border-radius: 3px;
       background: linear-gradient(180deg, var(--suwon-navy) 0%, var(--suwon-gold) 100%);
     }
 
     .grid-3 {
       display: grid;
-      grid-template-columns: 1.7fr 1.3fr 1.1fr;
-      gap: 12px;
-      margin-bottom: 14px;
+      grid-template-columns: 1.6fr 1.3fr 1.1fr;
+      gap: 10px;
+      margin-bottom: 12px;
     }
     .grid-2 {
       display: grid;
@@ -395,18 +718,18 @@
 
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 700;
       color: var(--suwon-navy);
       margin-bottom: 5px;
     }
 
-    input[type="text"], input[type="password"], select, textarea {
+    input[type="text"], input[type="password"], input[type="date"], select, textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
       border: 1px solid var(--border-strong);
       border-radius: 9px;
-      font-size: 0.93rem;
+      font-size: 0.92rem;
       font-family: inherit;
       background: #ffffff;
       color: var(--ink);
@@ -421,43 +744,38 @@
       border-color: var(--suwon-navy);
       box-shadow: 0 0 0 3px rgba(0, 54, 112, 0.12);
     }
-    textarea { resize: vertical; min-height: 74px; }
+    textarea { resize: vertical; min-height: 70px; }
 
     .search-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
-    .search-row input {
-      flex: 1;
-      padding: 12px 14px;
-      font-size: 0.96rem;
-    }
+    .search-row input { flex: 1; }
     @media (max-width: 560px) {
       .search-row { flex-direction: column; }
     }
 
-    /* 슬림한 빈출 질문 칩(태그) */
     .quick-chips-wrap {
-      margin-top: 12px;
+      margin-top: 11px;
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
     }
     .quick-chips-label {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 700;
       color: var(--ink-subtle);
       margin-right: 2px;
     }
     .quick-chip {
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
       border: 1px solid #d5e0ee;
       background: #f8fafd;
       color: var(--ink-muted);
       font-family: inherit;
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.14s ease;
@@ -466,7 +784,6 @@
       background: var(--suwon-navy-soft);
       border-color: var(--suwon-navy);
       color: var(--suwon-navy);
-      transform: translateY(-1px);
     }
 
     /* ========== 버튼 ========== */
@@ -475,9 +792,9 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 16px;
+      padding: 9px 15px;
       border-radius: 9px;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
@@ -516,84 +833,76 @@
       border-bottom: 2px solid var(--suwon-gold);
     }
     .btn-csv:hover:not(:disabled) { background: var(--suwon-navy-dark); }
+    .btn-link {
+      background: transparent;
+      border: none;
+      color: var(--suwon-navy);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .btn-link:hover { text-decoration: underline; }
 
     /* ========== 알림 & 3단 답변 결과 ========== */
     .alert {
-      padding: 12px 15px;
+      padding: 11px 14px;
       border-radius: 9px;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       margin-top: 12px;
       font-weight: 500;
     }
-    .alert-error {
-      background: var(--red-bg);
-      border-left: 5px solid var(--red);
-      color: #7f1d1d;
-    }
-    .alert-success {
-      background: var(--green-bg);
-      border-left: 5px solid var(--green);
-      color: #14532d;
-    }
-    .alert-info {
-      background: var(--suwon-navy-soft);
-      border-left: 5px solid var(--suwon-navy);
-      color: var(--suwon-navy-dark);
-    }
-    .alert-warn {
-      background: var(--suwon-gold-soft);
-      border-left: 5px solid var(--suwon-gold-deep);
-      color: #5c4300;
-    }
+    .alert-error { background: var(--red-bg); border-left: 5px solid var(--red); color: #7f1d1d; }
+    .alert-success { background: var(--green-bg); border-left: 5px solid var(--green); color: #14532d; }
+    .alert-info { background: var(--suwon-navy-soft); border-left: 5px solid var(--suwon-navy); color: var(--suwon-navy-dark); }
+    .alert-warn { background: var(--suwon-gold-soft); border-left: 5px solid var(--suwon-gold-deep); color: #5c4300; }
 
     .conclusion-card {
       background: linear-gradient(135deg, #f2f7fd 0%, #eaf2fc 100%);
       border: 1px solid #cdddf2;
       border-left: 6px solid var(--suwon-navy);
-      padding: 16px 18px;
+      padding: 15px 17px;
       border-radius: 11px;
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
     .conclusion-label {
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 800;
       color: var(--suwon-navy);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
     .conclusion-text {
-      font-size: 1.08rem;
+      font-size: 1.04rem;
       font-weight: 700;
       color: var(--ink);
-      line-height: 1.56;
+      line-height: 1.55;
     }
 
     .sub-box {
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 15px;
+      margin-bottom: 13px;
       background: #ffffff;
     }
     .sub-box h3 {
-      margin: 0 0 11px 0;
-      font-size: 0.96rem;
+      margin: 0 0 10px 0;
+      font-size: 0.94rem;
       font-weight: 800;
       color: var(--suwon-navy);
     }
-    .sub-box ul {
-      margin: 6px 0 0;
-      padding-left: 18px;
-    }
-    .sub-box li { margin-bottom: 5px; font-size: 0.92rem; }
+    .sub-box ul { margin: 6px 0 0; padding-left: 18px; }
+    .sub-box li { margin-bottom: 5px; font-size: 0.9rem; }
 
     .caution-box {
       background: var(--suwon-gold-soft);
       border: 1px solid #f2dfa0;
       border-left: 5px solid var(--suwon-gold-deep);
-      padding: 12px 15px;
+      padding: 11px 14px;
       border-radius: 9px;
-      margin-top: 12px;
-      font-size: 0.9rem;
+      margin-top: 11px;
+      font-size: 0.89rem;
       color: #5c4300;
     }
 
@@ -601,63 +910,45 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 11px;
     }
-    .pill {
+    .pill-btn {
       background: var(--suwon-navy-soft);
       border: 1px solid #c9daf0;
-      padding: 4px 11px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--suwon-navy);
-    }
-
-    details {
-      border: 1px solid var(--border-strong);
-      border-radius: 9px;
-      padding: 11px 14px;
-      background: #f8fafd;
-    }
-    details summary {
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--suwon-navy);
-      user-select: none;
-    }
-    .excerpt-block {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 10px 12px;
-      margin: 8px 0 12px;
-      white-space: pre-wrap;
-      font-size: 0.86rem;
-      color: var(--ink-muted);
-    }
-    .raw-caption {
       font-size: 0.81rem;
-      color: var(--suwon-navy);
-      margin-top: 10px;
       font-weight: 700;
+      color: var(--suwon-navy);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pill-btn:hover {
+      background: var(--suwon-navy);
+      color: #ffffff;
+      border-color: var(--suwon-navy);
     }
 
-    /* ========== 상담 기록 전체 화면 표 & 수정 패널 ========== */
-    .history-toolbar {
+    /* ========== 표 & 관리 패널 (연락처 · 일정 · 상담 기록 공통) ========== */
+    .toolbar-row {
       display: flex;
-      gap: 10px;
+      gap: 9px;
       margin-bottom: 14px;
       flex-wrap: wrap;
       align-items: center;
     }
-    .history-toolbar input {
+    .toolbar-row input[type="text"] {
       flex: 1;
-      min-width: 220px;
+      min-width: 200px;
+    }
+    .toolbar-row select {
+      width: auto;
+      min-width: 170px;
     }
 
     .table-wrap {
       overflow-x: auto;
-      max-height: calc(100vh - 250px);
+      max-height: calc(100vh - 255px);
       overflow-y: auto;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -667,8 +958,9 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.86rem;
-      min-width: 980px;
     }
+    table.wide-table { min-width: 960px; }
+    table.med-table { min-width: 680px; }
     th, td {
       padding: 10px 11px;
       text-align: left;
@@ -688,14 +980,36 @@
     tr:hover td { background: #f8fbff; }
     tr.editing-row td { background: var(--suwon-gold-soft) !important; }
 
+    .cat-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      background: var(--suwon-navy-soft);
+      color: var(--suwon-navy);
+    }
+    .cat-pill.adm {
+      background: var(--suwon-gold-soft);
+      color: #6b4e00;
+      border: 1px solid #f0dc98;
+    }
+    .phone-strong {
+      font-weight: 800;
+      color: var(--suwon-navy);
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
     .row-actions {
       display: flex;
       gap: 5px;
       white-space: nowrap;
     }
     .btn-mini {
-      padding: 5px 9px;
-      font-size: 0.78rem;
+      padding: 4px 8px;
+      font-size: 0.77rem;
       font-weight: 700;
       border-radius: 6px;
       cursor: pointer;
@@ -733,10 +1047,10 @@
       margin-bottom: 12px;
       font-weight: 800;
       color: var(--suwon-navy);
-      font-size: 0.96rem;
+      font-size: 0.95rem;
     }
 
-    /* ========== 오른쪽 빠른 상담 메모 슬라이드 서랍 (Drawer) ========== */
+    /* ========== 오른쪽 빠른 상담 메모 슬라이드 서랍 ========== */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -748,7 +1062,7 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: 450px;
+      width: 440px;
       max-width: 94vw;
       background: #ffffff;
       z-index: 550;
@@ -759,24 +1073,17 @@
       transform: translateX(100%);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .memo-drawer.open {
-      transform: translateX(0);
-    }
+    .memo-drawer.open { transform: translateX(0); }
     .drawer-header {
-      padding: 16px 20px;
+      padding: 15px 20px;
       background: linear-gradient(120deg, var(--suwon-navy-dark) 0%, var(--suwon-navy) 100%);
       color: #ffffff;
       border-bottom: 3px solid var(--suwon-gold);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
     }
-    .drawer-header h3 {
-      margin: 0;
-      font-size: 1.04rem;
-      font-weight: 800;
-    }
+    .drawer-header h3 { margin: 0; font-size: 1.02rem; font-weight: 800; }
     .drawer-close-btn {
       width: 32px;
       height: 32px;
@@ -786,26 +1093,16 @@
       color: #ffffff;
       font-size: 1.05rem;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .drawer-close-btn:hover {
-      background: rgba(255, 255, 255, 0.25);
     }
     .drawer-body {
       flex: 1;
       overflow-y: auto;
       padding: 18px 20px 24px;
     }
-    .form-group { margin-bottom: 12px; }
-    .privacy-note {
-      font-size: 0.79rem;
-      color: var(--ink-subtle);
-      margin-top: 8px;
-    }
+    .form-group { margin-bottom: 11px; }
+    .privacy-note { font-size: 0.78rem; color: var(--ink-subtle); margin-top: 8px; }
 
-    /* ========== 비밀번호 잠금 화면 ========== */
+    /* ========== 잠금 화면 & PWA 설치 팝업 ========== */
     .auth-screen {
       min-height: 100vh;
       display: flex;
@@ -841,26 +1138,10 @@
       font-weight: 700;
       margin-bottom: 14px;
     }
-    .auth-title {
-      margin: 0 0 6px 0;
-      font-size: 1.32rem;
-      font-weight: 800;
-      color: var(--suwon-navy);
-    }
-    .auth-sub {
-      margin: 0 0 22px 0;
-      font-size: 0.88rem;
-      color: var(--ink-subtle);
-    }
-    .auth-input-wrap {
-      position: relative;
-      text-align: left;
-      margin-bottom: 14px;
-    }
-    .auth-input-wrap input {
-      padding: 12px 44px 12px 14px;
-      font-size: 0.98rem;
-    }
+    .auth-title { margin: 0 0 6px 0; font-size: 1.32rem; font-weight: 800; color: var(--suwon-navy); }
+    .auth-sub { margin: 0 0 22px 0; font-size: 0.88rem; color: var(--ink-subtle); }
+    .auth-input-wrap { position: relative; text-align: left; margin-bottom: 14px; }
+    .auth-input-wrap input { padding: 12px 44px 12px 14px; font-size: 0.98rem; }
     .pw-toggle {
       position: absolute;
       right: 10px;
@@ -876,7 +1157,6 @@
     .auth-submit { width: 100%; padding: 12px; font-size: 0.98rem; }
     .auth-foot { margin-top: 18px; font-size: 0.78rem; color: var(--ink-subtle); }
 
-    /* ========== 처음 접속 시 앱 설치 안내 모달 ========== */
     .install-backdrop {
       position: fixed;
       inset: 0;
@@ -906,18 +1186,8 @@
       display: block;
       box-shadow: 0 6px 16px rgba(0, 54, 112, 0.24);
     }
-    .install-title {
-      margin: 0 0 8px 0;
-      font-size: 1.22rem;
-      font-weight: 800;
-      color: var(--suwon-navy);
-    }
-    .install-desc {
-      margin: 0 0 18px 0;
-      font-size: 0.9rem;
-      color: var(--ink-muted);
-      line-height: 1.55;
-    }
+    .install-title { margin: 0 0 8px 0; font-size: 1.22rem; font-weight: 800; color: var(--suwon-navy); }
+    .install-desc { margin: 0 0 18px 0; font-size: 0.9rem; color: var(--ink-muted); line-height: 1.55; }
     .install-guide {
       background: var(--suwon-navy-soft);
       border: 1px solid #c9daf0;
@@ -929,11 +1199,7 @@
       color: var(--suwon-navy-dark);
       line-height: 1.6;
     }
-    .install-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .install-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .hidden { display: none !important; }
     .spinner {
@@ -977,12 +1243,7 @@
       <p class="auth-sub">접속을 위해 교학팀 비밀번호를 입력해 주세요.</p>
 
       <div class="auth-input-wrap">
-        <input
-          type="password"
-          id="authPasswordInput"
-          placeholder="비밀번호 입력"
-          autocomplete="current-password"
-        />
+        <input type="password" id="authPasswordInput" placeholder="비밀번호 입력" autocomplete="current-password" />
         <button id="togglePwBtn" class="pw-toggle" type="button" title="비밀번호 보기/숨기기">👁️</button>
       </div>
 
@@ -992,25 +1253,28 @@
     </div>
   </div>
 
-  <!-- 메인 앱 쉘 (인증 확인 전까지 숨김) -->
+  <!-- 메인 앱 쉘 -->
   <div id="mainApp" class="app-shell hidden">
-    <!-- 모바일 사이드바 백드롭 -->
     <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
 
-    <!-- ================= 왼쪽 사이드바 메뉴 ================= -->
+    <!-- ================= 왼쪽 사이드바 ================= -->
     <aside id="sidebar" class="sidebar" aria-label="주 메뉴">
-      <div class="sidebar-brand">
-        <div class="sidebar-logo-pill">
-          <img src="/static/suwon-logo.png" alt="수원대학교 로고" />
+      <!-- 수원대학교 로고 클릭 -> 대표화면(홈) 이동 -->
+      <button id="homeLogoBtn" type="button" class="sidebar-brand-btn home-active" title="대표화면(홈)으로 이동">
+        <div class="sidebar-logo-row">
+          <span class="sidebar-logo-pill">
+            <img src="/static/suwon-logo.png" alt="수원대학교 로고" />
+          </span>
+          <span class="home-hint-pill">🏠 홈</span>
         </div>
         <h1 class="sidebar-app-name">대학원 학사·입학 AI 어시스턴스</h1>
         <div class="sidebar-app-en">THE UNIVERSITY OF SUWON</div>
-      </div>
+      </button>
 
       <nav class="sidebar-nav">
         <div class="nav-group">
           <div class="nav-group-label">🔍 규정 검색</div>
-          <button type="button" class="nav-item nav-sub-item active" data-view="search" data-scope="academic">
+          <button type="button" class="nav-item nav-sub-item" data-view="search" data-scope="academic">
             <span class="nav-item-left">📚 학사 규정</span>
           </button>
           <button type="button" class="nav-item nav-sub-item" data-view="search" data-scope="admission">
@@ -1026,8 +1290,20 @@
         </div>
 
         <div class="nav-group">
+          <div class="nav-group-label">🏢 업무 지원</div>
+          <button type="button" class="nav-item nav-sub-item" data-view="contacts">
+            <span class="nav-item-left">☎️ 학과 연락처</span>
+            <span id="sidebarContactCount" class="nav-badge nav-badge-soft">0</span>
+          </button>
+          <button type="button" class="nav-item nav-sub-item" data-view="schedules">
+            <span class="nav-item-left">📅 학사·입학 일정</span>
+            <span id="sidebarScheduleCount" class="nav-badge nav-badge-soft">0</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
           <div class="nav-group-label">📋 상담 관리</div>
-          <button type="button" class="nav-item" data-view="consultations">
+          <button type="button" class="nav-item nav-sub-item" data-view="consultations">
             <span class="nav-item-left">🗂️ 상담 기록</span>
             <span id="sidebarCountPill" class="nav-badge">0</span>
           </button>
@@ -1049,9 +1325,9 @@
       <header class="topbar">
         <div class="topbar-left">
           <button id="menuToggleBtn" class="menu-toggle-btn" type="button" aria-label="메뉴 열기">☰</button>
-          <div class="page-title-wrap">
-            <h2 id="topbarTitle" class="page-title">학사 규정 검색</h2>
-            <div id="topbarSub" class="page-subtitle">대학원 학칙시행세칙(1순위) 및 대학원 학칙 기준</div>
+          <div>
+            <h2 id="topbarTitle" class="page-title">교학팀 업무 대시보드</h2>
+            <div id="topbarSub" class="page-subtitle">수원대학교 대학원 학사·입학 AI 어시스턴스 대표화면</div>
           </div>
         </div>
         <div class="topbar-actions">
@@ -1060,116 +1336,382 @@
       </header>
 
       <main class="content-body">
-        <!-- ========== VIEW 1: 규정 검색 (학사 규정 / 모집요강 / 고등교육법 / 전체 통합) ========== -->
-        <section id="viewSearch" class="search-container">
-          <div id="lawEmptyNotice" class="alert alert-warn hidden" style="margin-top: 0; margin-bottom: 16px;">
+        <!-- ========== VIEW 0: 대표화면 (홈 대시보드) ========== -->
+        <section id="viewHome" class="wide-container">
+          <div class="home-hero">
+            <div class="home-hero-top">
+              <div>
+                <div class="home-hero-eyebrow">THE UNIVERSITY OF SUWON · GRADUATE SCHOOL</div>
+                <h2>무엇을 도와드릴까요? 규정과 일정을 한 번에 찾아보세요.</h2>
+              </div>
+              <div id="homeTodayBadge" class="home-date-badge"></div>
+            </div>
+
+            <div class="hero-search-box">
+              <select id="homeScopeSelect" aria-label="검색 분야">
+                <option value="academic">📚 학사 규정</option>
+                <option value="admission">📝 모집요강</option>
+                <option value="law">⚖️ 고등교육법</option>
+                <option value="all">🔎 전체 통합</option>
+              </select>
+              <input
+                type="text"
+                id="homeSearchInput"
+                placeholder="궁금한 규정·모집요강·법령 질문을 입력하고 Enter를 누르세요 (예: 논문 대신 학점 대체 가능 여부)"
+              />
+              <button id="homeSearchBtn" class="btn btn-primary" type="button">🔍 바로 검색</button>
+            </div>
+          </div>
+
+          <!-- 6개 업무 바로가기 카드 -->
+          <div class="quick-cards-grid">
+            <button type="button" class="launch-card" data-jump-view="search" data-jump-scope="academic">
+              <div class="launch-card-top">
+                <span class="launch-icon">📚</span>
+                <span class="launch-count">시행세칙 우선</span>
+              </div>
+              <div>
+                <div class="launch-title">학사 규정</div>
+                <div class="launch-desc">일반·특수대학원 시행세칙 및 학칙 검색</div>
+              </div>
+            </button>
+
+            <button type="button" class="launch-card" data-jump-view="search" data-jump-scope="admission">
+              <div class="launch-card-top">
+                <span class="launch-icon">📝</span>
+                <span class="launch-count">2027 전기</span>
+              </div>
+              <div>
+                <div class="launch-title">모집요강</div>
+                <div class="launch-desc">신(편)입생·외국인 전형 일정 및 제출서류</div>
+              </div>
+            </button>
+
+            <button type="button" class="launch-card" data-jump-view="search" data-jump-scope="law">
+              <div class="launch-card-top">
+                <span class="launch-icon">⚖️</span>
+                <span id="homeLawBadge" class="launch-count">상위 법령</span>
+              </div>
+              <div>
+                <div class="launch-title">고등교육법</div>
+                <div class="launch-desc">고등교육법·시행령 국가법령 기준 확인</div>
+              </div>
+            </button>
+
+            <button type="button" class="launch-card" data-jump-view="contacts">
+              <div class="launch-card-top">
+                <span class="launch-icon">☎️</span>
+                <span id="homeContactCount" class="launch-count">0건</span>
+              </div>
+              <div>
+                <div class="launch-title">학과 연락처</div>
+                <div class="launch-desc">대학원별 학과 사무실 전화번호 검색·관리</div>
+              </div>
+            </button>
+
+            <button type="button" class="launch-card" data-jump-view="schedules">
+              <div class="launch-card-top">
+                <span class="launch-icon">📅</span>
+                <span id="homeScheduleCount" class="launch-count">0건</span>
+              </div>
+              <div>
+                <div class="launch-title">학사·입학 일정</div>
+                <div class="launch-desc">학기 학사일정 및 전기 모집일정 관리</div>
+              </div>
+            </button>
+
+            <button type="button" class="launch-card" data-jump-view="consultations">
+              <div class="launch-card-top">
+                <span class="launch-icon">🗂️</span>
+                <span id="homeConsultCount" class="launch-count">0건</span>
+              </div>
+              <div>
+                <div class="launch-title">상담 기록</div>
+                <div class="launch-desc">누적 상담 대장 조회·수정·엑셀 다운로드</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- 2단 실무 현황 요약 -->
+          <div class="home-split-grid">
+            <div class="card" style="margin-bottom: 0;">
+              <h3 class="section-title">
+                <span class="title-with-mark">
+                  <span class="title-accent"></span>
+                  📅 주요 학사 · 입학 일정
+                </span>
+                <button type="button" class="btn-link" data-jump-view="schedules">전체 일정 보기 →</button>
+              </h3>
+              <div id="homeScheduleList" class="mini-list"></div>
+            </div>
+
+            <div class="card" style="margin-bottom: 0;">
+              <h3 class="section-title">
+                <span class="title-with-mark">
+                  <span class="title-accent"></span>
+                  🕒 최근 상담 기록 (최근 5건)
+                </span>
+                <button type="button" class="btn-link" data-jump-view="consultations">전체 기록 보기 →</button>
+              </h3>
+              <div id="homeConsultList" class="mini-list"></div>
+            </div>
+          </div>
+
+          <!-- 자주 묻는 민원 TOP 6 -->
+          <div class="card">
+            <h3 class="section-title" style="margin-bottom: 10px;">
+              <span class="title-with-mark">
+                <span class="title-accent"></span>
+                ⚡ 교학팀 자주 묻는 질문 바로 검색
+              </span>
+            </h3>
+            <div id="homeTopQuestions" class="quick-chips-wrap" style="margin-top: 0;"></div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW 1: 규정 검색 (왼쪽: 검색·3단 답변 | 오른쪽: 📖 규정 원문 뷰어) ========== -->
+        <section id="viewSearch" class="wide-container hidden">
+          <div id="lawEmptyNotice" class="alert alert-warn hidden" style="margin-top: 0; margin-bottom: 14px;">
             <strong>📂 고등교육법 문서 준비 안내:</strong> 아직 <code>data/laws/</code> 폴더에 법령 파일이 없습니다.
             법제처(law.go.kr)에서 <strong>고등교육법 / 고등교육법 시행령 PDF</strong>를 내려받아 <code>data/laws/</code> 폴더에 넣어 주시면 바로 검색됩니다!
           </div>
 
-          <div class="card">
-            <!-- 조건 필터 영역 (분야에 따라 자동 전환) -->
-            <div id="filterRow" class="grid-3">
-              <div id="schoolWrap">
-                <label for="schoolSelect">대학원 구분</label>
-                <select id="schoolSelect"></select>
-              </div>
-              <div id="yearSelectWrap">
-                <label for="yearSelect">입학년도 (부칙 확인용)</label>
-                <select id="yearSelect"></select>
-              </div>
-              <div id="customYearWrap">
-                <label for="customYearInput">입학년도 직접 입력</label>
-                <input type="text" id="customYearInput" placeholder="예: 2019학년도" disabled />
-              </div>
-              <div id="trackSelectWrap" class="hidden" style="grid-column: span 2;">
-                <label for="trackSelect">입학 전형 구분 (모집요강)</label>
-                <select id="trackSelect"></select>
-              </div>
-            </div>
-
-            <div class="search-row">
-              <input
-                type="text"
-                id="questionInput"
-                placeholder="질문이나 키워드를 입력하세요 (예: 논문 대신 학점으로 졸업할 수 있나요?)"
-              />
-              <button id="searchBtn" class="btn btn-primary" type="button">🔍 답변 검색</button>
-            </div>
-
-            <!-- 슬림한 한 줄 빈출 질문 태그 -->
-            <div class="quick-chips-wrap">
-              <span class="quick-chips-label">⚡ 자주 묻는 질문:</span>
-              <div id="quickChips" style="display: contents;"></div>
-            </div>
-
-            <div id="searchStatus" class="hidden"></div>
-          </div>
-
-          <!-- 3단 답변 결과 카드 -->
-          <div id="resultCard" class="card hidden">
-            <h3 class="section-title">
-              <span class="title-with-mark">
-                <span class="title-accent" aria-hidden="true"></span>
-                <span id="resultHeaderTitle">검색 결과</span>
-              </span>
-              <button id="applyMemoBtn" class="btn btn-gold" type="button">📋 메모에 반영</button>
-            </h3>
-
-            <!-- ① 한 줄 결론 -->
-            <div class="conclusion-card">
-              <div class="conclusion-label">① 한 줄 결론</div>
-              <div id="conclusionText" class="conclusion-text"></div>
-            </div>
-
-            <!-- ② 세부 요건 · 구비서류 · 주의사항 -->
-            <div class="sub-box">
-              <h3 id="detailSectionHeading">② 세부 요건 · 구비서류 · 부칙(경과조치) 주의사항</h3>
-              <div class="grid-2">
-                <div>
-                  <strong id="detailColLabel">✔ 세부 요건 (시행세칙 우선)</strong>
-                  <ul id="detailsList"></ul>
+          <div class="search-split">
+            <!-- 왼쪽: 조건 + 검색창 + AI 3단 답변 -->
+            <div style="min-width: 0;">
+              <div class="card">
+                <div id="filterRow" class="grid-3">
+                  <div>
+                    <label for="schoolSelect">대학원 구분</label>
+                    <select id="schoolSelect"></select>
+                  </div>
+                  <div id="yearSelectWrap">
+                    <label for="yearSelect">입학년도 (부칙 확인용)</label>
+                    <select id="yearSelect"></select>
+                  </div>
+                  <div id="customYearWrap">
+                    <label for="customYearInput">입학년도 직접 입력</label>
+                    <input type="text" id="customYearInput" placeholder="예: 2019학년도" disabled />
+                  </div>
+                  <div id="trackSelectWrap" class="hidden" style="grid-column: span 2;">
+                    <label for="trackSelect">입학 전형 구분 (모집요강)</label>
+                    <select id="trackSelect"></select>
+                  </div>
                 </div>
-                <div>
-                  <strong id="docsColLabel">📄 구비서류 및 신청 절차</strong>
-                  <ul id="docsList"></ul>
+
+                <div class="search-row">
+                  <input
+                    type="text"
+                    id="questionInput"
+                    placeholder="질문이나 키워드를 입력하세요 (예: 논문 대신 학점으로 졸업할 수 있나요?)"
+                  />
+                  <button id="searchBtn" class="btn btn-primary" type="button">🔍 답변 검색</button>
+                </div>
+
+                <div class="quick-chips-wrap">
+                  <span class="quick-chips-label">⚡ 자주 묻는 질문:</span>
+                  <div id="quickChips" style="display: contents;"></div>
+                </div>
+
+                <div id="searchStatus" class="hidden"></div>
+              </div>
+
+              <!-- 3단 답변 결과 카드 -->
+              <div id="resultCard" class="card hidden">
+                <h3 class="section-title">
+                  <span class="title-with-mark">
+                    <span class="title-accent"></span>
+                    <span id="resultHeaderTitle">검색 결과</span>
+                  </span>
+                  <button id="applyMemoBtn" class="btn btn-gold" type="button">📋 메모에 반영</button>
+                </h3>
+
+                <div class="conclusion-card">
+                  <div class="conclusion-label">① 한 줄 결론</div>
+                  <div id="conclusionText" class="conclusion-text"></div>
+                </div>
+
+                <div class="sub-box">
+                  <h3 id="detailSectionHeading">② 세부 요건 · 구비서류 · 부칙(경과조치) 주의사항</h3>
+                  <div class="grid-2">
+                    <div>
+                      <strong id="detailColLabel">✔ 세부 요건 (시행세칙 우선)</strong>
+                      <ul id="detailsList"></ul>
+                    </div>
+                    <div>
+                      <strong id="docsColLabel">📄 구비서류 및 신청 절차</strong>
+                      <ul id="docsList"></ul>
+                    </div>
+                  </div>
+                  <div id="comparisonBox" class="alert alert-info hidden"></div>
+                  <div id="cautionBox" class="caution-box hidden"></div>
+                </div>
+
+                <div class="sub-box" style="margin-bottom: 0;">
+                  <h3>③ 근거 조항 (클릭하면 오른쪽 원문 창에서 바로 찾아 보여 줍니다)</h3>
+                  <div id="citationPills" class="pills"></div>
                 </div>
               </div>
-              <div id="comparisonBox" class="alert alert-info hidden"></div>
-              <div id="cautionBox" class="caution-box hidden"></div>
             </div>
 
-            <!-- ③ 근거 조항 및 원문 펼쳐보기 -->
-            <div class="sub-box" style="margin-bottom: 0;">
-              <h3>③ 근거 조항 및 원문 대조</h3>
-              <div id="citationPills" class="pills"></div>
-
-              <details id="rawDetails">
-                <summary>📖 근거 조항 원문 펼쳐보기</summary>
-                <div style="margin-top: 12px;">
-                  <strong>[AI가 인용한 근거 조항 발췌]</strong>
-                  <div id="citationExcerpts"></div>
-
-                  <hr style="border: none; border-top: 1px solid #cbd5e1; margin: 14px 0;" />
-                  <strong>[실제 PDF 원문 직접 대조]</strong>
-                  <div class="search-row" style="margin-top: 8px;">
+            <!-- 오른쪽: 상시 표시되는 📖 규정 원문 뷰어 -->
+            <div class="viewer-pane">
+              <div class="viewer-card">
+                <div class="viewer-header">
+                  <div class="viewer-header-top">
+                    <h3 class="viewer-title">📖 규정 원문 뷰어</h3>
+                    <span id="viewerModeTag" class="viewer-mode-tag">원문 미리보기</span>
+                  </div>
+                  <div class="search-row">
                     <input
                       type="text"
                       id="rawVerifyInput"
-                      placeholder="원문 안에서 찾을 단어 입력 (예: 학점, 부칙, 전형일정, 수업연한)"
+                      placeholder="원문 내 단어·조항 직접 찾기 (예: 제24조, 학점, 전형료, 부칙)"
                     />
-                    <button id="rawVerifyBtn" class="btn btn-secondary" type="button">원문 다시 찾기</button>
+                    <button id="rawVerifyBtn" class="btn btn-primary" type="button">찾기</button>
+                    <button id="rawResetBtn" class="btn btn-secondary" type="button" title="선택 문서 원문 처음으로">전체</button>
                   </div>
-                  <div id="rawMatchesList"></div>
                 </div>
-              </details>
+
+                <div id="viewerBody" class="viewer-body">
+                  <div class="privacy-note">규정 원문을 불러오는 중입니다...</div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- ========== VIEW 2: 상담 기록 (전체 화면 넓은 표 + 수정/삭제 + CSV) ========== -->
-        <section id="viewConsultations" class="records-container hidden">
-          <!-- 선택한 상담 내역 수정 패널 -->
+        <!-- ========== VIEW 2: ☎️ 학과 연락처 (생성 · 수정 · 삭제 · 검색 · 복사 · CSV) ========== -->
+        <section id="viewContacts" class="wide-container hidden">
+          <div id="contactFormPanel" class="edit-panel hidden">
+            <div class="edit-panel-header">
+              <span id="contactFormTitle">➕ 새 학과 연락처 추가</span>
+              <button id="closeContactFormBtn" class="btn-mini" type="button">닫기</button>
+            </div>
+            <div class="grid-3 form-group">
+              <div>
+                <label for="cSchool">대학원 구분</label>
+                <input type="text" id="cSchool" placeholder="예: 일반대학원, 공학대학원" />
+              </div>
+              <div>
+                <label for="cDept">학과 / 부서명</label>
+                <input type="text" id="cDept" placeholder="예: 컴퓨터학과" />
+              </div>
+              <div>
+                <label for="cPhone">전화번호</label>
+                <input type="text" id="cPhone" placeholder="예: 031-220-2516" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="cNote">위치 / 비고</label>
+              <input type="text" id="cNote" placeholder="예: 인문사회융합대학 209호 / 담당 업무 안내" />
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button id="saveContactBtn" class="btn btn-primary" type="button">💾 저장</button>
+              <button id="cancelContactBtn" class="btn btn-secondary" type="button">취소</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div id="contactAlert" class="hidden" style="margin-top: 0; margin-bottom: 12px;"></div>
+
+            <div class="toolbar-row">
+              <select id="contactSchoolFilter" aria-label="대학원 필터"></select>
+              <input type="text" id="contactSearchInput" placeholder="학과명, 전화번호, 위치·비고로 빠르게 찾기..." />
+              <button id="addContactBtn" class="btn btn-gold" type="button">➕ 새 연락처 추가</button>
+              <button id="exportContactsCsvBtn" class="btn btn-csv" type="button">📥 CSV 다운로드</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="med-table">
+                <thead>
+                  <tr>
+                    <th>관리</th>
+                    <th>대학원 구분</th>
+                    <th>학과 / 부서명</th>
+                    <th>전화번호</th>
+                    <th>위치 / 비고</th>
+                  </tr>
+                </thead>
+                <tbody id="contactsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW 3: 📅 학사·입학 일정 (생성 · 수정 · 삭제 · 필터 · CSV) ========== -->
+        <section id="viewSchedules" class="wide-container hidden">
+          <div id="scheduleFormPanel" class="edit-panel hidden">
+            <div class="edit-panel-header">
+              <span id="scheduleFormTitle">➕ 새 학사·입학 일정 추가</span>
+              <button id="closeScheduleFormBtn" class="btn-mini" type="button">닫기</button>
+            </div>
+            <div class="grid-3 form-group">
+              <div>
+                <label for="sCategory">일정 구분</label>
+                <select id="sCategory">
+                  <option value="2027 전기 입학">2027 전기 입학</option>
+                  <option value="2026 1학기 학사">2026 1학기 학사</option>
+                  <option value="2026 2학기 학사">2026 2학기 학사</option>
+                  <option value="2027 1학기 학사">2027 1학기 학사</option>
+                  <option value="논문·시험 일정">논문·시험 일정</option>
+                  <option value="기타">기타</option>
+                </select>
+              </div>
+              <div>
+                <label for="sStart">시작일</label>
+                <input type="date" id="sStart" />
+              </div>
+              <div>
+                <label for="sEnd">종료일 (당일이면 시작일과 동일)</label>
+                <input type="date" id="sEnd" />
+              </div>
+            </div>
+            <div class="grid-2 form-group">
+              <div>
+                <label for="sTitle">일정명</label>
+                <input type="text" id="sTitle" placeholder="예: 2027학년도 1학기 수강신청" />
+              </div>
+              <div>
+                <label for="sNote">대상 / 비고</label>
+                <input type="text" id="sNote" placeholder="예: 일반·특수대학원 재학생 전체" />
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button id="saveScheduleBtn" class="btn btn-primary" type="button">💾 저장</button>
+              <button id="cancelScheduleBtn" class="btn btn-secondary" type="button">취소</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div id="scheduleAlert" class="hidden" style="margin-top: 0; margin-bottom: 12px;"></div>
+
+            <div class="toolbar-row">
+              <select id="scheduleCatFilter" aria-label="구분 필터"></select>
+              <input type="text" id="scheduleSearchInput" placeholder="일정명, 날짜(예: 2026-12), 비고로 찾기..." />
+              <button id="addScheduleBtn" class="btn btn-gold" type="button">➕ 새 일정 추가</button>
+              <button id="exportSchedulesCsvBtn" class="btn btn-csv" type="button">📥 CSV 다운로드</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="med-table">
+                <thead>
+                  <tr>
+                    <th>관리</th>
+                    <th>구분</th>
+                    <th>일정명</th>
+                    <th>기간</th>
+                    <th>대상 / 비고</th>
+                  </tr>
+                </thead>
+                <tbody id="schedulesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW 4: 🗂️ 상담 기록 (전체 화면 표 + 수정/삭제 + CSV) ========== -->
+        <section id="viewConsultations" class="wide-container hidden">
           <div id="editPanel" class="edit-panel hidden">
             <div class="edit-panel-header">
               <span>✏️ 선택한 상담 내역 수정</span>
@@ -1236,18 +1778,14 @@
           <div class="card">
             <div id="listAlert" class="hidden" style="margin-top: 0; margin-bottom: 12px;"></div>
 
-            <div class="history-toolbar">
-              <input
-                type="text"
-                id="historyFilter"
-                placeholder="담당자, 민원인 이름, 대학원, 학과, 키워드로 상담 기록 검색..."
-              />
+            <div class="toolbar-row">
+              <input type="text" id="historyFilter" placeholder="담당자, 민원인 이름, 대학원, 학과, 키워드로 상담 기록 검색..." />
               <button id="newMemoFromListBtn" class="btn btn-gold" type="button">➕ 새 상담 기록</button>
               <button id="downloadCsvBtn" class="btn btn-csv" type="button">📥 CSV 다운로드 (엑셀용)</button>
             </div>
 
             <div class="table-wrap">
-              <table>
+              <table class="wide-table">
                 <thead>
                   <tr>
                     <th>관리</th>
@@ -1272,7 +1810,7 @@
       </main>
     </div>
 
-    <!-- ================= 오른쪽 빠른 상담 메모 서랍 (Drawer) ================= -->
+    <!-- ================= 오른쪽 빠른 상담 메모 서랍 ================= -->
     <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
     <aside id="memoDrawer" class="memo-drawer" aria-label="상담 메모 작성">
       <div class="drawer-header">
@@ -1343,27 +1881,32 @@
 
   <script>
     const STORAGE_KEY = "grad_rule_helper_consultations_v1";
+    const CONTACTS_KEY = "grad_rule_helper_contacts_v1";
+    const SCHEDULES_KEY = "grad_rule_helper_schedules_v1";
     const COUNSELOR_KEY = "grad_rule_helper_last_counselor_v1";
     const INSTALL_DISMISSED_KEY = "grad_rule_helper_install_dismissed_v1";
-    const COLUMNS = [
+
+    const CONSULT_COLUMNS = [
       "상담일시", "담당상담원", "대학원구분", "입학년도", "가상학번",
       "상담자이름", "학과", "질문내용", "답변요약", "근거조항", "특이사항"
     ];
+    const CONTACT_COLUMNS = ["대학원구분", "학과명", "전화번호", "위치_비고"];
+    const SCHEDULE_COLUMNS = ["구분", "일정명", "시작일", "종료일", "대상_비고"];
 
     const SCOPE_META = {
       academic: {
         title: "학사 규정 검색",
-        sub: "선택한 대학원의 학칙시행세칙(1순위) 및 대학원 학칙 기준",
+        sub: "왼쪽에서 검색·요약을 보고, 오른쪽에서 실제 시행세칙·학칙 원문을 바로 대조하세요",
         placeholder: "학사 규정 질문을 입력하세요 (예: 논문 대신 학점으로 졸업할 수 있나요?)",
       },
       admission: {
         title: "모집요강 검색",
-        sub: "2027학년도 전기 신(편)입생 및 외국인 모집요강 기준",
+        sub: "2027학년도 전기 신(편)입생 · 외국인 모집요강 검색 및 원문 대조",
         placeholder: "모집요강 질문을 입력하세요 (예: 정시 원서접수 기간과 제출서류가 궁금해요)",
       },
       law: {
         title: "고등교육법 검색",
-        sub: "상위 국가법령(고등교육법 · 시행령) 원문 기준",
+        sub: "상위 국가법령(고등교육법 · 시행령) 원문 기준 검색",
         placeholder: "고등교육법 질문을 입력하세요 (예: 대학원 수업연한과 학위 수여 기준)",
       },
       all: {
@@ -1373,13 +1916,29 @@
       },
     };
 
-    let currentView = "search"; // "search" | "consultations"
-    let currentScope = "academic"; // "academic" | "admission" | "law" | "all"
+    const HOME_TOP_QUESTIONS = [
+      { scope: "academic", label: "논문 대신 학점 대체 가능 여부" },
+      { scope: "academic", label: "휴학 가능 기간 및 신청 절차" },
+      { scope: "academic", label: "수료 기준 학점과 연구등록 안내" },
+      { scope: "admission", label: "정시·추가·최종모집 전형 일정" },
+      { scope: "admission", label: "필수 제출서류 및 서류 제출 방법" },
+      { scope: "admission", label: "신입생 장학제도 안내" },
+    ];
+
+    let currentView = "home"; // "home" | "search" | "contacts" | "schedules" | "consultations"
+    let currentScope = "academic";
     let quickQuestionsByScope = { academic: [], admission: [], law: [], all: [] };
     let lawFileCount = 0;
     let lastSearchData = null;
+
     let consultations = [];
-    let editingIndex = null;
+    let contacts = [];
+    let schedules = [];
+
+    let editingConsultIdx = null;
+    let editingContactIdx = null; // null = new
+    let editingScheduleIdx = null; // null = new
+
     let passwordEnabled = false;
     let appInitialized = false;
     let deferredInstallPrompt = null;
@@ -1395,18 +1954,46 @@
         .replace(/'/g, "&#39;");
     }
 
+    function highlightText(text, keyword) {
+      const safe = escapeHtml(text);
+      const kw = (keyword || "").trim();
+      if (!kw || kw.length < 2) return safe;
+      const escapedKw = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return safe.replace(new RegExp(escapedKw, "gi"), (m) => `<mark class="hl">${m}</mark>`);
+    }
+
     function showBanner(elId, type, msg) {
       const el = $(elId);
       el.className = `alert alert-${type}`;
       el.textContent = msg;
       el.classList.remove("hidden");
     }
+    function hideBanner(elId) { $(elId).classList.add("hidden"); }
 
-    function hideBanner(elId) {
-      $(elId).classList.add("hidden");
+    function downloadCsvFile(rows, columns, filePrefix) {
+      const escapeCell = (val) => {
+        const s = String(val || "").replace(/"/g, '""');
+        return /[",\n\r]/.test(s) ? `"${s}"` : s;
+      };
+      const lines = [
+        columns.map(escapeCell).join(","),
+        ...rows.map((row) => columns.map((c) => escapeCell(row[c])).join(",")),
+      ];
+      const csvContent = "\uFEFF" + lines.join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      a.href = url;
+      a.download = `${filePrefix}_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
-    // ========== 모바일 사이드바 토글 ==========
+    // ========== 모바일 사이드바 & 빠른 메모 서랍 ==========
     function openMobileSidebar() {
       $("sidebar").classList.add("open");
       $("sidebarBackdrop").classList.remove("hidden");
@@ -1416,18 +2003,14 @@
       $("sidebarBackdrop").classList.add("hidden");
     }
 
-    // ========== 오른쪽 빠른 상담 메모 서랍 ==========
     function openMemoDrawer(showAppliedNotice = false) {
       $("memoDrawer").classList.add("open");
       $("drawerBackdrop").classList.remove("hidden");
       $("drawerAppliedAlert").classList.toggle("hidden", !showAppliedNotice);
       hideBanner("saveAlert");
       setTimeout(() => {
-        if (!$("memoCounselor").value.trim()) {
-          $("memoCounselor").focus();
-        } else {
-          $("memoName").focus();
-        }
+        if (!$("memoCounselor").value.trim()) $("memoCounselor").focus();
+        else $("memoName").focus();
       }, 120);
     }
     function closeMemoDrawer() {
@@ -1435,11 +2018,12 @@
       $("drawerBackdrop").classList.add("hidden");
     }
 
-    // ========== 왼쪽 사이드바 네비게이션 전환 ==========
+    // ========== 네비게이션 ==========
     function navigateTo(view, scope = null) {
       currentView = view;
       if (scope) currentScope = scope;
 
+      $("homeLogoBtn").classList.toggle("home-active", currentView === "home");
       document.querySelectorAll(".nav-item").forEach((btn) => {
         const isMatch =
           btn.dataset.view === currentView &&
@@ -1447,11 +2031,22 @@
         btn.classList.toggle("active", isMatch);
       });
 
-      const isSearch = currentView === "search";
-      $("viewSearch").classList.toggle("hidden", !isSearch);
-      $("viewConsultations").classList.toggle("hidden", isSearch);
+      const viewMap = {
+        home: "viewHome",
+        search: "viewSearch",
+        contacts: "viewContacts",
+        schedules: "viewSchedules",
+        consultations: "viewConsultations",
+      };
+      Object.entries(viewMap).forEach(([key, id]) => {
+        $(id).classList.toggle("hidden", key !== currentView);
+      });
 
-      if (isSearch) {
+      if (currentView === "home") {
+        $("topbarTitle").textContent = "교학팀 업무 대시보드";
+        $("topbarSub").textContent = "수원대학교 대학원 학사·입학 AI 어시스턴스 대표화면";
+        renderHomeDashboard();
+      } else if (currentView === "search") {
         const meta = SCOPE_META[currentScope] || SCOPE_META.academic;
         $("topbarTitle").textContent = meta.title;
         $("topbarSub").textContent = meta.sub;
@@ -1466,7 +2061,17 @@
         $("lawEmptyNotice").classList.toggle("hidden", !(isLaw && lawFileCount === 0));
 
         renderQuickChips();
-      } else {
+        // 검색 전에도 오른쪽 원문 뷰어를 선택한 규정으로 즉시 채워 휑하지 않게 표시
+        loadViewerPreview();
+      } else if (currentView === "contacts") {
+        $("topbarTitle").textContent = "학과 연락처";
+        $("topbarSub").textContent = `대학원 학과·행정실 연락처 총 ${contacts.length}건 · 검색·추가·수정·원클릭 복사`;
+        renderContactsTable();
+      } else if (currentView === "schedules") {
+        $("topbarTitle").textContent = "학사 · 입학 일정";
+        $("topbarSub").textContent = `주요 학사·입학 일정 총 ${schedules.length}건 · 추가·수정·삭제 시 대표화면에도 자동 반영`;
+        renderSchedulesTable();
+      } else if (currentView === "consultations") {
         $("topbarTitle").textContent = "상담 기록";
         $("topbarSub").textContent = `저장된 상담 내역 총 ${consultations.length}건 · 검색·수정·엑셀(CSV) 다운로드`;
         renderHistoryTable();
@@ -1475,13 +2080,145 @@
       closeMobileSidebar();
     }
 
+    // ========== 대표화면 (홈 대시보드) 렌더링 ==========
+    function renderHomeDashboard() {
+      const now = new Date();
+      const days = ["일", "월", "화", "수", "목", "금", "토"];
+      $("homeTodayBadge").textContent = `📅 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+
+      $("homeContactCount").textContent = `${contacts.length}건`;
+      $("homeScheduleCount").textContent = `${schedules.length}건`;
+      $("homeConsultCount").textContent = `${consultations.length}건`;
+      $("homeLawBadge").textContent = lawFileCount > 0 ? `${lawFileCount}건 연결` : "파일 준비중";
+
+      // 주요 일정 (최대 5건)
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const sortedSched = [...schedules].sort((a, b) => (a["시작일"] || "").localeCompare(b["시작일"] || ""));
+      const upcoming = sortedSched.filter((s) => (s["종료일"] || s["시작일"] || "") >= todayIso);
+      const homeSched = (upcoming.length ? upcoming : sortedSched).slice(0, 5);
+
+      const schedEl = $("homeScheduleList");
+      if (!homeSched.length) {
+        schedEl.innerHTML = '<div class="privacy-note">등록된 일정이 없습니다. [학사·입학 일정] 탭에서 추가해 보세요.</div>';
+      } else {
+        schedEl.innerHTML = homeSched.map((s) => {
+          const period = s["종료일"] && s["종료일"] !== s["시작일"]
+            ? `${s["시작일"]} ~ ${s["종료일"]}`
+            : (s["시작일"] || "-");
+          const isAdm = (s["구분"] || "").includes("입학");
+          return `<div class="mini-row">
+            <div>
+              <div class="mini-row-title"><span class="cat-pill ${isAdm ? "adm" : ""}" style="margin-right:6px;">${escapeHtml(s["구분"])}</span>${escapeHtml(s["일정명"])}</div>
+              <div class="mini-row-sub">${escapeHtml(s["대상_비고"] || "")}</div>
+            </div>
+            <div class="mini-row-right">${escapeHtml(period)}</div>
+          </div>`;
+        }).join("");
+      }
+
+      // 최근 상담 5건
+      const recentConsults = consultations.slice(0, 5);
+      const consEl = $("homeConsultList");
+      if (!recentConsults.length) {
+        consEl.innerHTML = '<div class="privacy-note">저장된 상담 기록이 없습니다.</div>';
+      } else {
+        consEl.innerHTML = recentConsults.map((c) => `
+          <div class="mini-row">
+            <div>
+              <div class="mini-row-title">${escapeHtml(c["대학원구분"] || "-")} · ${escapeHtml(c["상담자이름"] || "미입력")} (${escapeHtml(c["학과"] || "-")})</div>
+              <div class="mini-row-sub">${escapeHtml((c["질문내용"] || c["답변요약"] || "").slice(0, 56))}</div>
+            </div>
+            <div class="mini-row-right">
+              <div>${escapeHtml((c["상담일시"] || "").slice(0, 10))}</div>
+              <div style="font-weight:500; color:#64748b;">${escapeHtml(c["담당상담원"] || "")}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // 자주 묻는 질문 TOP 6
+      const topEl = $("homeTopQuestions");
+      topEl.innerHTML = HOME_TOP_QUESTIONS.map((item) => `
+        <button type="button" class="quick-chip" data-hscope="${item.scope}" data-hq="${escapeHtml(item.label)}">
+          ${item.scope === "admission" ? "📝" : "📚"} ${escapeHtml(item.label)}
+        </button>
+      `).join("");
+      topEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          navigateTo("search", btn.dataset.hscope);
+          $("questionInput").value = btn.dataset.hq;
+          runSearch();
+        });
+      });
+    }
+
+    // ========== 규정 원문 뷰어 (오른쪽 상시 패널) ==========
+    function renderViewerClauses(items, modeLabel, highlightKw = "", citations = []) {
+      $("viewerModeTag").textContent = modeLabel;
+      const body = $("viewerBody");
+
+      let html = "";
+      if (citations && citations.length) {
+        html += `<div style="margin-bottom:14px;">
+          <div style="font-size:0.8rem; font-weight:800; color:var(--suwon-navy); margin-bottom:6px;">✨ AI 인용 핵심 발췌 (${citations.length}건)</div>
+          ${citations.map((c, idx) => `
+            <div class="viewer-clause" data-article="${escapeHtml(c.article)}">
+              <div class="viewer-clause-meta">
+                <span>${idx + 1}. ${escapeHtml(c.document)} — ${escapeHtml(c.article)}</span>
+                <span class="viewer-clause-tag">${escapeHtml(c.page || "-")}</span>
+              </div>
+              <div class="viewer-clause-text">${highlightText(c.excerpt || "(발췌 없음)", highlightKw)}</div>
+            </div>
+          `).join("")}
+        </div>`;
+      }
+
+      if (items && items.length) {
+        html += `<div style="font-size:0.8rem; font-weight:800; color:var(--suwon-navy); margin-bottom:6px;">📄 실제 PDF 규정 원문 (${items.length}건)</div>`;
+        html += items.map((m) => `
+          <div class="viewer-clause" data-raw-text="${escapeHtml(m.match)}">
+            <div class="viewer-clause-meta">
+              <span>${escapeHtml(m.section)} · p.${escapeHtml(m.page)}</span>
+              <span class="viewer-clause-tag">${escapeHtml(m.match)}</span>
+            </div>
+            <div class="viewer-clause-text">${highlightText(m.text, highlightKw)}</div>
+          </div>
+        `).join("");
+      } else if (!citations || !citations.length) {
+        html = '<div class="privacy-note" style="padding:18px 4px;">표시할 원문이 없습니다. 위 검색창에 찾을 단어(예: 논문, 휴학, 전형일정, 부칙)를 입력해 보세요.</div>';
+      }
+
+      body.innerHTML = html;
+      body.scrollTop = 0;
+    }
+
+    async function loadViewerPreview(keyword = "", articles = []) {
+      const school = currentScope === "law" ? "고등교육법" : ($("schoolSelect").value || "일반대학원");
+      const track = $("trackSelect").value || "전체 (내국인+외국인)";
+      try {
+        const res = await fetch("/api/raw-browse", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scope: currentScope, school, admission_track: track, articles, keyword }),
+        });
+        if (res.status === 401) return;
+        const data = await res.json();
+        const label = keyword
+          ? `원문 검색: '${keyword}'`
+          : (articles.length ? `조항 대조: ${articles[0]}` : `${currentScope === "law" ? "고등교육법" : school} 원문`);
+        renderViewerClauses(data.matches || [], label, keyword || (articles[0] || ""), []);
+      } catch (err) {
+        $("viewerBody").innerHTML = '<div class="privacy-note">원문을 불러오지 못했습니다.</div>';
+      }
+    }
+
+    // ========== 규정 검색 실행 ==========
     function renderQuickChips() {
       const list = quickQuestionsByScope[currentScope] || [];
       const container = $("quickChips");
       container.innerHTML = list
         .map((q) => `<button type="button" class="quick-chip" data-q="${escapeHtml(q)}">${escapeHtml(q)}</button>`)
         .join("");
-
       container.querySelectorAll("button").forEach((btn) => {
         btn.addEventListener("click", () => {
           $("questionInput").value = btn.dataset.q;
@@ -1492,22 +2229,639 @@
 
     function getSelectedYear() {
       const sel = $("yearSelect").value;
-      if (sel === "직접 입력") {
-        return $("customYearInput").value.trim() || "미지정 (전체 기준)";
-      }
+      if (sel === "직접 입력") return $("customYearInput").value.trim() || "미지정 (전체 기준)";
       return sel;
     }
 
-    // ========== 인증 / 잠금 화면 ==========
+    async function runSearch() {
+      const question = $("questionInput").value.trim();
+      const school = currentScope === "law" ? "고등교육법" : $("schoolSelect").value;
+      const admissionYear = getSelectedYear();
+      const admissionTrack = $("trackSelect").value || "전체 (내국인+외국인)";
+
+      if (!question) {
+        showBanner("searchStatus", "error", "질문이나 키워드를 먼저 입력해 주세요.");
+        return;
+      }
+
+      hideBanner("searchStatus");
+      const btn = $("searchBtn");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> 검색 중...';
+
+      try {
+        const res = await fetch("/api/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scope: currentScope,
+            school,
+            admission_year: admissionYear,
+            admission_track: admissionTrack,
+            question,
+          }),
+        });
+        if (res.status === 401) {
+          showLockScreen("로그인 시간이 만료되었어요. 비밀번호를 다시 입력해 주세요.");
+          return;
+        }
+        const data = await res.json();
+
+        if (!data.ok) {
+          $("resultCard").classList.add("hidden");
+          showBanner("searchStatus", "error", data.error_message || "잠시 연결이 원활하지 않아요.");
+          return;
+        }
+
+        lastSearchData = data;
+        renderSearchResult(data);
+      } catch (err) {
+        $("resultCard").classList.add("hidden");
+        showBanner("searchStatus", "error", "잠시 연결이 원활하지 않아요. API 키나 인터넷 연결을 확인해 주세요.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "🔍 답변 검색";
+      }
+    }
+
+    function renderSearchResult(data) {
+      $("resultCard").classList.remove("hidden");
+
+      const isAdm = data.scope === "admission";
+      const isLaw = data.scope === "law";
+      const scopeTag = isAdm ? "모집요강" : (isLaw ? "고등교육법" : (data.scope === "all" ? "전체 통합" : "학사 규정"));
+      const subCond = isAdm ? data.admission_track : (isLaw ? "국가법령 기준" : data.admission_year);
+      $("resultHeaderTitle").textContent = `[${scopeTag}] ${data.school} / ${subCond}`;
+
+      if (isAdm) {
+        $("detailSectionHeading").textContent = "② 세부 전형 안내 · 제출서류 · 입학 유의사항";
+        $("detailColLabel").textContent = "✔ 세부 안내 (모집요강 기준)";
+        $("docsColLabel").textContent = "📄 제출서류 및 접수 절차";
+      } else if (isLaw) {
+        $("detailSectionHeading").textContent = "② 법령 세부 기준 · 위임 사항 · 부칙 주의사항";
+        $("detailColLabel").textContent = "✔ 법령상 세부 기준";
+        $("docsColLabel").textContent = "📄 학칙 위임 및 확인 포인트";
+      } else {
+        $("detailSectionHeading").textContent = "② 세부 요건 · 구비서류 · 부칙(경과조치) 주의사항";
+        $("detailColLabel").textContent = "✔ 세부 요건 (시행세칙 우선)";
+        $("docsColLabel").textContent = "📄 구비서류 및 신청 절차";
+      }
+
+      $("conclusionText").textContent = data.one_line_conclusion || "결론 정보를 불러오지 못했습니다.";
+      $("detailsList").innerHTML = (data.details && data.details.length)
+        ? data.details.map((x) => `<li>${escapeHtml(x)}</li>`).join("")
+        : "<li>원문에 별도 세부 요건 명시 없음</li>";
+      $("docsList").innerHTML = (data.required_documents && data.required_documents.length)
+        ? data.required_documents.map((x) => `<li>${escapeHtml(x)}</li>`).join("")
+        : "<li>원문에 별도 명시 없음 (소속 대학원/학과 확인 필요)</li>";
+
+      const compBox = $("comparisonBox");
+      if (data.comparison_note) {
+        compBox.innerHTML = `<strong>⚖️ 비교 핵심 포인트</strong><br/>${escapeHtml(data.comparison_note)}`;
+        compBox.classList.remove("hidden");
+      } else {
+        compBox.classList.add("hidden");
+      }
+
+      const cautionBox = $("cautionBox");
+      if (data.addendum_caution) {
+        const cautionTitle = isAdm
+          ? "⚠️ 입학 유의사항 및 전형별 주의사항"
+          : (isLaw ? "⚠️ 부칙 및 법령 위임 주의사항" : "⚠️ 부칙(경과조치) 및 입학년도 주의사항");
+        cautionBox.innerHTML = `<strong>${cautionTitle}</strong><br/>${escapeHtml(data.addendum_caution)}`;
+        cautionBox.classList.remove("hidden");
+      } else {
+        cautionBox.classList.add("hidden");
+      }
+
+      // ③ 근거 조항 배지 (클릭 시 오른쪽 원문 뷰어에서 해당 조항 집중 검색!)
+      const citations = data.citations || [];
+      const pillsEl = $("citationPills");
+      pillsEl.innerHTML = citations.length
+        ? citations.map((c) => `
+            <button type="button" class="pill-btn" data-art="${escapeHtml(c.article)}">
+              📌 ${escapeHtml(c.document)} ${escapeHtml(c.article)} (${escapeHtml(c.page || "-")})
+            </button>
+          `).join("")
+        : '<span class="privacy-note">명시된 근거 출처가 없습니다.</span>';
+
+      pillsEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const art = btn.dataset.art || "";
+          $("rawVerifyInput").value = art;
+          loadViewerPreview("", [art]);
+        });
+      });
+
+      // 오른쪽 원문 뷰어 자동 업데이트 (AI 발췌 + 실제 PDF 매칭 원문)
+      $("rawVerifyInput").value = "";
+      renderViewerClauses(
+        data.raw_matches || [],
+        `검색 근거 원문 (${(data.raw_matches || []).length}건)`,
+        "",
+        citations
+      );
+    }
+
+    // ========== ☎️ 학과 연락처 관리 (생성·수정·삭제·복사·CSV) ==========
+    function populateContactSchoolFilter() {
+      const sel = $("contactSchoolFilter");
+      const prev = sel.value;
+      const schools = Array.from(new Set(contacts.map((c) => c["대학원구분"]).filter(Boolean)));
+      sel.innerHTML = `<option value="">전체 대학원 (${contacts.length}건)</option>` +
+        schools.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      if (prev && schools.includes(prev)) sel.value = prev;
+    }
+
+    function renderContactsTable() {
+      $("sidebarContactCount").textContent = String(contacts.length);
+      populateContactSchoolFilter();
+
+      const schoolF = $("contactSchoolFilter").value;
+      const kw = $("contactSearchInput").value.trim().toLowerCase();
+
+      const entries = contacts
+        .map((row, idx) => ({ row, idx }))
+        .filter(({ row }) => {
+          if (schoolF && row["대학원구분"] !== schoolF) return false;
+          if (kw && !CONTACT_COLUMNS.some((c) => String(row[c] || "").toLowerCase().includes(kw))) return false;
+          return true;
+        });
+
+      const tbody = $("contactsBody");
+      if (!entries.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:26px;">일치하는 학과 연락처가 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = entries.map(({ row, idx }) => {
+        const rowClass = editingContactIdx === idx ? ' class="editing-row"' : "";
+        return `<tr${rowClass}>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="btn-mini copy-phone-btn" data-phone="${escapeHtml(row["전화번호"])}">📋 복사</button>
+              <button type="button" class="btn-mini edit-contact-btn" data-idx="${idx}">✏️ 수정</button>
+              <button type="button" class="btn-mini danger del-contact-btn" data-idx="${idx}">삭제</button>
+            </div>
+          </td>
+          <td><span class="cat-pill">${escapeHtml(row["대학원구분"])}</span></td>
+          <td style="font-weight:700;">${escapeHtml(row["학과명"])}</td>
+          <td class="phone-strong">${escapeHtml(row["전화번호"])}</td>
+          <td style="color:var(--ink-muted);">${escapeHtml(row["위치_비고"])}</td>
+        </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll(".copy-phone-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const phone = btn.dataset.phone || "";
+          try {
+            await navigator.clipboard.writeText(phone);
+            showBanner("contactAlert", "success", `전화번호 '${phone}'가 클립보드에 복사되었습니다!`);
+          } catch (e) {
+            showBanner("contactAlert", "info", `전화번호: ${phone}`);
+          }
+        });
+      });
+      tbody.querySelectorAll(".edit-contact-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openContactForm(Number(btn.dataset.idx)));
+      });
+      tbody.querySelectorAll(".del-contact-btn").forEach((btn) => {
+        btn.addEventListener("click", () => deleteContact(Number(btn.dataset.idx)));
+      });
+    }
+
+    function openContactForm(index = null) {
+      editingContactIdx = index;
+      hideBanner("contactAlert");
+      if (index === null) {
+        $("contactFormTitle").textContent = "➕ 새 학과 연락처 추가";
+        $("cSchool").value = "";
+        $("cDept").value = "";
+        $("cPhone").value = "";
+        $("cNote").value = "";
+      } else {
+        const row = contacts[index];
+        $("contactFormTitle").textContent = "✏️ 학과 연락처 수정";
+        $("cSchool").value = row["대학원구분"] || "";
+        $("cDept").value = row["학과명"] || "";
+        $("cPhone").value = row["전화번호"] || "";
+        $("cNote").value = row["위치_비고"] || "";
+      }
+      $("contactFormPanel").classList.remove("hidden");
+      renderContactsTable();
+      $("cSchool").focus();
+    }
+
+    function closeContactForm() {
+      editingContactIdx = null;
+      $("contactFormPanel").classList.add("hidden");
+      renderContactsTable();
+    }
+
+    async function saveContact() {
+      const school = $("cSchool").value.trim();
+      const dept = $("cDept").value.trim();
+      const phone = $("cPhone").value.trim();
+      const note = $("cNote").value.trim();
+
+      if (!dept || !phone) {
+        showBanner("contactAlert", "error", "학과(부서)명과 전화번호는 꼭 입력해 주세요.");
+        return;
+      }
+
+      const item = { 대학원구분: school || "기타", 학과명: dept, 전화번호: phone, 위치_비고: note };
+      if (editingContactIdx === null) {
+        contacts.unshift(item);
+        showBanner("contactAlert", "success", `'${dept}' 연락처가 새로 추가되었습니다!`);
+      } else {
+        contacts[editingContactIdx] = item;
+        showBanner("contactAlert", "success", `'${dept}' 연락처가 수정되었습니다!`);
+      }
+
+      localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
+      try {
+        await fetch("/api/contacts", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rows: contacts }),
+        });
+      } catch (e) {}
+
+      closeContactForm();
+      if (currentView === "contacts") {
+        $("topbarSub").textContent = `대학원 학과·행정실 연락처 총 ${contacts.length}건 · 검색·추가·수정·원클릭 복사`;
+      }
+    }
+
+    async function deleteContact(idx) {
+      const target = contacts[idx];
+      if (!target) return;
+      if (!confirm(`'${target["학과명"]}' 연락처를 삭제할까요?`)) return;
+      contacts.splice(idx, 1);
+      localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
+      try {
+        await fetch("/api/contacts", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rows: contacts }),
+        });
+      } catch (e) {}
+      if (editingContactIdx === idx) closeContactForm();
+      renderContactsTable();
+      showBanner("contactAlert", "info", "연락처가 삭제되었습니다.");
+    }
+
+    // ========== 📅 학사·입학 일정 관리 (생성·수정·삭제·필터·CSV) ==========
+    function populateScheduleCatFilter() {
+      const sel = $("scheduleCatFilter");
+      const prev = sel.value;
+      const cats = Array.from(new Set(schedules.map((s) => s["구분"]).filter(Boolean)));
+      sel.innerHTML = `<option value="">전체 구분 (${schedules.length}건)</option>` +
+        cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (prev && cats.includes(prev)) sel.value = prev;
+    }
+
+    function renderSchedulesTable() {
+      $("sidebarScheduleCount").textContent = String(schedules.length);
+      populateScheduleCatFilter();
+
+      const catF = $("scheduleCatFilter").value;
+      const kw = $("scheduleSearchInput").value.trim().toLowerCase();
+
+      const entries = schedules
+        .map((row, idx) => ({ row, idx }))
+        .filter(({ row }) => {
+          if (catF && row["구분"] !== catF) return false;
+          if (kw && !SCHEDULE_COLUMNS.some((c) => String(row[c] || "").toLowerCase().includes(kw))) return false;
+          return true;
+        })
+        .sort((a, b) => (a.row["시작일"] || "").localeCompare(b.row["시작일"] || ""));
+
+      const tbody = $("schedulesBody");
+      if (!entries.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:26px;">일치하는 학사·입학 일정이 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = entries.map(({ row, idx }) => {
+        const rowClass = editingScheduleIdx === idx ? ' class="editing-row"' : "";
+        const isAdm = (row["구분"] || "").includes("입학");
+        const period = row["종료일"] && row["종료일"] !== row["시작일"]
+          ? `${row["시작일"]} ~ ${row["종료일"]}`
+          : (row["시작일"] || "-");
+        return `<tr${rowClass}>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="btn-mini edit-sched-btn" data-idx="${idx}">✏️ 수정</button>
+              <button type="button" class="btn-mini danger del-sched-btn" data-idx="${idx}">삭제</button>
+            </div>
+          </td>
+          <td><span class="cat-pill ${isAdm ? "adm" : ""}">${escapeHtml(row["구분"])}</span></td>
+          <td style="font-weight:700;">${escapeHtml(row["일정명"])}</td>
+          <td class="phone-strong">${escapeHtml(period)}</td>
+          <td style="color:var(--ink-muted);">${escapeHtml(row["대상_비고"])}</td>
+        </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll(".edit-sched-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openScheduleForm(Number(btn.dataset.idx)));
+      });
+      tbody.querySelectorAll(".del-sched-btn").forEach((btn) => {
+        btn.addEventListener("click", () => deleteSchedule(Number(btn.dataset.idx)));
+      });
+    }
+
+    function openScheduleForm(index = null) {
+      editingScheduleIdx = index;
+      hideBanner("scheduleAlert");
+      if (index === null) {
+        $("scheduleFormTitle").textContent = "➕ 새 학사·입학 일정 추가";
+        $("sCategory").value = "2027 전기 입학";
+        $("sStart").value = "";
+        $("sEnd").value = "";
+        $("sTitle").value = "";
+        $("sNote").value = "";
+      } else {
+        const row = schedules[index];
+        $("scheduleFormTitle").textContent = "✏️ 학사·입학 일정 수정";
+        const catSel = $("sCategory");
+        if (!Array.from(catSel.options).some((o) => o.value === row["구분"])) {
+          const opt = document.createElement("option");
+          opt.value = row["구분"];
+          opt.textContent = row["구분"];
+          catSel.appendChild(opt);
+        }
+        catSel.value = row["구분"] || "기타";
+        $("sStart").value = row["시작일"] || "";
+        $("sEnd").value = row["종료일"] || "";
+        $("sTitle").value = row["일정명"] || "";
+        $("sNote").value = row["대상_비고"] || "";
+      }
+      $("scheduleFormPanel").classList.remove("hidden");
+      renderSchedulesTable();
+      $("sTitle").focus();
+    }
+
+    function closeScheduleForm() {
+      editingScheduleIdx = null;
+      $("scheduleFormPanel").classList.add("hidden");
+      renderSchedulesTable();
+    }
+
+    async function saveSchedule() {
+      const category = $("sCategory").value;
+      const start = $("sStart").value.trim();
+      const end = $("sEnd").value.trim() || start;
+      const title = $("sTitle").value.trim();
+      const note = $("sNote").value.trim();
+
+      if (!title || !start) {
+        showBanner("scheduleAlert", "error", "일정명과 시작일은 꼭 입력해 주세요.");
+        return;
+      }
+
+      const item = { 구분: category, 일정명: title, 시작일: start, 종료일: end, 대상_비고: note };
+      if (editingScheduleIdx === null) {
+        schedules.push(item);
+        showBanner("scheduleAlert", "success", `'${title}' 일정이 새로 추가되었습니다! (대표화면에도 자동 반영)`);
+      } else {
+        schedules[editingScheduleIdx] = item;
+        showBanner("scheduleAlert", "success", `'${title}' 일정이 수정되었습니다!`);
+      }
+
+      localStorage.setItem(SCHEDULES_KEY, JSON.stringify(schedules));
+      try {
+        await fetch("/api/schedules", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rows: schedules }),
+        });
+      } catch (e) {}
+
+      closeScheduleForm();
+      if (currentView === "schedules") {
+        $("topbarSub").textContent = `주요 학사·입학 일정 총 ${schedules.length}건 · 추가·수정·삭제 시 대표화면에도 자동 반영`;
+      }
+    }
+
+    async function deleteSchedule(idx) {
+      const target = schedules[idx];
+      if (!target) return;
+      if (!confirm(`'${target["일정명"]}' 일정을 삭제할까요?`)) return;
+      schedules.splice(idx, 1);
+      localStorage.setItem(SCHEDULES_KEY, JSON.stringify(schedules));
+      try {
+        await fetch("/api/schedules", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rows: schedules }),
+        });
+      } catch (e) {}
+      if (editingScheduleIdx === idx) closeScheduleForm();
+      renderSchedulesTable();
+      showBanner("scheduleAlert", "info", "일정이 삭제되었습니다.");
+    }
+
+    // ========== 상담 메모 저장 & 상담 기록 관리 ==========
+    function applyToMemo() {
+      if (!lastSearchData) return;
+      const citeBrief = (lastSearchData.citations || [])
+        .map((c) => `${c.document} ${c.article}${c.page ? ` (${c.page})` : ""}`.trim())
+        .filter(Boolean)
+        .join("; ");
+
+      $("memoSchool").value = lastSearchData.school || "";
+      $("memoQuestion").value = lastSearchData.question || "";
+      $("memoSummary").value = lastSearchData.memo_summary || lastSearchData.one_line_conclusion || "";
+      $("memoCitations").value = citeBrief || "원문 확인 필요";
+      if (lastSearchData.scope === "admission" && !$("memoStudentId").value.trim()) {
+        $("memoStudentId").value = "예비지원자";
+      }
+      openMemoDrawer(true);
+    }
+
+    async function saveMemo() {
+      const counselor = $("memoCounselor").value.trim();
+      const name = $("memoName").value.trim();
+      const summary = $("memoSummary").value.trim();
+      const notes = $("memoNotes").value.trim();
+
+      if (!name && !summary && !notes) {
+        showBanner("saveAlert", "error", "민원인 이름이나 상담 내용을 한 가지 이상 입력해 주세요.");
+        return;
+      }
+      if (counselor) localStorage.setItem(COUNSELOR_KEY, counselor);
+
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      let yearOrTrack = getSelectedYear();
+      if (lastSearchData) {
+        if (lastSearchData.scope === "admission") yearOrTrack = `[입학] ${lastSearchData.admission_track}`;
+        else if (lastSearchData.scope === "law") yearOrTrack = "[법령] 고등교육법";
+        else yearOrTrack = lastSearchData.admission_year;
+      } else if (currentScope === "admission") {
+        yearOrTrack = `[입학] ${$("trackSelect").value}`;
+      } else if (currentScope === "law") {
+        yearOrTrack = "[법령] 고등교육법";
+      }
+
+      const payload = {
+        상담일시: timestamp,
+        담당상담원: counselor || "미입력",
+        대학원구분: $("memoSchool").value.trim() || (lastSearchData ? lastSearchData.school : $("schoolSelect").value),
+        입학년도: yearOrTrack,
+        가상학번: $("memoStudentId").value.trim() || "미입력",
+        상담자이름: name || "미입력",
+        학과: $("memoDept").value.trim() || "미입력",
+        질문내용: $("memoQuestion").value.trim() || (lastSearchData ? lastSearchData.question : ""),
+        답변요약: summary,
+        근거조항: $("memoCitations").value.trim(),
+        특이사항: notes,
+      };
+
+      try {
+        await fetch("/api/consultations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      } catch (e) {}
+
+      consultations.unshift(payload);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
+      closeEditPanel();
+      renderHistoryTable();
+      if (currentView === "home") renderHomeDashboard();
+
+      $("memoName").value = "";
+      $("memoStudentId").value = "";
+      $("memoDept").value = "";
+      $("memoNotes").value = "";
+      showBanner("saveAlert", "success", "상담 내역이 저장되었습니다! 왼쪽 [상담 기록] 탭에서 언제든 확인·수정할 수 있어요.");
+    }
+
+    async function syncAllConsultations() {
+      try {
+        await fetch("/api/consultations", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rows: consultations }),
+        });
+      } catch (e) {}
+    }
+
+    function openEditPanel(index) {
+      const row = consultations[index];
+      if (!row) return;
+      editingConsultIdx = index;
+      $("editTimestamp").value = row["상담일시"] || "";
+      $("editCounselor").value = row["담당상담원"] || "";
+      $("editSchool").value = row["대학원구분"] || "";
+      $("editYear").value = row["입학년도"] || "";
+      $("editName").value = row["상담자이름"] || "";
+      $("editStudentId").value = row["가상학번"] || "";
+      $("editDept").value = row["학과"] || "";
+      $("editQuestion").value = row["질문내용"] || "";
+      $("editSummary").value = row["답변요약"] || "";
+      $("editCitations").value = row["근거조항"] || "";
+      $("editNotes").value = row["특이사항"] || "";
+
+      hideBanner("listAlert");
+      $("editPanel").classList.remove("hidden");
+      renderHistoryTable();
+      $("editPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function closeEditPanel() {
+      editingConsultIdx = null;
+      $("editPanel").classList.add("hidden");
+    }
+
+    async function saveEditedRow() {
+      if (editingConsultIdx === null || !consultations[editingConsultIdx]) return;
+      consultations[editingConsultIdx] = {
+        상담일시: $("editTimestamp").value.trim(),
+        담당상담원: $("editCounselor").value.trim() || "미입력",
+        대학원구분: $("editSchool").value.trim(),
+        입학년도: $("editYear").value.trim(),
+        가상학번: $("editStudentId").value.trim() || "미입력",
+        상담자이름: $("editName").value.trim() || "미입력",
+        학과: $("editDept").value.trim() || "미입력",
+        질문내용: $("editQuestion").value.trim(),
+        답변요약: $("editSummary").value.trim(),
+        근거조항: $("editCitations").value.trim(),
+        특이사항: $("editNotes").value.trim(),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
+      await syncAllConsultations();
+      closeEditPanel();
+      renderHistoryTable();
+      showBanner("listAlert", "success", "선택한 상담 내역이 깔끔하게 수정되었습니다!");
+    }
+
+    async function deleteRow(index) {
+      const target = consultations[index];
+      if (!target) return;
+      if (!confirm(`'${target["상담자이름"] || "선택한 항목"}' 상담 내역을 삭제할까요?`)) return;
+      consultations.splice(index, 1);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
+      await syncAllConsultations();
+      if (editingConsultIdx === index) closeEditPanel();
+      else if (editingConsultIdx !== null && editingConsultIdx > index) editingConsultIdx -= 1;
+      renderHistoryTable();
+      showBanner("listAlert", "info", "상담 내역이 삭제되었습니다.");
+    }
+
+    function renderHistoryTable() {
+      const kw = $("historyFilter").value.trim().toLowerCase();
+      const entries = consultations
+        .map((row, idx) => ({ row, idx }))
+        .filter(({ row }) =>
+          !kw || CONSULT_COLUMNS.some((col) => String(row[col] || "").toLowerCase().includes(kw))
+        );
+
+      $("sidebarCountPill").textContent = String(consultations.length);
+      if (currentView === "consultations") {
+        $("topbarSub").textContent = `저장된 상담 내역 총 ${consultations.length}건 · 검색·수정·엑셀(CSV) 다운로드`;
+      }
+
+      const tbody = $("historyBody");
+      if (!entries.length) {
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; color:#64748b; padding:28px;">저장된 상담 기록이 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = entries.map(({ row, idx }) => {
+        const rowClass = editingConsultIdx === idx ? ' class="editing-row"' : "";
+        const cells = CONSULT_COLUMNS.map((col) => `<td>${escapeHtml(row[col] || "")}</td>`).join("");
+        return `<tr${rowClass}>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="btn-mini edit-row-btn" data-idx="${idx}">✏️ 수정</button>
+              <button type="button" class="btn-mini danger delete-row-btn" data-idx="${idx}">삭제</button>
+            </div>
+          </td>
+          ${cells}
+        </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll(".edit-row-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openEditPanel(Number(btn.dataset.idx)));
+      });
+      tbody.querySelectorAll(".delete-row-btn").forEach((btn) => {
+        btn.addEventListener("click", () => deleteRow(Number(btn.dataset.idx)));
+      });
+    }
+
+    // ========== 인증 / 초기화 / PWA ==========
     function showLockScreen(message = "") {
       $("mainApp").classList.add("hidden");
       $("authScreen").classList.remove("hidden");
       $("authPasswordInput").value = "";
-      if (message) {
-        showBanner("authError", "error", message);
-      } else {
-        hideBanner("authError");
-      }
+      if (message) showBanner("authError", "error", message);
+      else hideBanner("authError");
       setTimeout(() => $("authPasswordInput").focus(), 50);
     }
 
@@ -1573,16 +2927,11 @@
     }
 
     async function handleLogout() {
-      try {
-        await fetch("/api/auth/logout", { method: "POST" });
-      } catch (err) {
-        // ignore
-      }
+      try { await fetch("/api/auth/logout", { method: "POST" }); } catch (e) {}
       closeMemoDrawer();
       showLockScreen("안전하게 로그아웃되었습니다.");
     }
 
-    // ========== 앱 초기화 ==========
     async function initApp() {
       try {
         const res = await fetch("/api/meta");
@@ -1591,37 +2940,30 @@
           return;
         }
         const meta = await res.json();
-
         $("schoolSelect").innerHTML = meta.schools
           .map((s) => `<option value="${escapeHtml(s)}" ${s === "일반대학원" ? "selected" : ""}>${escapeHtml(s)}</option>`)
           .join("");
-
         $("yearSelect").innerHTML = meta.admission_years
           .map((y) => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`)
           .join("");
-
         $("trackSelect").innerHTML = (meta.admission_tracks || [])
           .map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`)
           .join("");
-
         quickQuestionsByScope = meta.quick_questions || { academic: [], admission: [], law: [], all: [] };
         lawFileCount = Number(meta.law_file_count || 0);
         $("lawReadyBadge").classList.toggle("hidden", lawFileCount > 0);
-      } catch (err) {
-        showBanner("searchStatus", "error", "초기 화면 정보를 불러오지 못했어요. 페이지를 새로고침(F5)해 주세요.");
-      }
+      } catch (e) {}
 
+      // 상담 기록 로드
       try {
-        const lastCounselor = localStorage.getItem(COUNSELOR_KEY);
-        if (lastCounselor) $("memoCounselor").value = lastCounselor;
-
+        const lastC = localStorage.getItem(COUNSELOR_KEY);
+        if (lastC) $("memoCounselor").value = lastC;
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          const parsed = JSON.parse(saved);
-          consultations = (parsed || []).map((row) => {
-            const normalized = {};
-            COLUMNS.forEach((col) => { normalized[col] = row[col] || ""; });
-            return normalized;
+          consultations = (JSON.parse(saved) || []).map((row) => {
+            const norm = {};
+            CONSULT_COLUMNS.forEach((c) => { norm[c] = row[c] || ""; });
+            return norm;
           });
         } else {
           const res = await fetch("/api/consultations");
@@ -1629,426 +2971,49 @@
           consultations = data.rows || [];
           localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
         }
-      } catch (err) {
-        consultations = [];
-      }
+      } catch (e) { consultations = []; }
 
-      renderHistoryTable();
-      navigateTo("search", "academic");
-    }
-
-    // ========== 규정 검색 ==========
-    async function runSearch() {
-      const question = $("questionInput").value.trim();
-      const school = currentScope === "law" ? "고등교육법" : $("schoolSelect").value;
-      const admissionYear = getSelectedYear();
-      const admissionTrack = $("trackSelect").value || "전체 (내국인+외국인)";
-
-      if (!question) {
-        showBanner("searchStatus", "error", "질문이나 키워드를 먼저 입력해 주세요.");
-        return;
-      }
-
-      hideBanner("searchStatus");
-
-      const btn = $("searchBtn");
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span> 검색 중...';
-
+      // 학과 연락처 로드
       try {
-        const res = await fetch("/api/search", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            scope: currentScope,
-            school,
-            admission_year: admissionYear,
-            admission_track: admissionTrack,
-            question,
-          }),
-        });
-        if (res.status === 401) {
-          showLockScreen("로그인 시간이 만료되었어요. 비밀번호를 다시 입력해 주세요.");
-          return;
+        const saved = localStorage.getItem(CONTACTS_KEY);
+        if (saved) {
+          contacts = JSON.parse(saved) || [];
+        } else {
+          const res = await fetch("/api/contacts");
+          const data = await res.json();
+          contacts = data.rows || [];
+          localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
         }
-        const data = await res.json();
+      } catch (e) { contacts = []; }
 
-        if (!data.ok) {
-          $("resultCard").classList.add("hidden");
-          showBanner(
-            "searchStatus",
-            "error",
-            data.error_message || "잠시 연결이 원활하지 않아요. API 키나 인터넷 연결을 확인해 주세요."
-          );
-          return;
+      // 학사·입학 일정 로드
+      try {
+        const saved = localStorage.getItem(SCHEDULES_KEY);
+        if (saved) {
+          schedules = JSON.parse(saved) || [];
+        } else {
+          const res = await fetch("/api/schedules");
+          const data = await res.json();
+          schedules = data.rows || [];
+          localStorage.setItem(SCHEDULES_KEY, JSON.stringify(schedules));
         }
+      } catch (e) { schedules = []; }
 
-        lastSearchData = data;
-        renderSearchResult(data);
-      } catch (err) {
-        $("resultCard").classList.add("hidden");
-        showBanner(
-          "searchStatus",
-          "error",
-          "잠시 연결이 원활하지 않아요. .env 파일(또는 Vercel 환경변수)의 API 키나 인터넷 연결을 확인해 주세요."
-        );
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = "🔍 답변 검색";
-      }
-    }
-
-    function renderSearchResult(data) {
-      $("resultCard").classList.remove("hidden");
-
-      const isAdm = data.scope === "admission";
-      const isLaw = data.scope === "law";
-      const scopeTag = isAdm ? "모집요강" : (isLaw ? "고등교육법" : (data.scope === "all" ? "전체 통합" : "학사 규정"));
-      const subCond = isAdm ? data.admission_track : (isLaw ? "국가법령 기준" : data.admission_year);
-      $("resultHeaderTitle").textContent = `[${scopeTag}] ${data.school} / ${subCond}`;
-
-      if (isAdm) {
-        $("detailSectionHeading").textContent = "② 세부 전형 안내 · 제출서류 · 입학 유의사항";
-        $("detailColLabel").textContent = "✔ 세부 안내 (모집요강 기준)";
-        $("docsColLabel").textContent = "📄 제출서류 및 접수 절차";
-      } else if (isLaw) {
-        $("detailSectionHeading").textContent = "② 법령 세부 기준 · 위임 사항 · 부칙 주의사항";
-        $("detailColLabel").textContent = "✔ 법령상 세부 기준";
-        $("docsColLabel").textContent = "📄 학칙 위임 및 확인 포인트";
-      } else {
-        $("detailSectionHeading").textContent = "② 세부 요건 · 구비서류 · 부칙(경과조치) 주의사항";
-        $("detailColLabel").textContent = "✔ 세부 요건 (시행세칙 우선)";
-        $("docsColLabel").textContent = "📄 구비서류 및 신청 절차";
-      }
-
-      $("conclusionText").textContent = data.one_line_conclusion || "결론 정보를 불러오지 못했습니다.";
-
-      $("detailsList").innerHTML = (data.details && data.details.length)
-        ? data.details.map((x) => `<li>${escapeHtml(x)}</li>`).join("")
-        : "<li>원문에 별도 세부 요건 명시 없음</li>";
-
-      $("docsList").innerHTML = (data.required_documents && data.required_documents.length)
-        ? data.required_documents.map((x) => `<li>${escapeHtml(x)}</li>`).join("")
-        : "<li>원문에 별도 명시 없음 (소속 대학원/학과 확인 필요)</li>";
-
-      const compBox = $("comparisonBox");
-      if (data.comparison_note) {
-        compBox.innerHTML = `<strong>⚖️ 비교 핵심 포인트</strong><br/>${escapeHtml(data.comparison_note)}`;
-        compBox.classList.remove("hidden");
-      } else {
-        compBox.classList.add("hidden");
-      }
-
-      const cautionBox = $("cautionBox");
-      if (data.addendum_caution) {
-        const cautionTitle = isAdm
-          ? "⚠️ 입학 유의사항 및 전형별 주의사항"
-          : (isLaw ? "⚠️ 부칙 및 법령 위임 주의사항" : "⚠️ 부칙(경과조치) 및 입학년도 주의사항");
-        cautionBox.innerHTML = `<strong>${cautionTitle}</strong><br/>${escapeHtml(data.addendum_caution)}`;
-        cautionBox.classList.remove("hidden");
-      } else {
-        cautionBox.classList.add("hidden");
-      }
-
-      const citations = data.citations || [];
-      $("citationPills").innerHTML = citations.length
-        ? citations.map((c) => `<span class="pill">📌 ${escapeHtml(c.document)} ${escapeHtml(c.article)} (${escapeHtml(c.page || "-")})</span>`).join("")
-        : '<span class="privacy-note">명시된 근거 출처가 없습니다.</span>';
-
-      $("citationExcerpts").innerHTML = citations.length
-        ? citations.map((c, idx) => `
-            <div class="raw-caption">${idx + 1}. ${escapeHtml(c.document)} — ${escapeHtml(c.article)} (${escapeHtml(c.page || "-")})</div>
-            <div class="excerpt-block">${escapeHtml(c.excerpt || "(원문 발췌 없음)")}</div>
-          `).join("")
-        : '<div class="privacy-note">인용된 내용이 없습니다.</div>';
-
-      $("rawVerifyInput").value = "";
-      renderRawMatches(data.raw_matches || []);
-      $("rawDetails").open = false;
-    }
-
-    function renderRawMatches(matches) {
-      const container = $("rawMatchesList");
-      if (!matches.length) {
-        container.innerHTML = '<div class="privacy-note" style="margin-top:8px;">일치하는 원문 단락을 찾지 못했습니다. 위 입력칸에 핵심 단어(예: 전형일정, 제출서류, 논문, 부칙)를 넣어 직접 찾아보세요.</div>';
-        return;
-      }
-      container.innerHTML = matches.map((m) => `
-        <div class="raw-caption">📄 ${escapeHtml(m.source_file)} | ${escapeHtml(m.section)} | p.${escapeHtml(m.page)} (일치: ${escapeHtml(m.match)})</div>
-        <div class="excerpt-block">${escapeHtml(m.text)}</div>
-      `).join("");
-    }
-
-    async function runRawVerify() {
-      if (!lastSearchData) return;
-      const keyword = $("rawVerifyInput").value.trim();
-      const articles = (lastSearchData.citations || []).map((c) => c.article || "");
-      try {
-        const res = await fetch("/api/verify-raw", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            scope: lastSearchData.scope || currentScope,
-            school: lastSearchData.school,
-            admission_track: lastSearchData.admission_track || "전체 (내국인+외국인)",
-            articles,
-            keyword,
-          }),
-        });
-        const data = await res.json();
-        renderRawMatches(data.matches || []);
-      } catch (err) {
-        renderRawMatches([]);
-      }
-    }
-
-    // ========== 메모에 반영 + 서랍 열기 ==========
-    function applyToMemo() {
-      if (!lastSearchData) return;
-      const citeBrief = (lastSearchData.citations || [])
-        .map((c) => `${c.document} ${c.article}${c.page ? ` (${c.page})` : ""}`.trim())
-        .filter(Boolean)
-        .join("; ");
-
-      $("memoSchool").value = lastSearchData.school || "";
-      $("memoQuestion").value = lastSearchData.question || "";
-      $("memoSummary").value = lastSearchData.memo_summary || lastSearchData.one_line_conclusion || "";
-      $("memoCitations").value = citeBrief || "원문 확인 필요";
-      if (lastSearchData.scope === "admission" && !$("memoStudentId").value.trim()) {
-        $("memoStudentId").value = "예비지원자";
-      }
-
-      openMemoDrawer(true);
-    }
-
-    async function saveMemo() {
-      const counselor = $("memoCounselor").value.trim();
-      const name = $("memoName").value.trim();
-      const summary = $("memoSummary").value.trim();
-      const notes = $("memoNotes").value.trim();
-
-      if (!name && !summary && !notes) {
-        showBanner("saveAlert", "error", "민원인 이름이나 상담 내용을 한 가지 이상 입력해 주세요.");
-        return;
-      }
-
-      if (counselor) {
-        localStorage.setItem(COUNSELOR_KEY, counselor);
-      }
-
-      const now = new Date();
-      const pad = (n) => String(n).padStart(2, "0");
-      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-
-      let yearOrTrack = getSelectedYear();
-      if (lastSearchData) {
-        if (lastSearchData.scope === "admission") yearOrTrack = `[입학] ${lastSearchData.admission_track}`;
-        else if (lastSearchData.scope === "law") yearOrTrack = "[법령] 고등교육법";
-        else yearOrTrack = lastSearchData.admission_year;
-      } else if (currentScope === "admission") {
-        yearOrTrack = `[입학] ${$("trackSelect").value}`;
-      } else if (currentScope === "law") {
-        yearOrTrack = "[법령] 고등교육법";
-      }
-
-      const payload = {
-        상담일시: timestamp,
-        담당상담원: counselor || "미입력",
-        대학원구분: $("memoSchool").value.trim() || (lastSearchData ? lastSearchData.school : $("schoolSelect").value),
-        입학년도: yearOrTrack,
-        가상학번: $("memoStudentId").value.trim() || "미입력",
-        상담자이름: name || "미입력",
-        학과: $("memoDept").value.trim() || "미입력",
-        질문내용: $("memoQuestion").value.trim() || (lastSearchData ? lastSearchData.question : ""),
-        답변요약: summary,
-        근거조항: $("memoCitations").value.trim(),
-        특이사항: notes,
-      };
-
-      try {
-        await fetch("/api/consultations", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-      } catch (err) {
-        // 읽기 전용 서버에서도 브라우저 저장소에 정상 보관
-      }
-
-      consultations.unshift(payload);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
-      closeEditPanel();
-      renderHistoryTable();
-
-      $("memoName").value = "";
-      $("memoStudentId").value = "";
-      $("memoDept").value = "";
-      $("memoNotes").value = "";
-      showBanner("saveAlert", "success", "상담 내역이 저장되었습니다! 왼쪽 [상담 기록] 탭에서 언제든 확인·수정할 수 있어요.");
-    }
-
-    async function syncAllToServer() {
-      try {
-        await fetch("/api/consultations", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ rows: consultations }),
-        });
-      } catch (err) {
-        // Vercel 읽기 전용 환경에서도 정상 동작
-      }
-    }
-
-    function openEditPanel(index) {
-      const row = consultations[index];
-      if (!row) return;
-      editingIndex = index;
-      $("editTimestamp").value = row["상담일시"] || "";
-      $("editCounselor").value = row["담당상담원"] || "";
-      $("editSchool").value = row["대학원구분"] || "";
-      $("editYear").value = row["입학년도"] || "";
-      $("editName").value = row["상담자이름"] || "";
-      $("editStudentId").value = row["가상학번"] || "";
-      $("editDept").value = row["학과"] || "";
-      $("editQuestion").value = row["질문내용"] || "";
-      $("editSummary").value = row["답변요약"] || "";
-      $("editCitations").value = row["근거조항"] || "";
-      $("editNotes").value = row["특이사항"] || "";
-
-      hideBanner("listAlert");
-      $("editPanel").classList.remove("hidden");
-      renderHistoryTable();
-      $("editPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function closeEditPanel() {
-      editingIndex = null;
-      $("editPanel").classList.add("hidden");
-    }
-
-    async function saveEditedRow() {
-      if (editingIndex === null || !consultations[editingIndex]) return;
-
-      consultations[editingIndex] = {
-        상담일시: $("editTimestamp").value.trim(),
-        담당상담원: $("editCounselor").value.trim() || "미입력",
-        대학원구분: $("editSchool").value.trim(),
-        입학년도: $("editYear").value.trim(),
-        가상학번: $("editStudentId").value.trim() || "미입력",
-        상담자이름: $("editName").value.trim() || "미입력",
-        학과: $("editDept").value.trim() || "미입력",
-        질문내용: $("editQuestion").value.trim(),
-        답변요약: $("editSummary").value.trim(),
-        근거조항: $("editCitations").value.trim(),
-        특이사항: $("editNotes").value.trim(),
-      };
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
-      await syncAllToServer();
-
-      closeEditPanel();
-      renderHistoryTable();
-      showBanner("listAlert", "success", "선택한 상담 내역이 깔끔하게 수정되었습니다!");
-    }
-
-    async function deleteRow(index) {
-      if (!consultations[index]) return;
-      const target = consultations[index];
-      const label = target["상담자이름"] || target["질문내용"] || "선택한 항목";
-      if (!confirm(`'${label}' 상담 내역을 목록에서 삭제할까요?`)) return;
-
-      consultations.splice(index, 1);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
-      await syncAllToServer();
-
-      if (editingIndex === index) {
-        closeEditPanel();
-      } else if (editingIndex !== null && editingIndex > index) {
-        editingIndex -= 1;
-      }
-      renderHistoryTable();
-      showBanner("listAlert", "info", "상담 내역이 삭제되었습니다.");
-    }
-
-    function renderHistoryTable() {
-      const kw = $("historyFilter").value.trim().toLowerCase();
-      const entries = consultations
-        .map((row, idx) => ({ row, idx }))
-        .filter(({ row }) =>
-          !kw || COLUMNS.some((col) => String(row[col] || "").toLowerCase().includes(kw))
-        );
-
+      $("sidebarContactCount").textContent = String(contacts.length);
+      $("sidebarScheduleCount").textContent = String(schedules.length);
       $("sidebarCountPill").textContent = String(consultations.length);
-      if (currentView === "consultations") {
-        $("topbarSub").textContent = `저장된 상담 내역 총 ${consultations.length}건 · 검색·수정·엑셀(CSV) 다운로드`;
-      }
 
-      const tbody = $("historyBody");
-      if (!entries.length) {
-        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; color:#64748b; padding:28px;">저장된 상담 기록이 없습니다.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = entries
-        .map(({ row, idx }) => {
-          const rowClass = editingIndex === idx ? ' class="editing-row"' : "";
-          const cells = COLUMNS.map((col) => `<td>${escapeHtml(row[col] || "")}</td>`).join("");
-          return `<tr${rowClass}>
-            <td>
-              <div class="row-actions">
-                <button type="button" class="btn-mini edit-row-btn" data-idx="${idx}">✏️ 수정</button>
-                <button type="button" class="btn-mini danger delete-row-btn" data-idx="${idx}">삭제</button>
-              </div>
-            </td>
-            ${cells}
-          </tr>`;
-        })
-        .join("");
-
-      tbody.querySelectorAll(".edit-row-btn").forEach((btn) => {
-        btn.addEventListener("click", () => openEditPanel(Number(btn.dataset.idx)));
-      });
-      tbody.querySelectorAll(".delete-row-btn").forEach((btn) => {
-        btn.addEventListener("click", () => deleteRow(Number(btn.dataset.idx)));
-      });
+      // 처음 접속 시 대표화면(홈)으로 시작!
+      navigateTo("home");
     }
 
-    function downloadExcelCsv() {
-      const escapeCell = (val) => {
-        const s = String(val || "").replace(/"/g, '""');
-        return /[",\n\r]/.test(s) ? `"${s}"` : s;
-      };
-      const lines = [
-        COLUMNS.map(escapeCell).join(","),
-        ...consultations.map((row) => COLUMNS.map((c) => escapeCell(row[c])).join(",")),
-      ];
-      const csvContent = "\uFEFF" + lines.join("\r\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      const now = new Date();
-      const pad = (n) => String(n).padStart(2, "0");
-      a.href = url;
-      a.download = `대학원_상담기록_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    // ========== PWA 앱 설치(PC · 안드로이드 · 아이폰) ==========
     function isRunningStandalone() {
-      return (
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone === true
-      );
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
-
     function isIosDevice() {
       return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
     }
-
-    function openInstallModal(fromManualButton = false) {
+    function openInstallModal(fromManual = false) {
       if (isRunningStandalone()) return;
       const guideBox = $("installGuideBox");
       if (isIosDevice()) {
@@ -2059,29 +3024,22 @@
         guideBox.classList.remove("hidden");
         $("installNowBtn").textContent = "확인했어요";
       } else {
-        if (!fromManualButton) guideBox.classList.add("hidden");
+        if (!fromManual) guideBox.classList.add("hidden");
         $("installNowBtn").textContent = "📲 설치";
       }
       $("installBackdrop").classList.remove("hidden");
     }
-
-    function closeInstallModal(rememberDismiss = true) {
+    function closeInstallModal(remember = true) {
       $("installBackdrop").classList.add("hidden");
-      if (rememberDismiss) localStorage.setItem(INSTALL_DISMISSED_KEY, "1");
+      if (remember) localStorage.setItem(INSTALL_DISMISSED_KEY, "1");
     }
-
     async function handleInstallClick() {
-      if (isIosDevice()) {
-        closeInstallModal(true);
-        return;
-      }
+      if (isIosDevice()) { closeInstallModal(true); return; }
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
-        if (choice && choice.outcome === "accepted") {
-          $("headerInstallBtn").classList.add("hidden");
-        }
+        if (choice && choice.outcome === "accepted") $("headerInstallBtn").classList.add("hidden");
         closeInstallModal(true);
         return;
       }
@@ -2094,29 +3052,20 @@
       $("installNowBtn").textContent = "닫기";
       $("installNowBtn").onclick = () => closeInstallModal(true);
     }
-
     function initPwaInstall() {
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("/sw.js").catch(() => {});
-      }
-      if (isRunningStandalone()) {
-        $("headerInstallBtn").classList.add("hidden");
-        return;
-      }
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+      if (isRunningStandalone()) { $("headerInstallBtn").classList.add("hidden"); return; }
       $("headerInstallBtn").classList.remove("hidden");
-
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
         $("headerInstallBtn").classList.remove("hidden");
       });
-
       window.addEventListener("appinstalled", () => {
         deferredInstallPrompt = null;
         $("headerInstallBtn").classList.add("hidden");
         closeInstallModal(true);
       });
-
       if (!localStorage.getItem(INSTALL_DISMISSED_KEY)) {
         setTimeout(() => openInstallModal(false), 350);
       }
@@ -2130,50 +3079,98 @@
       openInstallModal(true);
     });
     $("authLoginBtn").addEventListener("click", handleLogin);
-    $("authPasswordInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleLogin();
-    });
+    $("authPasswordInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
     $("togglePwBtn").addEventListener("click", () => {
       const inp = $("authPasswordInput");
       inp.type = inp.type === "password" ? "text" : "password";
     });
     $("logoutBtn").addEventListener("click", handleLogout);
 
-    // 사이드바 & 모바일 메뉴
+    // 로고 클릭 -> 대표화면(홈)
+    $("homeLogoBtn").addEventListener("click", () => navigateTo("home"));
+
+    // 사이드바 메뉴 & 홈 바로가기 카드
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => navigateTo(btn.dataset.view, btn.dataset.scope || null));
+    });
+    document.querySelectorAll("[data-jump-view]").forEach((el) => {
+      el.addEventListener("click", () => navigateTo(el.dataset.jumpView, el.dataset.jumpScope || null));
     });
     $("menuToggleBtn").addEventListener("click", openMobileSidebar);
     $("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
 
-    // 빠른 상담 메모 서랍
-    $("openQuickMemoBtn").addEventListener("click", () => openMemoDrawer(false));
-    $("newMemoFromListBtn").addEventListener("click", () => openMemoDrawer(false));
-    $("closeDrawerBtn").addEventListener("click", closeMemoDrawer);
-    $("drawerBackdrop").addEventListener("click", closeMemoDrawer);
-    $("goListBtn").addEventListener("click", () => {
-      closeMemoDrawer();
-      navigateTo("consultations");
-    });
+    // 홈 통합 검색
+    function runHomeSearch() {
+      const q = $("homeSearchInput").value.trim();
+      const sc = $("homeScopeSelect").value;
+      navigateTo("search", sc);
+      if (q) {
+        $("questionInput").value = q;
+        runSearch();
+      } else {
+        $("questionInput").focus();
+      }
+    }
+    $("homeSearchBtn").addEventListener("click", runHomeSearch);
+    $("homeSearchInput").addEventListener("keydown", (e) => { if (e.key === "Enter") runHomeSearch(); });
 
-    // 검색 & 원문 대조 & 메모 저장/수정
+    // 규정 검색 & 원문 뷰어
+    $("schoolSelect").addEventListener("change", () => {
+      if (currentView === "search") loadViewerPreview();
+    });
+    $("trackSelect").addEventListener("change", () => {
+      if (currentView === "search") loadViewerPreview();
+    });
     $("yearSelect").addEventListener("change", () => {
       const isCustom = $("yearSelect").value === "직접 입력";
       $("customYearInput").disabled = !isCustom;
       if (isCustom) $("customYearInput").focus();
     });
     $("searchBtn").addEventListener("click", runSearch);
-    $("questionInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runSearch();
+    $("questionInput").addEventListener("keydown", (e) => { if (e.key === "Enter") runSearch(); });
+    $("rawVerifyBtn").addEventListener("click", () => {
+      const kw = $("rawVerifyInput").value.trim();
+      loadViewerPreview(kw, []);
     });
-    $("rawVerifyBtn").addEventListener("click", runRawVerify);
+    $("rawVerifyInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") loadViewerPreview($("rawVerifyInput").value.trim(), []);
+    });
+    $("rawResetBtn").addEventListener("click", () => {
+      $("rawVerifyInput").value = "";
+      loadViewerPreview("", []);
+    });
+
+    // 학과 연락처 이벤트
+    $("contactSchoolFilter").addEventListener("change", renderContactsTable);
+    $("contactSearchInput").addEventListener("input", renderContactsTable);
+    $("addContactBtn").addEventListener("click", () => openContactForm(null));
+    $("saveContactBtn").addEventListener("click", saveContact);
+    $("cancelContactBtn").addEventListener("click", closeContactForm);
+    $("closeContactFormBtn").addEventListener("click", closeContactForm);
+    $("exportContactsCsvBtn").addEventListener("click", () => downloadCsvFile(contacts, CONTACT_COLUMNS, "대학원_학과연락처"));
+
+    // 학사·입학 일정 이벤트
+    $("scheduleCatFilter").addEventListener("change", renderSchedulesTable);
+    $("scheduleSearchInput").addEventListener("input", renderSchedulesTable);
+    $("addScheduleBtn").addEventListener("click", () => openScheduleForm(null));
+    $("saveScheduleBtn").addEventListener("click", saveSchedule);
+    $("cancelScheduleBtn").addEventListener("click", closeScheduleForm);
+    $("closeScheduleFormBtn").addEventListener("click", closeScheduleForm);
+    $("exportSchedulesCsvBtn").addEventListener("click", () => downloadCsvFile(schedules, SCHEDULE_COLUMNS, "대학원_학사입학일정"));
+
+    // 빠른 상담 메모 서랍 & 상담 기록
+    $("openQuickMemoBtn").addEventListener("click", () => openMemoDrawer(false));
+    $("newMemoFromListBtn").addEventListener("click", () => openMemoDrawer(false));
+    $("closeDrawerBtn").addEventListener("click", closeMemoDrawer);
+    $("drawerBackdrop").addEventListener("click", closeMemoDrawer);
+    $("goListBtn").addEventListener("click", () => { closeMemoDrawer(); navigateTo("consultations"); });
     $("applyMemoBtn").addEventListener("click", applyToMemo);
     $("saveMemoBtn").addEventListener("click", saveMemo);
     $("saveEditBtn").addEventListener("click", saveEditedRow);
     $("cancelEditBtn").addEventListener("click", () => { closeEditPanel(); renderHistoryTable(); });
     $("cancelEditTopBtn").addEventListener("click", () => { closeEditPanel(); renderHistoryTable(); });
     $("historyFilter").addEventListener("input", renderHistoryTable);
-    $("downloadCsvBtn").addEventListener("click", downloadExcelCsv);
+    $("downloadCsvBtn").addEventListener("click", () => downloadCsvFile(consultations, CONSULT_COLUMNS, "대학원_상담기록"));
 
     initPwaInstall();
     checkAuthAndBoot();

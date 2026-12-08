@@ -33,6 +33,7 @@ from consultations import (
     save_all_consultations,
 )
 from gemini_helper import ask_regulation_qa, get_api_key_status
+from office_data import load_contacts, load_schedules, save_contacts, save_schedules
 from regulations import (
     ADMISSION_TRACK_OPTIONS,
     GRAD_SCHOOL_OPTIONS,
@@ -55,6 +56,8 @@ LAWS_DIR = BASE_DIR / "data" / "laws"
 LAWS_CACHE_PATH = BASE_DIR / "data" / "laws_cache.json"
 SAMPLE_CSV_PATH = BASE_DIR / "data" / "sample_consultations.csv"
 WORKING_CSV_PATH = BASE_DIR / "data" / "consultations.csv"
+CONTACTS_JSON_PATH = BASE_DIR / "data" / "contacts.json"
+SCHEDULES_JSON_PATH = BASE_DIR / "data" / "schedules.json"
 STATIC_DIR = BASE_DIR / "static"
 STATIC_INDEX_PATH = STATIC_DIR / "index.html"
 STATIC_LOGO_PATH = STATIC_DIR / "suwon-logo.png"
@@ -174,6 +177,10 @@ class ConsultationRequest(BaseModel):
 
 
 class SyncConsultationsRequest(BaseModel):
+    rows: List[Dict[str, str]] = []
+
+
+class SyncRowsRequest(BaseModel):
     rows: List[Dict[str, str]] = []
 
 
@@ -354,7 +361,7 @@ def search_regulation(req: SearchRequest):
 
 @app.post("/api/verify-raw", dependencies=[Depends(require_auth)])
 def verify_raw_clauses(req: RawVerifyRequest):
-    """[근거 조항 원문 펼쳐보기] 안에서 사용자가 입력한 단어로 실제 PDF 원문을 직접 검색합니다."""
+    """[규정 원문 뷰어] 안에서 조항·키워드로 실제 PDF 원문을 직접 검색합니다."""
     scope = req.scope if req.scope in {"academic", "admission", "law", "all"} else "academic"
     _, target_sections = _build_context_by_scope(
         scope=scope,
@@ -366,9 +373,78 @@ def verify_raw_clauses(req: RawVerifyRequest):
         target_sections=target_sections,
         article_numbers=req.articles,
         keyword=req.keyword,
-        max_items=8,
+        max_items=12,
     )
     return {"matches": matches}
+
+
+@app.post("/api/raw-browse", dependencies=[Depends(require_auth)])
+def browse_raw_document(req: RawVerifyRequest):
+    """
+    검색 전에도 오른쪽 [규정 원문 뷰어]가 비어 있지 않도록,
+    선택한 분야·대학원의 실제 규정 원문(또는 키워드 검색 결과)을 바로 불러옵니다.
+    """
+    scope = req.scope if req.scope in {"academic", "admission", "law", "all"} else "academic"
+    _, target_sections = _build_context_by_scope(
+        scope=scope,
+        school=req.school,
+        admission_track=req.admission_track,
+        question=req.keyword,
+    )
+
+    if req.keyword.strip() or req.articles:
+        matches = extract_matching_original_clauses(
+            target_sections=target_sections,
+            article_numbers=req.articles,
+            keyword=req.keyword,
+            max_items=12,
+        )
+        return {"matches": matches, "mode": "search"}
+
+    # 키워드가 없으면 최우선 규정(예: 선택 대학원 시행세칙 / 모집요강 / 고등교육법) 앞쪽 원문을 바로 표시
+    preview_items: List[Dict[str, str]] = []
+    for sec in target_sections[:2]:
+        for pno, txt in sec.pages[:5]:
+            preview_items.append(
+                {
+                    "section": sec.title,
+                    "source_file": sec.source_file,
+                    "page": str(pno),
+                    "match": "원문 미리보기",
+                    "text": txt,
+                }
+            )
+            if len(preview_items) >= 8:
+                break
+        if len(preview_items) >= 8:
+            break
+    return {"matches": preview_items, "mode": "preview"}
+
+
+@app.get("/api/contacts", dependencies=[Depends(require_auth)])
+def get_contacts():
+    """학과 연락처 목록을 반환합니다."""
+    return {"rows": load_contacts(CONTACTS_JSON_PATH)}
+
+
+@app.put("/api/contacts", dependencies=[Depends(require_auth)])
+def update_contacts(req: SyncRowsRequest):
+    """추가·수정·삭제된 학과 연락처 목록을 저장합니다."""
+    save_contacts(CONTACTS_JSON_PATH, req.rows)
+    return {"ok": True, "count": len(req.rows)}
+
+
+@app.get("/api/schedules", dependencies=[Depends(require_auth)])
+def get_schedules():
+    """학사·입학 일정 목록을 반환합니다."""
+    return {"rows": load_schedules(SCHEDULES_JSON_PATH)}
+
+
+@app.put("/api/schedules", dependencies=[Depends(require_auth)])
+def update_schedules(req: SyncRowsRequest):
+    """추가·수정·삭제된 학사·입학 일정 목록을 저장합니다."""
+    save_schedules(SCHEDULES_JSON_PATH, req.rows)
+    return {"ok": True, "count": len(req.rows)}
 
 
 @app.get("/api/consultations", dependencies=[Depends(require_auth)])
