@@ -36,7 +36,15 @@ from consultations import (
 )
 from gemini_helper import ask_regulation_qa, get_api_key_status
 from law_rag import retrieve_law_context
-from office_data import load_contacts, load_schedules, save_contacts, save_schedules
+from office_data import (
+    is_data_dir_writable,
+    load_contacts,
+    load_favorites,
+    load_schedules,
+    save_contacts,
+    save_favorites,
+    save_schedules,
+)
 from regulations import (
     ADMISSION_TRACK_OPTIONS,
     GRAD_SCHOOL_OPTIONS,
@@ -62,6 +70,7 @@ SAMPLE_CSV_PATH = BASE_DIR / "data" / "sample_consultations.csv"
 WORKING_CSV_PATH = BASE_DIR / "data" / "consultations.csv"
 CONTACTS_JSON_PATH = BASE_DIR / "data" / "contacts.json"
 SCHEDULES_JSON_PATH = BASE_DIR / "data" / "schedules.json"
+FAVORITES_JSON_PATH = BASE_DIR / "data" / "favorites.json"
 STATIC_DIR = BASE_DIR / "static"
 STATIC_INDEX_PATH = STATIC_DIR / "index.html"
 STATIC_LOGO_PATH = STATIC_DIR / "suwon-logo.png"
@@ -196,6 +205,11 @@ class SyncConsultationsRequest(BaseModel):
 
 class SyncRowsRequest(BaseModel):
     rows: List[Dict[str, str]] = []
+
+
+class SyncFavoritesRequest(BaseModel):
+    contacts: List[str] = []
+    pdfs: List[Dict] = []
 
 
 class ExportCsvRequest(BaseModel):
@@ -470,6 +484,7 @@ def get_meta():
         "law_file_count": len(law_files),
         "loaded_files": reg_files + adm_files + law_files,
         "section_count": len(reg_sections) + len(adm_sections) + len(law_sections),
+        "server_writable": is_data_dir_writable(BASE_DIR / "data"),
     }
 
 
@@ -638,6 +653,38 @@ def browse_raw_document(req: RawVerifyRequest):
         if len(preview_items) >= 8:
             break
     return {"matches": preview_items, "mode": "preview"}
+
+
+@app.get("/api/sync", dependencies=[Depends(require_auth)])
+def get_shared_sync():
+    """
+    서버 파일에 저장된 최신 팀 공유 데이터(상담기록·연락망·학사일정·즐겨찾기)를
+    한 번에 불러옵니다. (Cloudflare Tunnel 다중 PC 실시간 공유용)
+    """
+    payload = {
+        "server_writable": is_data_dir_writable(BASE_DIR / "data"),
+        "consultations": load_consultations(SAMPLE_CSV_PATH, WORKING_CSV_PATH),
+        "contacts": load_contacts(CONTACTS_JSON_PATH),
+        "schedules": load_schedules(SCHEDULES_JSON_PATH),
+        "favorites": load_favorites(FAVORITES_JSON_PATH),
+    }
+    return JSONResponse(content=payload, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/favorites", dependencies=[Depends(require_auth)])
+def get_favorites():
+    """팀 공용 즐겨찾기를 반환합니다."""
+    return JSONResponse(
+        content=load_favorites(FAVORITES_JSON_PATH),
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.put("/api/favorites", dependencies=[Depends(require_auth)])
+def update_favorites(req: SyncFavoritesRequest):
+    """팀 공용 즐겨찾기를 서버 파일에 저장합니다."""
+    save_favorites(FAVORITES_JSON_PATH, req.model_dump())
+    return {"ok": True}
 
 
 @app.get("/api/contacts", dependencies=[Depends(require_auth)])

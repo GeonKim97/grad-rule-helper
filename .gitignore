@@ -3,6 +3,7 @@
 
 # 실제 상담 기록 파일 (가상 샘플 CSV만 저장하고, 실제 기록은 외부 유출 방지)
 data/consultations.csv
+data/favorites.json
 
 # 파이썬 가상환경 폴더
 .venv/

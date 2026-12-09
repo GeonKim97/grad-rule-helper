@@ -54,3 +54,45 @@ def load_schedules(path: Path) -> List[Dict[str, str]]:
 
 def save_schedules(path: Path, rows: List[Dict[str, str]]) -> None:
     _save_json_rows(path, rows, SCHEDULE_FIELDS)
+
+
+def load_favorites(path: Path) -> Dict:
+    """팀 공용 즐겨찾기(자주 찾는 연락처·규정 PDF)를 불러옵니다."""
+    default = {"contacts": [], "pdfs": []}
+    if not path.exists():
+        return default
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            return default
+        return {
+            "contacts": raw.get("contacts", []) if isinstance(raw.get("contacts"), list) else [],
+            "pdfs": raw.get("pdfs", []) if isinstance(raw.get("pdfs"), list) else [],
+        }
+    except Exception:
+        return default
+
+
+def save_favorites(path: Path, payload: Dict) -> None:
+    """팀 공용 즐겨찾기를 JSON 파일에 저장합니다."""
+    cleaned = {
+        "contacts": payload.get("contacts", []) if isinstance(payload.get("contacts"), list) else [],
+        "pdfs": payload.get("pdfs", []) if isinstance(payload.get("pdfs"), list) else [],
+    }
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(cleaned, ensure_ascii=False, indent=2), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def is_data_dir_writable(data_dir: Path) -> bool:
+    """로컬 PC(Cloudflare Tunnel 등)처럼 서버 파일에 직접 저장 가능한 환경인지 확인합니다."""
+    probe = data_dir / ".write_probe"
+    try:
+        data_dir.mkdir(parents=True, exist_ok=True)
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink(missing_ok=True)
+        return True
+    except OSError:
+        return False

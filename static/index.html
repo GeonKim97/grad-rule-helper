@@ -2351,7 +2351,10 @@
             <div id="topbarSub" class="page-subtitle hidden"></div>
           </div>
         </div>
-        <button id="openQuickMemoBtn" class="btn btn-gold" type="button">✏️ 빠른 상담 메모</button>
+        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+          <button id="syncNowBtn" class="btn btn-secondary hidden" type="button" title="다른 직원이 저장한 최신 상담·일정·연락망 불러오기">🔄 팀 동기화</button>
+          <button id="openQuickMemoBtn" class="btn btn-gold" type="button">✏️ 빠른 상담 메모</button>
+        </div>
       </header>
 
       <main class="content-body">
@@ -3145,6 +3148,8 @@
     let calSelectedDate = `${_initNow.getFullYear()}-${String(_initNow.getMonth() + 1).padStart(2, "0")}-${String(_initNow.getDate()).padStart(2, "0")}`;
 
     let passwordEnabled = false;
+    let serverWritable = false;
+    let syncTimerId = null;
     let appInitialized = false;
     let deferredInstallPrompt = null;
 
@@ -3527,6 +3532,7 @@
       if (currentView === "home") {
         $("topbarTitle").textContent = "대학원교학팀 업무 대시보드";
         renderHomeDashboard();
+        if (serverWritable) syncFromServer(true);
       } else if (currentView === "search") {
         const meta = SCOPE_META[currentScope] || SCOPE_META.academic;
         $("topbarTitle").textContent = meta.title;
@@ -3549,13 +3555,16 @@
       } else if (currentView === "contacts") {
         $("topbarTitle").textContent = "내부 연락망";
         switchContactTab(currentContactTab);
+        if (serverWritable) syncFromServer(true);
       } else if (currentView === "schedules") {
         $("topbarTitle").textContent = "학사 · 입학 일정";
         renderScheduleCalendar();
         renderSchedulesTable();
+        if (serverWritable) syncFromServer(true);
       } else if (currentView === "consultations") {
         $("topbarTitle").textContent = "상담 기록";
         renderHistoryTable();
+        if (serverWritable) syncFromServer(true);
       }
 
       closeMobileSidebar();
@@ -3570,12 +3579,80 @@
       return favContactKeys.includes(getContactKey(row));
     }
 
+    async function syncFavoritesToServer() {
+      if (!serverWritable) return;
+      try {
+        await fetch("/api/favorites", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contacts: favContactKeys, pdfs: favPdfs }),
+        });
+      } catch (e) {}
+    }
+
+    function isUserActivelyEditing() {
+      if (document.querySelector("td.inline-editing")) return true;
+      if (!$("editPanel").classList.contains("hidden")) return true;
+      if (!$("contactFormPanel").classList.contains("hidden")) return true;
+      if (!$("scheduleFormPanel").classList.contains("hidden")) return true;
+      if ($("memoDrawer").classList.contains("open")) return true;
+      return false;
+    }
+
+    async function syncFromServer(silent = true) {
+      if (!serverWritable) return false;
+      if (silent && isUserActivelyEditing()) return false;
+      try {
+        const res = await fetch("/api/sync", { cache: "no-store" });
+        if (res.status === 401) {
+          showLockScreen("로그인 시간이 만료되었어요. 비밀번호를 다시 입력해 주세요.");
+          return false;
+        }
+        if (!res.ok) return false;
+        const data = await res.json();
+        serverWritable = Boolean(data.server_writable);
+
+        consultations = (data.consultations || []).map((row) => {
+          const norm = {};
+          CONSULT_COLUMNS.forEach((c) => { norm[c] = row[c] || ""; });
+          norm["처리상태"] = normalizeConsultStatus(norm["처리상태"]);
+          return norm;
+        });
+        contacts = sanitizeLegacyContactNotes(data.contacts || []);
+        schedules = data.schedules || [];
+        if (data.favorites) {
+          favContactKeys = Array.isArray(data.favorites.contacts) ? data.favorites.contacts : [];
+          favPdfs = Array.isArray(data.favorites.pdfs) ? data.favorites.pdfs : [];
+        }
+
+        // 로컬 브라우저에도 백업 미러링
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
+        localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
+        localStorage.setItem(SCHEDULES_KEY, JSON.stringify(schedules));
+        localStorage.setItem(FAV_CONTACTS_KEY, JSON.stringify(favContactKeys));
+        localStorage.setItem(FAV_PDFS_KEY, JSON.stringify(favPdfs));
+
+        if (!isUserActivelyEditing()) {
+          if (currentView === "home") renderHomeDashboard();
+          else if (currentView === "contacts") renderContactsTable();
+          else if (currentView === "schedules") { renderScheduleCalendar(); renderSchedulesTable(); }
+          else if (currentView === "consultations") renderHistoryTable();
+        }
+        if (!silent) showToast("✅ 팀 공유 데이터를 최신 상태로 동기화했습니다!");
+        return true;
+      } catch (e) {
+        if (!silent) showToast("⚠️ 서버와 연결 상태를 확인해 주세요.");
+        return false;
+      }
+    }
+
     function toggleFavContact(row) {
       const k = getContactKey(row);
       const idx = favContactKeys.indexOf(k);
       if (idx === -1) favContactKeys.unshift(k);
       else favContactKeys.splice(idx, 1);
       localStorage.setItem(FAV_CONTACTS_KEY, JSON.stringify(favContactKeys));
+      syncFavoritesToServer();
     }
 
     function isPdfFavorited(file, page) {
@@ -3587,6 +3664,7 @@
       if (idx === -1) favPdfs.unshift(entry);
       else favPdfs.splice(idx, 1);
       localStorage.setItem(FAV_PDFS_KEY, JSON.stringify(favPdfs));
+      syncFavoritesToServer();
     }
 
     function normalizeConsultStatus(val) {
@@ -5137,59 +5215,77 @@
           .join("");
         quickQuestionsByScope = meta.quick_questions || { academic: [], admission: [], law: [], compare: [], all: [] };
         lawFileCount = Number(meta.law_file_count || 0);
+        serverWritable = Boolean(meta.server_writable);
+        $("syncNowBtn").classList.toggle("hidden", !serverWritable);
       } catch (e) {}
-
-      try {
-        favContactKeys = JSON.parse(localStorage.getItem(FAV_CONTACTS_KEY) || "[]") || [];
-        favPdfs = JSON.parse(localStorage.getItem(FAV_PDFS_KEY) || "[]") || [];
-      } catch (e) {
-        favContactKeys = [];
-        favPdfs = [];
-      }
 
       try {
         const lastC = localStorage.getItem(COUNSELOR_KEY);
         if (lastC) $("memoCounselor").value = lastC;
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          consultations = (JSON.parse(saved) || []).map((row) => {
-            const norm = {};
-            CONSULT_COLUMNS.forEach((c) => { norm[c] = row[c] || ""; });
-            norm["처리상태"] = normalizeConsultStatus(norm["처리상태"]);
-            return norm;
-          });
-        } else {
-          const res = await fetch("/api/consultations");
-          const data = await res.json();
-          consultations = data.rows || [];
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
-        }
-      } catch (e) { consultations = []; }
+      } catch (e) {}
 
-      try {
-        const saved = localStorage.getItem(CONTACTS_KEY);
-        if (saved) {
-          contacts = sanitizeLegacyContactNotes(JSON.parse(saved) || []);
-          localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
-        } else {
-          const res = await fetch("/api/contacts");
-          const data = await res.json();
-          contacts = sanitizeLegacyContactNotes(data.rows || []);
-          localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
+      // A안: 로컬 PC / Cloudflare Tunnel 공유 서버 모드일 때는 서버 파일을 최우선으로 불러옴!
+      let loadedFromSharedServer = false;
+      if (serverWritable) {
+        loadedFromSharedServer = await syncFromServer(true);
+        if (!syncTimerId) {
+          syncTimerId = setInterval(() => {
+            if (!document.hidden && serverWritable) syncFromServer(true);
+          }, 25000);
         }
-      } catch (e) { contacts = []; }
+      }
 
-      try {
-        const saved = localStorage.getItem(SCHEDULES_KEY);
-        if (saved) {
-          schedules = JSON.parse(saved) || [];
-        } else {
-          const res = await fetch("/api/schedules");
-          const data = await res.json();
-          schedules = data.rows || [];
-          localStorage.setItem(SCHEDULES_KEY, JSON.stringify(schedules));
+      if (!loadedFromSharedServer) {
+        try {
+          favContactKeys = JSON.parse(localStorage.getItem(FAV_CONTACTS_KEY) || "[]") || [];
+          favPdfs = JSON.parse(localStorage.getItem(FAV_PDFS_KEY) || "[]") || [];
+        } catch (e) {
+          favContactKeys = [];
+          favPdfs = [];
         }
-      } catch (e) { schedules = []; }
+
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            consultations = (JSON.parse(saved) || []).map((row) => {
+              const norm = {};
+              CONSULT_COLUMNS.forEach((c) => { norm[c] = row[c] || ""; });
+              norm["처리상태"] = normalizeConsultStatus(norm["처리상태"]);
+              return norm;
+            });
+          } else {
+            const res = await fetch("/api/consultations");
+            const data = await res.json();
+            consultations = data.rows || [];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
+          }
+        } catch (e) { consultations = []; }
+
+        try {
+          const saved = localStorage.getItem(CONTACTS_KEY);
+          if (saved) {
+            contacts = sanitizeLegacyContactNotes(JSON.parse(saved) || []);
+            localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
+          } else {
+            const res = await fetch("/api/contacts");
+            const data = await res.json();
+            contacts = sanitizeLegacyContactNotes(data.rows || []);
+            localStorage.setItem(CONTACTS_KEY, JSON.stringify(contacts));
+          }
+        } catch (e) { contacts = []; }
+
+        try {
+          const saved = localStorage.getItem(SCHEDULES_KEY);
+          if (saved) {
+            schedules = JSON.parse(saved) || [];
+          } else {
+            const res = await fetch("/api/schedules");
+            const data = await res.json();
+            schedules = data.rows || [];
+            localStorage.setItem(SCHEDULES_KEY, JSON.stringify(schedules));
+          }
+        } catch (e) { schedules = []; }
+      }
 
       renderViewerEmpty();
       navigateTo("home");
@@ -5399,6 +5495,7 @@
     $("closeScheduleFormBtn").addEventListener("click", closeScheduleForm);
     $("exportSchedulesCsvBtn").addEventListener("click", () => downloadCsvFile(schedules, SCHEDULE_COLUMNS, "대학원_학사입학일정"));
 
+    $("syncNowBtn").addEventListener("click", () => syncFromServer(false));
     $("openQuickMemoBtn").addEventListener("click", () => openMemoDrawer(false));
     $("newMemoFromListBtn").addEventListener("click", () => openMemoDrawer(false));
     $("closeDrawerBtn").addEventListener("click", closeMemoDrawer);
