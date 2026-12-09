@@ -1040,14 +1040,115 @@
       align-items: center;
       gap: 8px;
     }
-    .cal-month-title {
-      margin: 0;
-      font-size: 1.32rem;
+    .cal-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .cal-month-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 158px;
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 1.3rem;
       font-weight: 800;
       color: var(--ink);
-      min-width: 145px;
-      text-align: center;
       letter-spacing: -0.02em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cal-month-btn:hover,
+    .cal-month-btn.open {
+      background: var(--suwon-navy-soft);
+      border-color: #c8dcf4;
+      color: var(--suwon-navy);
+    }
+    .cal-caret {
+      font-size: 0.86rem;
+      color: var(--suwon-navy);
+      transition: transform 0.16s ease;
+    }
+    .cal-month-btn.open .cal-caret {
+      transform: rotate(180deg);
+    }
+    .cal-ym-picker {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      width: 272px;
+      background: #ffffff;
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      box-shadow: 0 14px 34px rgba(7, 30, 61, 0.18);
+      padding: 14px;
+    }
+    .cal-ym-year-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .cal-ym-year-select {
+      flex: 1;
+      text-align: center;
+      padding: 6px 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--suwon-navy);
+      border-radius: 9px;
+    }
+    .cal-ym-months {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .cal-ym-month-btn {
+      position: relative;
+      padding: 9px 4px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #f8fafd;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .cal-ym-month-btn:hover {
+      background: var(--suwon-navy-soft);
+      border-color: var(--suwon-navy);
+      color: var(--suwon-navy);
+    }
+    .cal-ym-month-btn.active {
+      background: var(--suwon-navy);
+      border-color: var(--suwon-navy);
+      color: #ffffff;
+    }
+    .cal-ym-month-btn.has-ev::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--suwon-gold);
+    }
+    .cal-ym-month-btn.active.has-ev::after {
+      background: var(--suwon-gold);
     }
     .cal-legend {
       display: flex;
@@ -1300,6 +1401,72 @@
     }
 
     .row-actions { display: flex; gap: 6px; white-space: nowrap; }
+    .row-actions.vertical {
+      flex-direction: column;
+      gap: 5px;
+      width: 78px;
+    }
+    .row-actions.vertical .btn-mini {
+      width: 100%;
+      padding: 5px 7px;
+      font-size: 0.81rem;
+      text-align: center;
+    }
+    .consult-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 720px) {
+      .consult-summary-strip { grid-template-columns: 1fr; }
+    }
+    .consult-stat-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+    }
+    .consult-stat-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      margin-bottom: 3px;
+    }
+    .consult-stat-val {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--suwon-navy);
+      letter-spacing: -0.02em;
+    }
+    .consult-stat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--suwon-navy-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .consult-stat-card.gold .consult-stat-icon { background: var(--suwon-gold-soft); }
+    table.consult-table { min-width: 960px; }
+    table.consult-table th, table.consult-table td {
+      padding: 13px 12px;
+      line-height: 1.55;
+    }
+    table.consult-table .col-actions { width: 92px; }
+    table.consult-table .col-dt { white-space: nowrap; font-size: 0.86rem; color: var(--ink-muted); }
+    table.consult-table .col-dt strong { display: block; color: var(--ink); font-size: 0.9rem; }
+    table.consult-table .col-person { white-space: nowrap; }
+    table.consult-table .col-text { min-width: 185px; max-width: 280px; word-break: keep-all; }
+    table.consult-table .col-question { min-width: 180px; max-width: 260px; font-weight: 700; color: var(--ink); word-break: keep-all; }
+    table.consult-table .col-note { min-width: 150px; max-width: 230px; color: var(--ink-muted); word-break: keep-all; }
     .btn-mini {
       padding: 6px 10px;
       font-size: 0.84rem;
@@ -1966,7 +2133,20 @@
             <div class="cal-header">
               <div class="cal-nav-group">
                 <button id="calPrevBtn" class="btn btn-secondary" type="button">◀ 이전 달</button>
-                <h3 id="calMonthTitle" class="cal-month-title">2026년 12월</h3>
+                <div class="cal-picker-wrap">
+                  <button id="calMonthTitleBtn" class="cal-month-btn" type="button" title="클릭하여 연도·월 바로 이동">
+                    <span id="calMonthTitle">2026년 12월</span>
+                    <span class="cal-caret">▾</span>
+                  </button>
+                  <div id="calYmPicker" class="cal-ym-picker hidden" role="dialog" aria-label="연도 및 월 선택">
+                    <div class="cal-ym-year-bar">
+                      <button id="calPickerPrevYear" class="btn-mini" type="button" title="이전 연도">◀</button>
+                      <select id="calPickerYearSelect" class="cal-ym-year-select" aria-label="연도 선택"></select>
+                      <button id="calPickerNextYear" class="btn-mini" type="button" title="다음 연도">▶</button>
+                    </div>
+                    <div id="calPickerMonths" class="cal-ym-months"></div>
+                  </div>
+                </div>
                 <button id="calNextBtn" class="btn btn-secondary" type="button">다음 달 ▶</button>
                 <button id="calTodayBtn" class="btn btn-secondary" type="button">오늘</button>
               </div>
@@ -2068,6 +2248,30 @@
 
         <!-- ========== VIEW 4: 🗂️ 상담 기록 ========== -->
         <section id="viewConsultations" class="wide-container hidden">
+          <div class="consult-summary-strip">
+            <div class="consult-stat-card">
+              <div>
+                <div class="consult-stat-label">전체 누적 상담</div>
+                <div id="consultStatTotal" class="consult-stat-val">0건</div>
+              </div>
+              <div class="consult-stat-icon">🗂️</div>
+            </div>
+            <div class="consult-stat-card gold">
+              <div>
+                <div class="consult-stat-label">오늘 등록된 상담</div>
+                <div id="consultStatToday" class="consult-stat-val">0건</div>
+              </div>
+              <div class="consult-stat-icon">🗓️</div>
+            </div>
+            <div class="consult-stat-card">
+              <div>
+                <div class="consult-stat-label">현재 검색 결과</div>
+                <div id="consultStatFiltered" class="consult-stat-val">0건</div>
+              </div>
+              <div class="consult-stat-icon">🔎</div>
+            </div>
+          </div>
+
           <div id="editPanel" class="edit-panel hidden">
             <div class="edit-panel-header">
               <span>✏️ 선택한 상담 내역 수정</span>
@@ -2143,10 +2347,10 @@
             </div>
 
             <div class="table-wrap">
-              <table class="wide-table">
+              <table class="consult-table">
                 <thead>
                   <tr>
-                    <th>관리</th>
+                    <th class="col-actions">관리</th>
                     <th>상담일시</th>
                     <th>담당상담원</th>
                     <th>업무담당자</th>
@@ -2307,6 +2511,7 @@
     const _initNow = new Date();
     let calYear = _initNow.getFullYear();
     let calMonth = _initNow.getMonth(); // 0-indexed
+    let calPickerYear = calYear;
     let calSelectedDate = `${_initNow.getFullYear()}-${String(_initNow.getMonth() + 1).padStart(2, "0")}-${String(_initNow.getDate()).padStart(2, "0")}`;
 
     let passwordEnabled = false;
@@ -3149,6 +3354,62 @@
       renderSelectedDateEvents();
     }
 
+    function monthHasSchedule(year, monthIdx) {
+      const mStart = toIsoDate(year, monthIdx, 1);
+      const mEnd = toIsoDate(year, monthIdx, new Date(year, monthIdx + 1, 0).getDate());
+      return schedules.some((s) => {
+        const st = (s["시작일"] || "").trim();
+        const en = (s["종료일"] || st).trim();
+        return st && st <= mEnd && en >= mStart;
+      });
+    }
+
+    function renderCalYmPicker() {
+      const sel = $("calPickerYearSelect");
+      const minY = Math.min(2020, calPickerYear - 2);
+      const maxY = Math.max(2035, calPickerYear + 2);
+      let opts = "";
+      for (let y = minY; y <= maxY; y++) {
+        opts += `<option value="${y}" ${y === calPickerYear ? "selected" : ""}>${y}년</option>`;
+      }
+      sel.innerHTML = opts;
+
+      const grid = $("calPickerMonths");
+      let html = "";
+      for (let m = 0; m < 12; m++) {
+        const isActive = calPickerYear === calYear && m === calMonth;
+        const hasEv = monthHasSchedule(calPickerYear, m);
+        const cls = ["cal-ym-month-btn", isActive ? "active" : "", hasEv ? "has-ev" : ""].filter(Boolean).join(" ");
+        html += `<button type="button" class="${cls}" data-m="${m}">${m + 1}월</button>`;
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll(".cal-ym-month-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          calYear = calPickerYear;
+          calMonth = Number(btn.dataset.m);
+          closeCalYmPicker();
+          renderScheduleCalendar();
+        });
+      });
+    }
+
+    function openCalYmPicker() {
+      calPickerYear = calYear;
+      renderCalYmPicker();
+      $("calYmPicker").classList.remove("hidden");
+      $("calMonthTitleBtn").classList.add("open");
+    }
+
+    function closeCalYmPicker() {
+      $("calYmPicker").classList.add("hidden");
+      $("calMonthTitleBtn").classList.remove("open");
+    }
+
+    function toggleCalYmPicker() {
+      if ($("calYmPicker").classList.contains("hidden")) openCalYmPicker();
+      else closeCalYmPicker();
+    }
+
     function populateScheduleCatFilter() {
       const sel = $("scheduleCatFilter");
       const prev = sel.value;
@@ -3499,24 +3760,44 @@
           return true;
         });
 
+      const now = new Date();
+      const todayPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const todayCount = consultations.filter((r) => String(r["상담일시"] || "").startsWith(todayPrefix)).length;
+      $("consultStatTotal").textContent = `${consultations.length}건`;
+      $("consultStatToday").textContent = `${todayCount}건`;
+      $("consultStatFiltered").textContent = `${entries.length}건`;
+
       const tbody = $("historyBody");
       if (!entries.length) {
-        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:#6b7280; padding:32px;">일치하는 상담 기록이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:#6b7280; padding:42px 16px;">일치하는 상담 기록이 없습니다.</td></tr>';
         return;
       }
 
       tbody.innerHTML = entries.map(({ row, idx }) => {
         const rowClass = editingConsultIdx === idx ? ' class="editing-row"' : "";
-        const cells = CONSULT_TABLE_COLUMNS.map((col) => `<td>${escapeHtml(row[col] || "")}</td>`).join("");
+        const rawDt = String(row["상담일시"] || "").trim();
+        const [dtDate, dtTime] = rawDt.split(" ");
+        const dtHtml = dtTime
+          ? `<strong>${escapeHtml(dtDate)}</strong><span>${escapeHtml(dtTime)}</span>`
+          : `<strong>${escapeHtml(rawDt || "-")}</strong>`;
         return `<tr${rowClass}>
-          <td>
-            <div class="row-actions">
+          <td class="col-actions">
+            <div class="row-actions vertical">
               <button type="button" class="btn-mini detail-row-btn" data-idx="${idx}">🔍 자세히</button>
               <button type="button" class="btn-mini edit-row-btn" data-idx="${idx}">✏️ 수정</button>
-              <button type="button" class="btn-mini danger delete-row-btn" data-idx="${idx}">삭제</button>
+              <button type="button" class="btn-mini danger delete-row-btn" data-idx="${idx}">🗑️ 삭제</button>
             </div>
           </td>
-          ${cells}
+          <td class="col-dt">${dtHtml}</td>
+          <td class="col-person">${escapeHtml(row["담당상담원"] || "-")}</td>
+          <td class="col-person">${escapeHtml(row["업무담당자"] || "-")}</td>
+          <td><span class="cat-pill">${escapeHtml(row["대학원구분"] || "-")}</span></td>
+          <td class="col-person">${escapeHtml(row["입학년도"] || "-")}</td>
+          <td class="col-person" style="font-weight:700;">${escapeHtml(row["상담자이름"] || "-")}</td>
+          <td class="col-person">${escapeHtml(row["학과"] || "-")}</td>
+          <td class="col-question">${escapeHtml(row["질문내용"] || "")}</td>
+          <td class="col-text">${escapeHtml(row["답변요약"] || "")}</td>
+          <td class="col-note">${escapeHtml(row["특이사항"] || "")}</td>
         </tr>`;
       }).join("");
 
@@ -3823,15 +4104,17 @@
       if (idx !== null) openEditPanel(idx);
     });
 
-    // 달력 이전/다음/오늘/날짜 일정 추가 이벤트
+    // 달력 이전/다음/오늘/년·월 선택/날짜 일정 추가 이벤트
     $("calPrevBtn").addEventListener("click", () => {
       calMonth -= 1;
       if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+      closeCalYmPicker();
       renderScheduleCalendar();
     });
     $("calNextBtn").addEventListener("click", () => {
       calMonth += 1;
       if (calMonth > 11) { calMonth = 0; calYear += 1; }
+      closeCalYmPicker();
       renderScheduleCalendar();
     });
     $("calTodayBtn").addEventListener("click", () => {
@@ -3839,8 +4122,27 @@
       calYear = now.getFullYear();
       calMonth = now.getMonth();
       calSelectedDate = toIsoDate(calYear, calMonth, now.getDate());
+      closeCalYmPicker();
       renderScheduleCalendar();
     });
+    $("calMonthTitleBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleCalYmPicker();
+    });
+    $("calYmPicker").addEventListener("click", (e) => e.stopPropagation());
+    $("calPickerPrevYear").addEventListener("click", () => {
+      calPickerYear -= 1;
+      renderCalYmPicker();
+    });
+    $("calPickerNextYear").addEventListener("click", () => {
+      calPickerYear += 1;
+      renderCalYmPicker();
+    });
+    $("calPickerYearSelect").addEventListener("change", () => {
+      calPickerYear = Number($("calPickerYearSelect").value);
+      renderCalYmPicker();
+    });
+    document.addEventListener("click", () => closeCalYmPicker());
     $("calAddForDateBtn").addEventListener("click", () => openScheduleForm(null, calSelectedDate));
 
     $("scheduleCatFilter").addEventListener("change", renderSchedulesTable);
