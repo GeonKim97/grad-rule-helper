@@ -33,6 +33,7 @@ from consultations import (
     save_all_consultations,
 )
 from gemini_helper import ask_regulation_qa, get_api_key_status
+from law_rag import retrieve_law_context
 from office_data import load_contacts, load_schedules, save_contacts, save_schedules
 from regulations import (
     ADMISSION_TRACK_OPTIONS,
@@ -54,6 +55,7 @@ ADMISSIONS_DIR = BASE_DIR / "data" / "admissions"
 ADMISSIONS_CACHE_PATH = BASE_DIR / "data" / "admissions_cache.json"
 LAWS_DIR = BASE_DIR / "data" / "laws"
 LAWS_CACHE_PATH = BASE_DIR / "data" / "laws_cache.json"
+LAWS_INDEX_PATH = BASE_DIR / "data" / "laws_index.json"
 SAMPLE_CSV_PATH = BASE_DIR / "data" / "sample_consultations.csv"
 WORKING_CSV_PATH = BASE_DIR / "data" / "consultations.csv"
 CONTACTS_JSON_PATH = BASE_DIR / "data" / "contacts.json"
@@ -83,11 +85,11 @@ ADMISSION_QUICK_QUESTIONS: List[str] = [
 ]
 
 LAW_QUICK_QUESTIONS: List[str] = [
+    "자퇴·휴학 시 등록금 반환 기준",
+    "교육대학원 교원자격증 무시험검정 기준",
     "대학원 수업연한 및 학위 수여 기준",
-    "석·박사 통합과정 및 학·석사 연계과정 법령 기준",
+    "석·박사 통합과정 및 학·석사 연계과정 기준",
     "대학원 입학 자격 및 정원 외 모집 기준",
-    "국내·외 대학 교육과정 공동운영 및 학점 인정",
-    "계약학과 설치·운영 법적 근거",
     "학칙 위임 사항 및 부칙 확인",
 ]
 
@@ -188,14 +190,40 @@ class ExportCsvRequest(BaseModel):
     rows: List[Dict[str, str]] = []
 
 
-def _build_context_by_scope(scope: str, school: str, admission_track: str, question: str):
+def _get_target_sections_by_scope(scope: str, school: str, admission_track: str, keyword: str = ""):
+    """원문 뷰어(/api/verify-raw, /api/raw-browse)용으로 API 호출 없이 대상 규정 섹션만 빠르게 반환합니다."""
     if scope == "law":
         law_sections, _ = _get_laws()
-        return build_context_for_laws(law_sections, question)
+        return list(law_sections.values())
 
     if scope == "admission":
         adm_sections, _ = _get_admissions()
-        return build_context_for_admission(adm_sections, admission_track)
+        _, adm_targets = build_context_for_admission(adm_sections, admission_track)
+        return adm_targets
+
+    reg_sections, _ = _get_regulations()
+    _, reg_targets = build_context_for_school(reg_sections, school, keyword)
+    if scope == "all":
+        adm_sections, _ = _get_admissions()
+        _, adm_targets = build_context_for_admission(adm_sections, admission_track)
+        law_sections, _ = _get_laws()
+        return [*reg_targets, *adm_targets, *list(law_sections.values())]
+    return reg_targets
+
+
+def _build_context_by_scope(scope: str, school: str, admission_track: str, question: str):
+    if scope == "law":
+        law_sections, _ = _get_laws()
+        rag_ctx, rag_chunks, rag_meta = retrieve_law_context(question, LAWS_INDEX_PATH)
+        if rag_ctx:
+            return rag_ctx, list(law_sections.values()), rag_chunks, rag_meta
+        ctx, targets = build_context_for_laws(law_sections, question)
+        return ctx, targets, [], {"used_rag": False}
+
+    if scope == "admission":
+        adm_sections, _ = _get_admissions()
+        ctx, targets = build_context_for_admission(adm_sections, admission_track)
+        return ctx, targets, [], {"used_rag": False}
 
     reg_sections, _ = _get_regulations()
     if scope == "all":
@@ -203,11 +231,16 @@ def _build_context_by_scope(scope: str, school: str, admission_track: str, quest
         adm_sections, _ = _get_admissions()
         adm_ctx, adm_targets = build_context_for_admission(adm_sections, admission_track)
         law_sections, _ = _get_laws()
-        law_ctx, law_targets = build_context_for_laws(law_sections, question)
+        rag_ctx, rag_chunks, rag_meta = retrieve_law_context(question, LAWS_INDEX_PATH, recall_k=14, rerank_k=5)
+        if rag_ctx:
+            law_ctx, law_targets = rag_ctx, list(law_sections.values())
+        else:
+            law_ctx, law_targets = build_context_for_laws(law_sections, question)
         combined_ctx = "\n\n".join(part for part in [reg_ctx, adm_ctx, law_ctx] if part.strip())
-        return combined_ctx, [*reg_targets, *adm_targets, *law_targets]
+        return combined_ctx, [*reg_targets, *adm_targets, *law_targets], rag_chunks, rag_meta
 
-    return build_context_for_school(reg_sections, school, question)
+    ctx, targets = build_context_for_school(reg_sections, school, question)
+    return ctx, targets, [], {"used_rag": False}
 
 
 @app.get("/")
@@ -320,7 +353,7 @@ def search_regulation(req: SearchRequest):
         )
 
     scope = req.scope if req.scope in {"academic", "admission", "law", "all"} else "academic"
-    context_text, target_sections = _build_context_by_scope(
+    context_text, target_sections, rag_chunks, rag_meta = _build_context_by_scope(
         scope=scope,
         school=req.school,
         admission_track=req.admission_track,
@@ -340,12 +373,27 @@ def search_regulation(req: SearchRequest):
         return {"ok": False, "error_message": result.error_message}
 
     article_hints = [c.article for c in result.citations]
-    raw_matches = extract_matching_original_clauses(
-        target_sections=target_sections,
-        article_numbers=article_hints,
-        keyword="",
-        max_items=8,
-    )
+    if scope == "law" and rag_chunks:
+        # 임베딩+리랭크로 정밀 선별된 법령 조항·별표·부칙 원문을 오른쪽 뷰어에 그대로 표시
+        raw_matches = [
+            {
+                "section": ch["law_name"],
+                "source_file": ch["source_file"],
+                "page": str(ch["page_start"])
+                if ch["page_start"] == ch["page_end"]
+                else f"{ch['page_start']}-{ch['page_end']}",
+                "match": ch["article_title"],
+                "text": ch["text"],
+            }
+            for ch in rag_chunks[:8]
+        ]
+    else:
+        raw_matches = extract_matching_original_clauses(
+            target_sections=target_sections,
+            article_numbers=article_hints,
+            keyword="",
+            max_items=8,
+        )
 
     return {
         "ok": True,
@@ -362,6 +410,7 @@ def search_regulation(req: SearchRequest):
         "citations": [asdict(c) for c in result.citations],
         "memo_summary": result.memo_summary or result.one_line_conclusion,
         "raw_matches": raw_matches,
+        "rag_meta": rag_meta,
     }
 
 
@@ -369,11 +418,11 @@ def search_regulation(req: SearchRequest):
 def verify_raw_clauses(req: RawVerifyRequest):
     """[규정 원문 뷰어] 안에서 조항·키워드로 실제 PDF 원문을 직접 검색합니다."""
     scope = req.scope if req.scope in {"academic", "admission", "law", "all"} else "academic"
-    _, target_sections = _build_context_by_scope(
+    target_sections = _get_target_sections_by_scope(
         scope=scope,
         school=req.school,
         admission_track=req.admission_track,
-        question=req.keyword,
+        keyword=req.keyword,
     )
     matches = extract_matching_original_clauses(
         target_sections=target_sections,
@@ -391,11 +440,11 @@ def browse_raw_document(req: RawVerifyRequest):
     선택한 분야·대학원의 실제 규정 원문(또는 키워드 검색 결과)을 바로 불러옵니다.
     """
     scope = req.scope if req.scope in {"academic", "admission", "law", "all"} else "academic"
-    _, target_sections = _build_context_by_scope(
+    target_sections = _get_target_sections_by_scope(
         scope=scope,
         school=req.school,
         admission_track=req.admission_track,
-        question=req.keyword,
+        keyword=req.keyword,
     )
 
     if req.keyword.strip() or req.articles:

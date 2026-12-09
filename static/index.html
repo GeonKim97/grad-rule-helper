@@ -1455,18 +1455,68 @@
       flex-shrink: 0;
     }
     .consult-stat-card.gold .consult-stat-icon { background: var(--suwon-gold-soft); }
-    table.consult-table { min-width: 960px; }
+    table.consult-table {
+      table-layout: fixed;
+      width: max-content;
+      min-width: 100%;
+    }
     table.consult-table th, table.consult-table td {
       padding: 13px 12px;
       line-height: 1.55;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
     }
-    table.consult-table .col-actions { width: 92px; }
-    table.consult-table .col-dt { white-space: nowrap; font-size: 0.86rem; color: var(--ink-muted); }
+    table.consult-table th {
+      position: sticky;
+      top: 0;
+      user-select: none;
+      padding-right: 16px;
+    }
+    table.consult-table .col-resizer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 9px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    table.consult-table .col-resizer::after {
+      content: "";
+      width: 2px;
+      height: 55%;
+      border-radius: 2px;
+      background: #cbd6e8;
+      transition: all 0.14s ease;
+    }
+    table.consult-table .col-resizer:hover::after,
+    table.consult-table .col-resizer.dragging::after {
+      width: 3px;
+      height: 82%;
+      background: var(--suwon-navy);
+    }
+    body.col-resizing {
+      cursor: col-resize !important;
+      user-select: none !important;
+    }
+    table.consult-table .col-actions { text-align: center; }
+    table.consult-table .col-dt { font-size: 0.86rem; color: var(--ink-muted); }
     table.consult-table .col-dt strong { display: block; color: var(--ink); font-size: 0.9rem; }
-    table.consult-table .col-person { white-space: nowrap; }
-    table.consult-table .col-text { min-width: 185px; max-width: 280px; word-break: keep-all; }
-    table.consult-table .col-question { min-width: 180px; max-width: 260px; font-weight: 700; color: var(--ink); word-break: keep-all; }
-    table.consult-table .col-note { min-width: 150px; max-width: 230px; color: var(--ink-muted); word-break: keep-all; }
+    table.consult-table .col-question { font-weight: 700; color: var(--ink); }
+    table.consult-table .col-note { color: var(--ink-muted); }
+    .resize-hint {
+      font-size: 0.82rem;
+      color: var(--ink-subtle);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .btn-mini {
       padding: 6px 10px;
       font-size: 0.84rem;
@@ -2346,21 +2396,29 @@
               <button id="downloadCsvBtn" class="btn btn-csv" type="button">📥 CSV 다운로드</button>
             </div>
 
+            <div class="resize-hint">
+              <span>💡 표 머리글 오른쪽 경계선을 마우스로 좌우 드래그하면 각 항목 너비를 자유롭게 조절할 수 있어요 (자동 저장)</span>
+              <button id="resetConsultColWidthsBtn" class="btn-mini" type="button">↔ 열 너비 초기화</button>
+            </div>
+
             <div class="table-wrap">
-              <table class="consult-table">
+              <table id="consultTable" class="consult-table">
+                <colgroup id="consultColGroup">
+                  <col /><col /><col /><col /><col /><col /><col /><col /><col /><col /><col />
+                </colgroup>
                 <thead>
                   <tr>
-                    <th class="col-actions">관리</th>
-                    <th>상담일시</th>
-                    <th>담당상담원</th>
-                    <th>업무담당자</th>
-                    <th>대학원구분</th>
-                    <th>입학년도/전형</th>
-                    <th>민원인(학생)</th>
-                    <th>학과</th>
-                    <th>질문내용</th>
-                    <th>답변요약</th>
-                    <th>특이사항</th>
+                    <th class="col-actions" data-col-idx="0">관리<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="1">상담일시<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="2">담당상담원<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="3">업무담당자<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="4">대학원구분<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="5">입학년도/전형<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="6">민원인(학생)<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="7">학과<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="8">질문내용<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="9">답변요약<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="10">특이사항<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
                   </tr>
                 </thead>
                 <tbody id="historyBody"></tbody>
@@ -2446,6 +2504,8 @@
     const SCHEDULES_KEY = "grad_rule_helper_schedules_v1";
     const COUNSELOR_KEY = "grad_rule_helper_last_counselor_v1";
     const INSTALL_DISMISSED_KEY = "grad_rule_helper_install_dismissed_v1";
+    const CONSULT_COL_WIDTHS_KEY = "grad_rule_helper_consult_col_widths_v1";
+    const DEFAULT_CONSULT_COL_WIDTHS = [94, 112, 96, 110, 126, 116, 102, 118, 220, 250, 190];
 
     const CONSULT_COLUMNS = [
       "상담일시", "담당상담원", "업무담당자", "대학원구분", "입학년도",
@@ -2472,8 +2532,8 @@
       },
       law: {
         title: "고등교육법 검색",
-        sub: "상위 국가법령(고등교육법 · 시행령) 원문 기준",
-        placeholder: "고등교육법 질문을 입력하세요 (예: 대학원 수업연한과 학위 수여 기준)",
+        sub: "고등교육법 · 시행령 · 대학 등록금에 관한 규칙 · 교원자격검정령 (임베딩·리랭크 정밀 검색)",
+        placeholder: "법령 질문을 입력하세요 (예: 자퇴 시 등록금 반환 기준 / 교육대학원 무시험검정 기준)",
       },
       all: {
         title: "전체 통합 검색",
@@ -2954,7 +3014,13 @@
 
       // 검색 완료 시 오른쪽 원문 뷰어에 해당 근거 원문 표시!
       $("rawVerifyInput").value = "";
-      renderViewerClauses(data.raw_matches || [], "검색 근거 원문", "", citations);
+      let viewerBadge = "검색 근거 원문";
+      if (data.rag_meta && data.rag_meta.used_rag) {
+        viewerBadge = data.rag_meta.used_rerank
+          ? `임베딩 ${data.rag_meta.recall_count}건 → 리랭크 ${data.rag_meta.selected_count}건 선별`
+          : `임베딩 ${data.rag_meta.selected_count}건 선별`;
+      }
+      renderViewerClauses(data.raw_matches || [], viewerBadge, "", citations);
     }
 
     // ========== ☎️ 내부 연락망 관리 (행정부서 팀장/부서 통합 + 복사 선택) ==========
@@ -4168,6 +4234,80 @@
     $("historyManagerFilter").addEventListener("input", renderHistoryTable);
     $("downloadCsvBtn").addEventListener("click", () => downloadCsvFile(consultations, CONSULT_COLUMNS, "대학원_상담기록"));
 
+    // ========== 상담 기록 열 너비 드래그 조절 ==========
+    function getSavedConsultColWidths() {
+      try {
+        const raw = localStorage.getItem(CONSULT_COL_WIDTHS_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr) && arr.length === DEFAULT_CONSULT_COL_WIDTHS.length) {
+            return arr.map((w, i) => Math.max(60, Math.min(700, Number(w) || DEFAULT_CONSULT_COL_WIDTHS[i])));
+          }
+        }
+      } catch (e) {}
+      return [...DEFAULT_CONSULT_COL_WIDTHS];
+    }
+
+    function applyConsultColWidths(widths) {
+      const cols = $("consultColGroup").querySelectorAll("col");
+      let total = 0;
+      widths.forEach((w, idx) => {
+        if (cols[idx]) cols[idx].style.width = `${w}px`;
+        total += w;
+      });
+      $("consultTable").style.width = `${total}px`;
+    }
+
+    function initConsultColumnResizer() {
+      let widths = getSavedConsultColWidths();
+      applyConsultColWidths(widths);
+
+      const ths = $("consultTable").querySelectorAll("thead th");
+      ths.forEach((th, idx) => {
+        const handle = th.querySelector(".col-resizer");
+        if (!handle) return;
+
+        handle.addEventListener("dblclick", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          widths[idx] = DEFAULT_CONSULT_COL_WIDTHS[idx];
+          applyConsultColWidths(widths);
+          localStorage.setItem(CONSULT_COL_WIDTHS_KEY, JSON.stringify(widths));
+        });
+
+        handle.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const startX = e.clientX;
+          const startW = widths[idx] || th.getBoundingClientRect().width;
+          handle.classList.add("dragging");
+          document.body.classList.add("col-resizing");
+
+          const onMove = (mv) => {
+            const nextW = Math.max(64, Math.min(680, Math.round(startW + (mv.clientX - startX))));
+            widths[idx] = nextW;
+            applyConsultColWidths(widths);
+          };
+          const onUp = () => {
+            handle.classList.remove("dragging");
+            document.body.classList.remove("col-resizing");
+            document.removeEventListener("mousemove", onMove);
+            document.removeEventListener("mouseup", onUp);
+            localStorage.setItem(CONSULT_COL_WIDTHS_KEY, JSON.stringify(widths));
+          };
+          document.addEventListener("mousemove", onMove);
+          document.addEventListener("mouseup", onUp);
+        });
+      });
+
+      $("resetConsultColWidthsBtn").addEventListener("click", () => {
+        widths = [...DEFAULT_CONSULT_COL_WIDTHS];
+        applyConsultColWidths(widths);
+        localStorage.removeItem(CONSULT_COL_WIDTHS_KEY);
+      });
+    }
+
+    initConsultColumnResizer();
     initPwaInstall();
     checkAuthAndBoot();
   </script>
