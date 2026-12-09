@@ -1402,7 +1402,7 @@
               <span class="launch-icon">☎️</span>
               <div>
                 <div class="launch-title">내부 연락망</div>
-                <div class="launch-desc">행정부서·학과 전화번호 검색·복사·관리</div>
+                <div class="launch-desc">행정부서·대학원학과·교수 및 학부 전화번호 검색·관리</div>
               </div>
             </button>
 
@@ -1558,11 +1558,12 @@
           </div>
         </section>
 
-        <!-- ========== VIEW 2: ☎️ 내부 연락망 (행정부서 / 학과 탭 구분) ========== -->
+        <!-- ========== VIEW 2: ☎️ 내부 연락망 (행정부서 / 대학원학과 / 교수 및 학부 3단 탭) ========== -->
         <section id="viewContacts" class="wide-container hidden">
           <div class="sub-tabs" role="tablist" aria-label="내부 연락망 분류">
             <button type="button" class="sub-tab-btn active" data-contact-tab="행정부서" role="tab" aria-selected="true">🏢 행정부서</button>
-            <button type="button" class="sub-tab-btn" data-contact-tab="학과" role="tab" aria-selected="false">🎓 학과</button>
+            <button type="button" class="sub-tab-btn" data-contact-tab="대학원학과" role="tab" aria-selected="false">🎓 대학원학과</button>
+            <button type="button" class="sub-tab-btn" data-contact-tab="교수 및 학부" role="tab" aria-selected="false">👩‍🏫 교수 및 학부</button>
           </div>
 
           <div id="contactFormPanel" class="edit-panel hidden">
@@ -1575,16 +1576,17 @@
                 <label for="cType">분류</label>
                 <select id="cType">
                   <option value="행정부서">행정부서</option>
-                  <option value="학과">학과</option>
+                  <option value="대학원학과">대학원학과</option>
+                  <option value="교수 및 학부">교수 및 학부</option>
                 </select>
               </div>
               <div>
-                <label for="cSchool" id="cSchoolLabel">소속 구분 (부서 / 대학원)</label>
-                <input type="text" id="cSchool" placeholder="예: 대학원교학팀, 일반대학원" />
+                <label for="cSchool" id="cSchoolLabel">소속 구분 (부서 / 대학원 / 학부)</label>
+                <input type="text" id="cSchool" placeholder="예: 대학원교학팀, 일반대학원, 컴퓨터공학" />
               </div>
               <div>
-                <label for="cDept" id="cDeptLabel">부서 / 학과명</label>
-                <input type="text" id="cDept" placeholder="예: 학적담당, 컴퓨터학과" />
+                <label for="cDept" id="cDeptLabel">부서 / 학과 / 교수명</label>
+                <input type="text" id="cDept" placeholder="예: 대학원교학팀, 컴퓨터학과, 홍길동 교수" />
               </div>
             </div>
             <div class="grid-2 form-group">
@@ -1885,7 +1887,7 @@
 
   <script>
     const STORAGE_KEY = "grad_rule_helper_consultations_v1";
-    const CONTACTS_KEY = "grad_rule_helper_contacts_v1";
+    const CONTACTS_KEY = "grad_rule_helper_contacts_v2";
     const SCHEDULES_KEY = "grad_rule_helper_schedules_v1";
     const COUNSELOR_KEY = "grad_rule_helper_last_counselor_v1";
     const INSTALL_DISMISSED_KEY = "grad_rule_helper_install_dismissed_v1";
@@ -1931,7 +1933,7 @@
 
     let currentView = "home";
     let currentScope = "academic";
-    let currentContactTab = "행정부서"; // "행정부서" | "학과"
+    let currentContactTab = "행정부서"; // "행정부서" | "대학원학과" | "교수 및 학부"
     let quickQuestionsByScope = { academic: [], admission: [], law: [], all: [] };
     let lawFileCount = 0;
     let lastSearchData = null;
@@ -2159,9 +2161,9 @@
         }
       } else if (currentView === "contacts") {
         $("topbarTitle").textContent = "내부 연락망";
-        $("topbarSub").textContent = "행정부서 · 학과 사무실 전화번호 검색 · 추가 · 수정 · 복사";
+        $("topbarSub").textContent = "행정부서 · 대학원학과 · 교수 및 학부 전화번호 검색 · 추가 · 수정 · 복사";
         $("topbarSub").classList.remove("hidden");
-        renderContactsTable();
+        switchContactTab(currentContactTab);
       } else if (currentView === "schedules") {
         $("topbarTitle").textContent = "학사 · 입학 일정";
         $("topbarSub").textContent = "학기 주요 학사일정 및 입학 전형 일정 관리";
@@ -2386,30 +2388,19 @@
       renderViewerClauses(data.raw_matches || [], "검색 근거 원문", "", citations);
     }
 
-    // ========== ☎️ 내부 연락망 관리 (행정부서 / 학과 탭 구분) ==========
+    // ========== ☎️ 내부 연락망 관리 (행정부서 / 대학원학과 / 교수 및 학부 3단 탭) ==========
     function sanitizeLegacyContactNotes(rows) {
-      const legacyNotes = new Set(["2027 전기 모집요강 기준", "토요일 면접 대상"]);
+      const validTypes = new Set(["행정부서", "대학원학과", "교수 및 학부"]);
       return (rows || []).map((row) => {
-        let note = (row["위치_비고"] || "").trim();
-        if (legacyNotes.has(note)) note = "";
-        if (note === "인문사회융합대학 209호 (우편/서류 제출처)") note = "인문사회융합대학 209호";
-
-        let group = (row["대학원구분"] || "").trim();
-        if (group === "대학원 교학팀") group = "대학원교학팀";
-
-        let dept = (row["학과명"] || "").trim();
-        if (dept === "대학원 교학팀 (행정실)") dept = "대학원교학팀 (행정실)";
-
         let type = (row["분류"] || "").trim();
-        if (type !== "행정부서" && type !== "학과") {
-          type = group.includes("교학팀") || group.includes("행정") ? "행정부서" : "학과";
-        }
+        if (type === "학과") type = "대학원학과";
+        if (!validTypes.has(type)) type = "대학원학과";
         return {
           분류: type,
-          대학원구분: group,
-          학과명: dept,
+          대학원구분: (row["대학원구분"] || "").trim(),
+          학과명: (row["학과명"] || "").trim(),
           전화번호: (row["전화번호"] || "").trim(),
-          위치_비고: note,
+          위치_비고: (row["위치_비고"] || "").trim(),
         };
       });
     }
@@ -2421,9 +2412,19 @@
         btn.classList.toggle("active", active);
         btn.setAttribute("aria-selected", String(active));
       });
-      const isAdmin = tabName === "행정부서";
-      $("contactColGroup").textContent = isAdmin ? "처 / 부서" : "대학원 구분";
-      $("contactColName").textContent = isAdmin ? "팀 / 담당업무" : "학과명";
+      if (tabName === "행정부서") {
+        $("contactColGroup").textContent = "부서 구분";
+        $("contactColName").textContent = "부서 / 팀명";
+        $("contactSearchInput").placeholder = "부서명, 팀명, 내선번호, FAX로 빠르게 찾기...";
+      } else if (tabName === "대학원학과") {
+        $("contactColGroup").textContent = "대학원 구분";
+        $("contactColName").textContent = "학과명";
+        $("contactSearchInput").placeholder = "대학원, 학과명, 전화번호로 빠르게 찾기...";
+      } else {
+        $("contactColGroup").textContent = "학부(과) / 단과대";
+        $("contactColName").textContent = "교수명 / 사무실";
+        $("contactSearchInput").placeholder = "교수님 성함, 학부(과)명, 내선번호로 빠르게 찾기...";
+      }
       $("contactSchoolFilter").value = "";
       renderContactsTable();
     }
@@ -2431,9 +2432,12 @@
     function populateContactSchoolFilter() {
       const sel = $("contactSchoolFilter");
       const prev = sel.value;
-      const tabRows = contacts.filter((c) => (c["분류"] || "학과") === currentContactTab);
+      const tabRows = contacts.filter((c) => (c["분류"] || "대학원학과") === currentContactTab);
       const groups = Array.from(new Set(tabRows.map((c) => c["대학원구분"]).filter(Boolean)));
-      const allLabel = currentContactTab === "행정부서" ? "전체 행정부서" : "전체 대학원";
+      const allLabel =
+        currentContactTab === "행정부서"
+          ? "전체 부서 구분"
+          : (currentContactTab === "대학원학과" ? "전체 대학원" : "전체 학부(과)");
       sel.innerHTML = `<option value="">${allLabel}</option>` +
         groups.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
       if (prev && groups.includes(prev)) sel.value = prev;
@@ -2448,7 +2452,7 @@
       const entries = contacts
         .map((row, idx) => ({ row, idx }))
         .filter(({ row }) => {
-          if ((row["분류"] || "학과") !== currentContactTab) return false;
+          if ((row["분류"] || "대학원학과") !== currentContactTab) return false;
           if (schoolF && row["대학원구분"] !== schoolF) return false;
           if (kw && !CONTACT_COLUMNS.some((c) => String(row[c] || "").toLowerCase().includes(kw))) return false;
           return true;
@@ -2456,10 +2460,7 @@
 
       const tbody = $("contactsBody");
       if (!entries.length) {
-        const emptyMsg = currentContactTab === "행정부서"
-          ? "등록된 행정부서 연락처가 없습니다. 위 [➕ 새 연락처 추가] 버튼으로 추가하거나 자료를 전달해 주세요."
-          : "일치하는 학과 연락처가 없습니다.";
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#6b7280; padding:32px;">${emptyMsg}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#6b7280; padding:32px;">일치하는 [${escapeHtml(currentContactTab)}] 연락처가 없습니다.</td></tr>`;
         return;
       }
 
