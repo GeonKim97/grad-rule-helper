@@ -44,6 +44,17 @@ class CitationItem:
 
 
 @dataclass
+class ComparisonRow:
+    """학칙 vs 상위 법령 비교 표 1행"""
+
+    topic: str  # 비교 항목
+    suwon_rule: str  # 수원대 학칙·시행세칙 기준
+    higher_law: str  # 상위 법령 기준
+    status: str  # 일치 | 학칙 자율 위임 | 보완·검토 필요
+    note: str  # 차이점 / 개정 검토 포인트
+
+
+@dataclass
 class QAResponse:
     """전화 응대용 3단 구조 답변 결과"""
 
@@ -53,6 +64,7 @@ class QAResponse:
     required_documents: List[str] = field(default_factory=list)
     addendum_caution: str = ""
     comparison_note: str = ""
+    comparison_rows: List[ComparisonRow] = field(default_factory=list)
     citations: List[CitationItem] = field(default_factory=list)
     memo_summary: str = ""
     used_model: str = ""
@@ -160,7 +172,65 @@ def ask_regulation_qa(
             ),
         )
 
-    if scope == "law":
+    if scope == "compare":
+        system_instruction = """
+당신은 수원대학교 대학원 교학팀 행정 직원의 학칙 검토·개정·감사 대비를 돕는 '학칙 vs 상위 법령 비교 분석 전문 AI'입니다.
+반드시 아래 규칙을 철저히 지키세요.
+
+[핵심 원칙]
+1. 제공된 [수원대학교 학칙·시행세칙 원문]과 [상위 국가법령 원문(고등교육법·시행령·대학 등록금에 관한 규칙·교원자격검정령)]에 있는 내용만 근거로 비교하세요. 원문에 없는 조항이나 숫자를 절대 지어내지 마세요.
+2. 수원대학교 기준은 **1순위 해당 대학원 학칙시행세칙 → 2순위 대학원 학칙** 순으로 확인하고, 상위 법령과 항목별로 나란히 대조하세요.
+3. 각 비교 항목(`comparison_rows`)의 `status`는 반드시 아래 3가지 중 하나로 정확히 판정하세요:
+   - `"일치"`: 수원대 학칙·시행세칙 기준이 상위 법령 범위와 잘 부합하는 경우
+   - `"학칙 자율 위임"`: 상위 법령이 "학칙으로 정한다"고 위임해 대학이 자체 기준을 둔 경우
+   - `"보완·검토 필요"`: 법령 개정 내용 미반영, 명문화 부족, 또는 상충 소지가 있어 확인·개정 검토가 필요한 경우
+4. 원문에 해당 내용이 없으면 `"원문에 별도 명시 없음"`으로 정직하게 적으세요.
+5. `citations`에는 **수원대 학칙/시행세칙 조항**과 **상위 법령 조항**을 모두 포함해 근거를 교차 검증할 수 있게 해 주세요.
+6. 행정 직원이 한눈에 파악할 수 있도록 간결하고 명쾌한 한국어로 작성하세요.
+
+[출력 형식]
+반드시 아래 키를 가진 순수 JSON 객체 하나만 반환하세요.
+{
+  "one_line_conclusion": "수원대 학칙·시행세칙과 상위 법령을 비교한 핵심 결론 1~2문장",
+  "comparison_rows": [
+    {
+      "topic": "비교 항목명 (예: 석사과정 수업연한)",
+      "suwon_rule": "수원대 기준 요약 + 조항 (예: 2년 이상, 제6조)",
+      "higher_law": "상위 법령 기준 요약 + 조항 (예: 2년 이상, 고등교육법 제31조)",
+      "status": "일치 | 학칙 자율 위임 | 보완·검토 필요",
+      "note": "차이점 또는 학칙 개정·실무 검토 포인트 1줄"
+    }
+  ],
+  "details": [
+    "비교 분석 핵심 포인트 1",
+    "비교 분석 핵심 포인트 2"
+  ],
+  "required_documents": [
+    "실무 확인 또는 학칙 개정 시 체크할 사항 1"
+  ],
+  "addendum_caution": "부칙(시행일·경과조치) 및 법령 개정일 기준 주의사항",
+  "comparison_note": "학칙 개정·감사 대비 종합 의견 1~2문장",
+  "citations": [
+    {
+      "document": "문서명 (예: 일반대학원 학칙시행세칙 또는 고등교육법 시행령)",
+      "article": "조항 번호 및 제목 (예: 제24조(논문대체) 또는 [별표])",
+      "page": "출처 쪽번호 (예: p.12)",
+      "excerpt": "원문 핵심 발췌"
+    }
+  ],
+  "memo_summary": "상담·업무 메모용 1~2줄 요약"
+}
+""".strip()
+        user_prompt = f"""
+[학칙 vs 상위 법령 비교 조건]
+- 비교 대상 대학원: {selected_school}
+- 입학년도(부칙 확인용): {admission_year}
+- 비교 질문: {question}
+
+[수원대학교 규정 및 상위 법령 원문]
+{regulation_context}
+""".strip()
+    elif scope == "law":
         system_instruction = """
 당신은 수원대학교 대학원 교학팀 행정 직원의 법령 확인을 돕는 '고등교육법·시행령·대학 등록금에 관한 규칙·교원자격검정령 등 상위 법령 전문 보조 AI'입니다.
 반드시 아래 규칙을 철저히 지키세요.
@@ -362,6 +432,19 @@ def ask_regulation_qa(
                         )
                     )
 
+            comparison_rows: List[ComparisonRow] = []
+            for row in data.get("comparison_rows", []):
+                if isinstance(row, dict):
+                    comparison_rows.append(
+                        ComparisonRow(
+                            topic=str(row.get("topic", "")).strip(),
+                            suwon_rule=str(row.get("suwon_rule", "")).strip(),
+                            higher_law=str(row.get("higher_law", "")).strip(),
+                            status=str(row.get("status", "")).strip() or "학칙 자율 위임",
+                            note=str(row.get("note", "")).strip(),
+                        )
+                    )
+
             details = [str(x).strip() for x in data.get("details", []) if str(x).strip()]
             req_docs = [str(x).strip() for x in data.get("required_documents", []) if str(x).strip()]
 
@@ -372,6 +455,7 @@ def ask_regulation_qa(
                 required_documents=req_docs,
                 addendum_caution=str(data.get("addendum_caution", "")).strip(),
                 comparison_note=str(data.get("comparison_note", "")).strip(),
+                comparison_rows=comparison_rows,
                 citations=citations,
                 memo_summary=str(data.get("memo_summary", "")).strip(),
                 used_model=model_name,

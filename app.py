@@ -95,6 +95,15 @@ LAW_QUICK_QUESTIONS: List[str] = [
     "학칙 위임 사항 및 부칙 확인",
 ]
 
+COMPARE_QUICK_QUESTIONS: List[str] = [
+    "석사·박사 수업연한 및 조기수료 기준 비교",
+    "논문 대체 학점이수 및 학위 수여 요건 비교",
+    "자퇴·휴학 시 등록금 반환 기준 비교",
+    "입학 자격 및 정원 외 모집 기준 비교",
+    "학·석사 연계과정 및 석·박사 통합과정 비교",
+    "교육대학원 교원자격증 이수 기준 비교",
+]
+
 ALL_QUICK_QUESTIONS: List[str] = [
     "정시·추가·최종모집 전형 일정",
     "논문 대신 학점 대체 가능 여부",
@@ -168,6 +177,7 @@ class RawVerifyRequest(BaseModel):
 
 class ConsultationRequest(BaseModel):
     상담일시: str = ""
+    처리상태: str = "완료"
     담당상담원: str = ""
     업무담당자: str = ""
     대학원구분: str = ""
@@ -205,6 +215,9 @@ def _get_target_sections_by_scope(scope: str, school: str, admission_track: str,
 
     reg_sections, _ = _get_regulations()
     _, reg_targets = build_context_for_school(reg_sections, school, keyword)
+    if scope == "compare":
+        law_sections, _ = _get_laws()
+        return [*reg_targets, *list(law_sections.values())]
     if scope == "all":
         adm_sections, _ = _get_admissions()
         _, adm_targets = build_context_for_admission(adm_sections, admission_track)
@@ -221,6 +234,18 @@ def _build_context_by_scope(scope: str, school: str, admission_track: str, quest
             return rag_ctx, list(law_sections.values()), rag_chunks, rag_meta
         ctx, targets = build_context_for_laws(law_sections, question)
         return ctx, targets, [], {"used_rag": False}
+
+    if scope == "compare":
+        reg_sections, _ = _get_regulations()
+        reg_ctx, reg_targets = build_context_for_school(reg_sections, school, question)
+        law_sections, _ = _get_laws()
+        rag_ctx, rag_chunks, rag_meta = retrieve_law_context(question, LAWS_INDEX_PATH, recall_k=16, rerank_k=6)
+        if rag_ctx:
+            law_ctx, law_targets = rag_ctx, list(law_sections.values())
+        else:
+            law_ctx, law_targets = build_context_for_laws(law_sections, question)
+        combined_ctx = "\n\n".join(part for part in [reg_ctx, law_ctx] if part.strip())
+        return combined_ctx, [*reg_targets, *law_targets], rag_chunks, rag_meta
 
     if scope == "admission":
         adm_sections, _ = _get_admissions()
@@ -439,6 +464,7 @@ def get_meta():
             "academic": ACADEMIC_QUICK_QUESTIONS,
             "admission": ADMISSION_QUICK_QUESTIONS,
             "law": LAW_QUICK_QUESTIONS,
+            "compare": COMPARE_QUICK_QUESTIONS,
             "all": ALL_QUICK_QUESTIONS,
         },
         "law_file_count": len(law_files),
@@ -457,7 +483,7 @@ def search_regulation(req: SearchRequest):
             content={"ok": False, "error_message": "질문이나 키워드를 먼저 입력해 주세요."},
         )
 
-    scope = req.scope if req.scope in {"academic", "admission", "law", "all"} else "academic"
+    scope = req.scope if req.scope in {"academic", "admission", "law", "compare", "all"} else "academic"
     context_text, target_sections, rag_chunks, rag_meta = _build_context_by_scope(
         scope=scope,
         school=req.school,
@@ -492,6 +518,26 @@ def search_regulation(req: SearchRequest):
             }
             for ch in rag_chunks[:8]
         ]
+    elif scope == "compare":
+        reg_raw = extract_matching_original_clauses(
+            target_sections=[s for s in target_sections if "laws" not in str(s.source_file)],
+            article_numbers=article_hints,
+            keyword="",
+            max_items=5,
+        )
+        law_raw = [
+            {
+                "section": ch["law_name"],
+                "source_file": ch["source_file"],
+                "page": str(ch["page_start"])
+                if ch["page_start"] == ch["page_end"]
+                else f"{ch['page_start']}-{ch['page_end']}",
+                "match": ch["article_title"],
+                "text": ch["text"],
+            }
+            for ch in rag_chunks[:4]
+        ]
+        raw_matches = [*reg_raw, *law_raw]
     else:
         raw_matches = extract_matching_original_clauses(
             target_sections=target_sections,
@@ -522,6 +568,7 @@ def search_regulation(req: SearchRequest):
         "required_documents": result.required_documents,
         "addendum_caution": result.addendum_caution,
         "comparison_note": result.comparison_note,
+        "comparison_rows": [asdict(r) for r in result.comparison_rows],
         "citations": enriched_citations,
         "memo_summary": result.memo_summary or result.one_line_conclusion,
         "raw_matches": raw_matches,
@@ -532,7 +579,7 @@ def search_regulation(req: SearchRequest):
 @app.post("/api/verify-raw", dependencies=[Depends(require_auth)])
 def verify_raw_clauses(req: RawVerifyRequest):
     """[규정 원문 뷰어] 안에서 조항·키워드로 실제 PDF 원문을 직접 검색합니다."""
-    scope = req.scope if req.scope in {"academic", "admission", "law", "all"} else "academic"
+    scope = req.scope if req.scope in {"academic", "admission", "law", "compare", "all"} else "academic"
     target_sections = _get_target_sections_by_scope(
         scope=scope,
         school=req.school,

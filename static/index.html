@@ -684,6 +684,214 @@
       color: #ffffff;
       transform: translateY(-1px);
     }
+    .pdf-fav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #d5e2f4;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .pdf-fav-btn:hover {
+      border-color: #d4a100;
+      color: #7c5b00;
+      background: var(--suwon-gold-soft);
+    }
+    .pdf-fav-btn.active {
+      background: var(--suwon-gold-soft);
+      border-color: var(--suwon-gold);
+      color: #7c5b00;
+    }
+    .star-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: #ffffff;
+      color: #9ca3af;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .star-btn:hover {
+      border-color: var(--suwon-gold);
+      background: var(--suwon-gold-soft);
+      color: #b45309;
+    }
+    .star-btn.active {
+      background: var(--suwon-gold-soft);
+      border-color: var(--suwon-gold);
+      color: #b45309;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .status-pill:hover { transform: translateY(-1px); filter: brightness(0.97); }
+    .status-pill.pending { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .status-pill.checking { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .status-pill.done { background: #dcfce7; color: #166534; border-color: #86efac; }
+
+    .pending-alert-card {
+      background: linear-gradient(135deg, #fffdf4 0%, #ffffff 100%);
+      border: 1px solid #f2dfa0;
+      border-left: 5px solid var(--suwon-gold);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .pending-count-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-left: 8px;
+    }
+    .fav-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: #f8fafd;
+      border: 1px solid #e7eef8;
+    }
+    .fav-item-main { min-width: 0; flex: 1; }
+    .fav-item-title {
+      font-size: 0.93rem;
+      font-weight: 800;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .fav-item-sub {
+      font-size: 0.82rem;
+      color: var(--ink-subtle);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .compare-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #d5e2f4;
+      border-radius: 13px;
+      margin-bottom: 16px;
+      background: #ffffff;
+    }
+    .compare-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .compare-table th {
+      background: var(--suwon-navy-soft);
+      color: var(--suwon-navy-dark);
+      font-weight: 800;
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid #cddcf2;
+      position: static;
+    }
+    .compare-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #eef2f8;
+      vertical-align: top;
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+    .compare-table tr:last-child td { border-bottom: none; }
+    .cmp-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .cmp-badge.match { background: #dcfce7; color: #166534; }
+    .cmp-badge.autonomy { background: #dbeafe; color: #1e40af; }
+    .cmp-badge.review { background: #ffedd5; color: #9a3412; }
+    .draft-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: #e9eff8;
+      padding: 4px;
+      border-radius: 11px;
+      margin-bottom: 12px;
+    }
+    .draft-tab-btn {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .draft-tab-btn.active {
+      background: #ffffff;
+      color: var(--suwon-navy);
+      box-shadow: 0 2px 8px rgba(10, 30, 66, 0.1);
+    }
+    .draft-textarea {
+      width: 100%;
+      min-height: 250px;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      background: #f8fafd;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      padding: 14px;
+      resize: vertical;
+    }
+    .global-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      z-index: 9999;
+      background: #071e3d;
+      color: #ffffff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(7, 30, 61, 0.28);
+      pointer-events: none;
+    }
     .pdf-jump-pills {
       display: flex;
       align-items: stretch;
@@ -1946,6 +2154,9 @@
     </div>
   </div>
 
+  <!-- 공용 하단 알림 토스트 -->
+  <div id="globalToast" class="global-toast hidden" role="status" aria-live="polite"></div>
+
   <!-- 상담 기록 자세히 보기 팝업 (근거조항 포함) -->
   <div id="consultDetailBackdrop" class="popup-backdrop hidden" role="dialog" aria-modal="true">
     <div class="popup-modal">
@@ -1957,6 +2168,26 @@
       <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
         <button id="detailEditBtn" class="btn btn-secondary" type="button">✏️ 수정하기</button>
         <button id="detailCloseFootBtn" class="btn btn-primary" type="button">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 민원 안내 문자·이메일 초안 생성 팝업 -->
+  <div id="noticeDraftBackdrop" class="popup-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="popup-modal">
+      <div class="popup-head">
+        <h3>✉️ 민원 안내 문자·이메일 초안</h3>
+        <button id="closeNoticeDraftBtn" class="btn-mini" type="button">닫기</button>
+      </div>
+      <div class="draft-tabs" role="tablist">
+        <button id="draftSmsTabBtn" class="draft-tab-btn active" type="button">📱 문자(SMS·카톡)용</button>
+        <button id="draftEmailTabBtn" class="draft-tab-btn" type="button">📧 공식 이메일용</button>
+      </div>
+      <textarea id="noticeDraftText" class="draft-textarea" aria-label="안내문 초안"></textarea>
+      <div id="draftCopyAlert" class="hidden" style="margin-top: 10px;"></div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
+        <button id="copyNoticeDraftBtn" class="btn btn-primary" type="button">📋 클립보드에 복사</button>
+        <button id="closeNoticeDraftFootBtn" class="btn btn-secondary" type="button">닫기</button>
       </div>
     </div>
   </div>
@@ -2027,6 +2258,9 @@
           <button type="button" class="nav-item" data-view="search" data-scope="law">
             <span class="nav-icon">⚖️</span><span>고등교육법</span>
           </button>
+          <button type="button" class="nav-item" data-view="search" data-scope="compare">
+            <span class="nav-icon">🆚</span><span>학칙·법령 비교</span>
+          </button>
           <button type="button" class="nav-item" data-view="search" data-scope="all">
             <span class="nav-icon">🔎</span><span>전체 통합 검색</span>
           </button>
@@ -2090,6 +2324,7 @@
                 <option value="academic">📚 학사 규정</option>
                 <option value="admission">📝 모집요강</option>
                 <option value="law">⚖️ 고등교육법</option>
+                <option value="compare">🆚 학칙·법령 비교</option>
                 <option value="all">🔎 전체 통합</option>
               </select>
               <input
@@ -2150,6 +2385,34 @@
                 <div class="launch-desc">누적 상담 대장 조회·수정·엑셀 다운로드</div>
               </div>
             </button>
+          </div>
+
+          <!-- 🔔 미처리 민원 (회신 필요 · 확인 중) 알림 카드 -->
+          <div id="homePendingCard" class="pending-alert-card hidden">
+            <h3 class="section-title" style="margin-bottom: 12px;">
+              <span>🔔 미처리 민원 (회신 필요 · 확인 중)<span id="homePendingCount" class="pending-count-badge">0건</span></span>
+              <button type="button" class="btn-link" data-jump-view="consultations">상담 기록에서 보기 →</button>
+            </h3>
+            <div id="homePendingList" class="mini-list"></div>
+          </div>
+
+          <!-- ⭐ 나만의 즐겨찾기 (자주 찾는 연락처 · 자주 보는 규정 PDF) -->
+          <div class="home-split-grid">
+            <div class="card" style="margin-bottom: 0;">
+              <h3 class="section-title">
+                <span>⭐ 자주 찾는 연락처</span>
+                <button type="button" class="btn-link" data-jump-view="contacts">내부 연락망 →</button>
+              </h3>
+              <div id="homeFavContactsList" class="mini-list"></div>
+            </div>
+
+            <div class="card" style="margin-bottom: 0;">
+              <h3 class="section-title">
+                <span>⭐ 자주 보는 규정 PDF</span>
+                <button type="button" class="btn-link" data-jump-view="search" data-jump-scope="academic">규정 검색 →</button>
+              </h3>
+              <div id="homeFavPdfsList" class="mini-list"></div>
+            </div>
           </div>
 
           <!-- 2단 실무 현황 요약 -->
@@ -2231,12 +2494,30 @@
               <div id="resultCard" class="card hidden">
                 <h3 class="section-title">
                   <span id="resultHeaderTitle">검색 결과</span>
-                  <button id="applyMemoBtn" class="btn btn-gold" type="button">📋 메모에 반영</button>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button id="openNoticeDraftBtn" class="btn btn-secondary" type="button">✉️ 안내문 생성</button>
+                    <button id="applyMemoBtn" class="btn btn-gold" type="button">📋 메모에 반영</button>
+                  </div>
                 </h3>
 
                 <div class="conclusion-card">
                   <div class="conclusion-label">① 한 줄 결론</div>
                   <div id="conclusionText" class="conclusion-text"></div>
+                </div>
+
+                <!-- 학칙·법령 비교 표 (비교 탭 검색 시 자동 표시) -->
+                <div id="compareTableWrap" class="compare-table-wrap hidden">
+                  <table class="compare-table">
+                    <thead>
+                      <tr>
+                        <th style="width:17%;">비교 항목</th>
+                        <th style="width:31%;">🏫 수원대 학칙·시행세칙</th>
+                        <th style="width:31%;">⚖️ 상위 국가법령</th>
+                        <th style="width:21%;">판정 · 검토 포인트</th>
+                      </tr>
+                    </thead>
+                    <tbody id="compareTableBody"></tbody>
+                  </table>
                 </div>
 
                 <div class="sub-box">
@@ -2503,14 +2784,14 @@
             </div>
             <div class="consult-stat-card gold">
               <div>
-                <div class="consult-stat-label">오늘 등록된 상담</div>
-                <div id="consultStatToday" class="consult-stat-val">0건</div>
+                <div class="consult-stat-label">미처리 (회신·확인)</div>
+                <div id="consultStatPending" class="consult-stat-val">0건</div>
               </div>
-              <div class="consult-stat-icon">🗓️</div>
+              <div class="consult-stat-icon">🔔</div>
             </div>
             <div class="consult-stat-card">
               <div>
-                <div class="consult-stat-label">현재 검색 결과</div>
+                <div class="consult-stat-label">오늘 등록 / 검색 결과</div>
                 <div id="consultStatFiltered" class="consult-stat-val">0건</div>
               </div>
               <div class="consult-stat-icon">🔎</div>
@@ -2550,10 +2831,18 @@
                 <input type="text" id="editName" />
               </div>
             </div>
-            <div class="grid-2 form-group">
+            <div class="grid-3 form-group">
               <div>
                 <label for="editDept">학과 / 전공</label>
                 <input type="text" id="editDept" />
+              </div>
+              <div>
+                <label for="editStatus">처리상태</label>
+                <select id="editStatus">
+                  <option value="완료">🟢 완료</option>
+                  <option value="회신 필요">🟡 회신 필요</option>
+                  <option value="확인 중">🔵 확인 중</option>
+                </select>
               </div>
               <div>
                 <label for="editCitations">근거 조항 / 출처</label>
@@ -2584,6 +2873,13 @@
             <div id="listAlert" class="hidden" style="margin-top: 0; margin-bottom: 14px;"></div>
 
             <div class="toolbar-row">
+              <select id="historyStatusFilter" aria-label="처리상태 필터" style="min-width:140px;">
+                <option value="">전체 상태</option>
+                <option value="미처리">🔔 미처리 (회신·확인)</option>
+                <option value="회신 필요">🟡 회신 필요</option>
+                <option value="확인 중">🔵 확인 중</option>
+                <option value="완료">🟢 완료</option>
+              </select>
               <input type="text" id="historyFilter" placeholder="민원인, 대학원, 학과, 키워드 통합 검색..." />
               <input type="text" id="historyCounselorFilter" class="filter-sm" placeholder="👤 담당상담원 검색" />
               <input type="text" id="historyManagerFilter" class="filter-sm" placeholder="🗂️ 업무담당자 검색" />
@@ -2599,21 +2895,22 @@
             <div class="table-wrap">
               <table id="consultTable" class="consult-table">
                 <colgroup id="consultColGroup">
-                  <col /><col /><col /><col /><col /><col /><col /><col /><col /><col /><col />
+                  <col /><col /><col /><col /><col /><col /><col /><col /><col /><col /><col /><col />
                 </colgroup>
                 <thead>
                   <tr>
                     <th class="col-actions" data-col-idx="0">관리<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
                     <th data-col-idx="1">상담일시<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
-                    <th data-col-idx="2">담당상담원<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
-                    <th data-col-idx="3">업무담당자<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
-                    <th data-col-idx="4">대학원구분<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
-                    <th data-col-idx="5">입학년도/전형<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
-                    <th data-col-idx="6">민원인(학생)<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
-                    <th data-col-idx="7">학과<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
-                    <th data-col-idx="8">질문내용<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
-                    <th data-col-idx="9">답변요약<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
-                    <th data-col-idx="10">특이사항<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="2">처리상태<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="3">담당상담원<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="4">업무담당자<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="5">대학원구분<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="6">입학년도/전형<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="7">민원인(학생)<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="8">학과<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="9">질문내용<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="10">답변요약<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
+                    <th data-col-idx="11">특이사항<span class="col-resizer" title="드래그하여 너비 조절 (더블클릭 초기화)"></span></th>
                   </tr>
                 </thead>
                 <tbody id="historyBody"></tbody>
@@ -2658,9 +2955,19 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="memoDept">학과 / 전공</label>
-          <input type="text" id="memoDept" placeholder="예: 컴퓨터공학과" />
+        <div class="grid-2 form-group">
+          <div>
+            <label for="memoDept">학과 / 전공</label>
+            <input type="text" id="memoDept" placeholder="예: 컴퓨터공학과" />
+          </div>
+          <div>
+            <label for="memoStatus">처리상태</label>
+            <select id="memoStatus">
+              <option value="완료">🟢 완료</option>
+              <option value="회신 필요">🟡 회신 필요</option>
+              <option value="확인 중">🔵 확인 중</option>
+            </select>
+          </div>
         </div>
 
         <div class="form-group">
@@ -2699,16 +3006,18 @@
     const SCHEDULES_KEY = "grad_rule_helper_schedules_v1";
     const COUNSELOR_KEY = "grad_rule_helper_last_counselor_v1";
     const INSTALL_DISMISSED_KEY = "grad_rule_helper_install_dismissed_v1";
-    const CONSULT_COL_WIDTHS_KEY = "grad_rule_helper_consult_col_widths_v1";
-    const DEFAULT_CONSULT_COL_WIDTHS = [94, 112, 96, 110, 126, 116, 102, 118, 220, 250, 190];
+    const CONSULT_COL_WIDTHS_KEY = "grad_rule_helper_consult_col_widths_v2";
+    const FAV_CONTACTS_KEY = "grad_rule_helper_fav_contacts_v1";
+    const FAV_PDFS_KEY = "grad_rule_helper_fav_pdfs_v1";
+    const DEFAULT_CONSULT_COL_WIDTHS = [92, 110, 96, 94, 108, 122, 112, 98, 114, 215, 245, 185];
 
     const CONSULT_COLUMNS = [
-      "상담일시", "담당상담원", "업무담당자", "대학원구분", "입학년도",
+      "상담일시", "처리상태", "담당상담원", "업무담당자", "대학원구분", "입학년도",
       "상담자이름", "학과", "질문내용", "답변요약", "근거조항", "특이사항"
     ];
     // 메인 상담 기록 표에는 근거조항을 빼고 간결하게 표시 (근거조항은 [🔍 자세히]에서 확인 + CSV 포함)
     const CONSULT_TABLE_COLUMNS = [
-      "상담일시", "담당상담원", "업무담당자", "대학원구분", "입학년도",
+      "상담일시", "처리상태", "담당상담원", "업무담당자", "대학원구분", "입학년도",
       "상담자이름", "학과", "질문내용", "답변요약", "특이사항"
     ];
     const CONTACT_COLUMNS = ["분류", "대학원구분", "학과명", "팀장전화번호", "전화번호", "위치_비고"];
@@ -2730,6 +3039,11 @@
         sub: "고등교육법 · 시행령 · 대학 등록금에 관한 규칙 · 교원자격검정령 (임베딩·리랭크 정밀 검색)",
         placeholder: "법령 질문을 입력하세요 (예: 자퇴 시 등록금 반환 기준 / 교육대학원 무시험검정 기준)",
       },
+      compare: {
+        title: "학칙·법령 비교",
+        sub: "수원대학교 학칙·시행세칙 vs 상위 국가법령 나란히 대조",
+        placeholder: "비교할 항목을 입력하세요 (예: 석사·박사 수업연한 및 조기수료 기준 비교)",
+      },
       all: {
         title: "전체 통합 검색",
         sub: "학사 규정 · 모집요강 · 고등교육법 통합 비교 검색",
@@ -2749,13 +3063,16 @@
     let currentView = "home";
     let currentScope = "academic";
     let currentContactTab = "행정부서"; // "행정부서" | "대학원학과" | "교수 및 학부"
-    let quickQuestionsByScope = { academic: [], admission: [], law: [], all: [] };
+    let quickQuestionsByScope = { academic: [], admission: [], law: [], compare: [], all: [] };
     let lawFileCount = 0;
     let lastSearchData = null;
 
     let consultations = [];
     let contacts = [];
     let schedules = [];
+    let favContactKeys = [];
+    let favPdfs = [];
+    let currentDraftMode = "sms";
 
     let editingConsultIdx = null;
     let detailConsultIdx = null;
@@ -2979,6 +3296,7 @@
             `).join("")}</div>`
           : "";
 
+        const isFavPdf = isPdfFavorited(cur.file, cur.page);
         body.innerHTML = `
           ${jumpHtml}
           <div class="pdf-current-banner">
@@ -2988,7 +3306,12 @@
               <span class="pdf-current-doc">${escapeHtml(cur.docName)}</span>
               <span class="pdf-page-chip">${cur.page}쪽</span>
             </div>
-            <a href="${pdfUrl}" target="_blank" rel="noopener" class="pdf-open-tab-btn">↗ 새 탭 크게 보기</a>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button type="button" id="toggleFavPdfBtn" class="pdf-fav-btn ${isFavPdf ? "active" : ""}">
+                ${isFavPdf ? "⭐ 즐겨찾기됨" : "☆ 즐겨찾기"}
+              </button>
+              <a href="${pdfUrl}" target="_blank" rel="noopener" class="pdf-open-tab-btn">↗ 새 탭 크게 보기</a>
+            </div>
           </div>
           <iframe
             id="pdfEmbedFrame"
@@ -2997,6 +3320,20 @@
             title="${escapeHtml(cur.topic)} - ${escapeHtml(cur.docName)}"
           ></iframe>
         `;
+
+        const favBtn = $("toggleFavPdfBtn");
+        if (favBtn) {
+          favBtn.addEventListener("click", () => {
+            toggleFavPdf({
+              topic: cur.topic,
+              docName: cur.docName,
+              file: cur.file,
+              page: cur.page,
+              scope: currentScope,
+            });
+            renderViewerCurrent();
+          });
+        }
 
         body.querySelectorAll(".pdf-jump-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -3177,11 +3514,178 @@
       closeMobileSidebar();
     }
 
+    // ========== ⭐ 즐겨찾기 (연락처 · 규정 PDF) & 🟡 처리상태 헬퍼 ==========
+    function getContactKey(row) {
+      return `${(row["분류"] || "대학원학과").trim()}::${(row["대학원구분"] || "").trim()}::${(row["학과명"] || "").trim()}`;
+    }
+
+    function isContactFavorited(row) {
+      return favContactKeys.includes(getContactKey(row));
+    }
+
+    function toggleFavContact(row) {
+      const k = getContactKey(row);
+      const idx = favContactKeys.indexOf(k);
+      if (idx === -1) favContactKeys.unshift(k);
+      else favContactKeys.splice(idx, 1);
+      localStorage.setItem(FAV_CONTACTS_KEY, JSON.stringify(favContactKeys));
+    }
+
+    function isPdfFavorited(file, page) {
+      return favPdfs.some((p) => p.file === file && Number(p.page) === Number(page));
+    }
+
+    function toggleFavPdf(entry) {
+      const idx = favPdfs.findIndex((p) => p.file === entry.file && Number(p.page) === Number(entry.page));
+      if (idx === -1) favPdfs.unshift(entry);
+      else favPdfs.splice(idx, 1);
+      localStorage.setItem(FAV_PDFS_KEY, JSON.stringify(favPdfs));
+    }
+
+    function normalizeConsultStatus(val) {
+      const s = String(val || "").trim();
+      if (s === "회신 필요" || s === "확인 중" || s === "완료") return s;
+      return "완료";
+    }
+
+    function statusMeta(status) {
+      const s = normalizeConsultStatus(status);
+      if (s === "회신 필요") return { cls: "pending", label: "🟡 회신 필요" };
+      if (s === "확인 중") return { cls: "checking", label: "🔵 확인 중" };
+      return { cls: "done", label: "🟢 완료" };
+    }
+
+    async function setConsultStatus(index, nextStatus) {
+      if (!consultations[index]) return;
+      consultations[index]["처리상태"] = normalizeConsultStatus(nextStatus);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
+      await syncAllConsultations();
+      renderHistoryTable();
+      if (currentView === "home") renderHomeDashboard();
+    }
+
     // ========== 대표화면 (홈 대시보드) ==========
     function renderHomeDashboard() {
       const now = new Date();
       const days = ["일", "월", "화", "수", "목", "금", "토"];
       $("homeTodayBadge").textContent = `📅 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+
+      // 1) 🔔 미처리 민원 (회신 필요 · 확인 중) 알림 카드
+      const pendingItems = consultations
+        .map((row, idx) => ({ row, idx, status: normalizeConsultStatus(row["처리상태"]) }))
+        .filter((x) => x.status !== "완료");
+      const pendCard = $("homePendingCard");
+      if (!pendingItems.length) {
+        pendCard.classList.add("hidden");
+      } else {
+        pendCard.classList.remove("hidden");
+        $("homePendingCount").textContent = `${pendingItems.length}건`;
+        const pendList = $("homePendingList");
+        pendList.innerHTML = pendingItems.slice(0, 6).map(({ row, idx, status }) => {
+          const sm = statusMeta(status);
+          return `<div class="mini-row" style="background:#ffffff; border:1px solid #f2e2b3;">
+            <div style="min-width:0; flex:1;">
+              <div class="mini-row-title">
+                <span class="status-pill ${sm.cls}" style="margin-right:6px; cursor:default;">${sm.label}</span>
+                ${escapeHtml(row["대학원구분"] || "-")} · ${escapeHtml(row["상담자이름"] || "미입력")} (${escapeHtml(row["학과"] || "-")})
+              </div>
+              <div class="mini-row-sub">${escapeHtml((row["질문내용"] || row["특이사항"] || row["답변요약"] || "").slice(0, 68))}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+              <button type="button" class="btn-mini home-pend-detail-btn" data-idx="${idx}">🔍 보기</button>
+              <button type="button" class="btn-mini home-pend-done-btn" data-idx="${idx}" style="background:#dcfce7; border-color:#86efac; color:#166534;">✓ 완료</button>
+            </div>
+          </div>`;
+        }).join("");
+
+        pendList.querySelectorAll(".home-pend-detail-btn").forEach((btn) => {
+          btn.addEventListener("click", () => openConsultDetailModal(Number(btn.dataset.idx)));
+        });
+        pendList.querySelectorAll(".home-pend-done-btn").forEach((btn) => {
+          btn.addEventListener("click", () => setConsultStatus(Number(btn.dataset.idx), "완료"));
+        });
+      }
+
+      // 2) ⭐ 자주 찾는 연락처
+      const favContactRows = favContactKeys
+        .map((k) => contacts.find((c) => getContactKey(c) === k))
+        .filter(Boolean);
+      const favCEl = $("homeFavContactsList");
+      if (!favContactRows.length) {
+        favCEl.innerHTML = '<div class="privacy-note" style="margin-top:0;">[내부 연락망]에서 자주 전화하는 부서 옆 ☆ 별표를 누르면 여기에 고정됩니다.</div>';
+      } else {
+        favCEl.innerHTML = favContactRows.slice(0, 6).map((c, i) => {
+          const numPreview = c["팀장전화번호"]
+            ? `팀장 ${c["팀장전화번호"]} / 부서 ${c["전화번호"]}`
+            : (c["전화번호"] || "");
+          return `<div class="fav-item-row">
+            <div class="fav-item-main">
+              <div class="fav-item-title">⭐ ${escapeHtml(c["학과명"])} <span style="font-weight:600; color:var(--ink-subtle); font-size:0.8rem;">(${escapeHtml(c["대학원구분"])})</span></div>
+              <div class="fav-item-sub">${escapeHtml(numPreview)}</div>
+            </div>
+            <div style="display:flex; gap:5px; flex-shrink:0;">
+              <button type="button" class="btn-mini home-fav-copy-btn" data-fci="${i}">📋 복사</button>
+              <button type="button" class="btn-mini home-fav-unpin-c" data-fci="${i}" title="즐겨찾기 해제">✕</button>
+            </div>
+          </div>`;
+        }).join("");
+
+        favCEl.querySelectorAll(".home-fav-copy-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const row = favContactRows[Number(btn.dataset.fci)];
+            if (row) openCopyChoiceModal(row);
+          });
+        });
+        favCEl.querySelectorAll(".home-fav-unpin-c").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const row = favContactRows[Number(btn.dataset.fci)];
+            if (row) { toggleFavContact(row); renderHomeDashboard(); }
+          });
+        });
+      }
+
+      // 3) ⭐ 자주 보는 규정 PDF
+      const favPEl = $("homeFavPdfsList");
+      if (!favPdfs.length) {
+        favPEl.innerHTML = '<div class="privacy-note" style="margin-top:0;">규정 검색 후 오른쪽 PDF 뷰어 위 [☆ 즐겨찾기]를 누르면 해당 쪽이 여기에 고정됩니다.</div>';
+      } else {
+        favPEl.innerHTML = favPdfs.slice(0, 6).map((p, i) => `
+          <div class="fav-item-row">
+            <div class="fav-item-main">
+              <div class="fav-item-title">📌 ${escapeHtml(p.topic)} <span class="pdf-page-chip" style="margin-left:4px;">${p.page}쪽</span></div>
+              <div class="fav-item-sub">${escapeHtml(p.docName)}</div>
+            </div>
+            <div style="display:flex; gap:5px; flex-shrink:0;">
+              <button type="button" class="btn-mini home-fav-open-pdf" data-fpi="${i}">📄 열기</button>
+              <button type="button" class="btn-mini home-fav-unpin-p" data-fpi="${i}" title="즐겨찾기 해제">✕</button>
+            </div>
+          </div>
+        `).join("");
+
+        favPEl.querySelectorAll(".home-fav-open-pdf").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = favPdfs[Number(btn.dataset.fpi)];
+            if (!p) return;
+            navigateTo("search", p.scope || "academic");
+            viewerDisplayMode = "pdf";
+            viewerState = {
+              items: [],
+              citations: [],
+              modeLabel: "⭐ 즐겨찾기 원문",
+              highlightKw: "",
+              pdfTargets: [{ topic: p.topic, docName: p.docName, file: p.file, page: p.page }],
+              activePdfIdx: 0,
+            };
+            renderViewerCurrent();
+          });
+        });
+        favPEl.querySelectorAll(".home-fav-unpin-p").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = favPdfs[Number(btn.dataset.fpi)];
+            if (p) { toggleFavPdf(p); renderHomeDashboard(); }
+          });
+        });
+      }
 
       const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       const sortedSched = [...schedules].sort((a, b) => (a["시작일"] || "").localeCompare(b["시작일"] || ""));
@@ -3318,8 +3822,9 @@
 
       const isAdm = data.scope === "admission";
       const isLaw = data.scope === "law";
-      const scopeTag = isAdm ? "모집요강" : (isLaw ? "고등교육법" : (data.scope === "all" ? "전체 통합" : "학사 규정"));
-      const subCond = isAdm ? data.admission_track : (isLaw ? "국가법령 기준" : data.admission_year);
+      const isCompare = data.scope === "compare";
+      const scopeTag = isAdm ? "모집요강" : (isLaw ? "고등교육법" : (isCompare ? "학칙·법령 비교" : (data.scope === "all" ? "전체 통합" : "학사 규정")));
+      const subCond = isAdm ? data.admission_track : (isLaw ? "국가법령 기준" : (isCompare ? "수원대 학칙 vs 상위 법령" : data.admission_year));
       $("resultHeaderTitle").textContent = `[${scopeTag}] ${data.school} / ${subCond}`;
 
       if (isAdm) {
@@ -3330,6 +3835,10 @@
         $("detailSectionHeading").textContent = "② 법령 세부 기준 · 위임 사항 · 부칙 주의사항";
         $("detailColLabel").textContent = "✔ 법령상 세부 기준";
         $("docsColLabel").textContent = "📄 학칙 위임 및 확인 포인트";
+      } else if (isCompare) {
+        $("detailSectionHeading").textContent = "② 비교 분석 핵심 · 학칙 개정 검토 포인트";
+        $("detailColLabel").textContent = "✔ 핵심 비교 분석";
+        $("docsColLabel").textContent = "📄 실무·개정 체크사항";
       } else {
         $("detailSectionHeading").textContent = "② 세부 요건 · 구비서류 · 부칙(경과조치) 주의사항";
         $("detailColLabel").textContent = "✔ 세부 요건 (시행세칙 우선)";
@@ -3337,6 +3846,28 @@
       }
 
       $("conclusionText").textContent = data.one_line_conclusion || "결론 정보를 불러오지 못했습니다.";
+
+      // 학칙·법령 비교 표 렌더링
+      const cmpRows = data.comparison_rows || [];
+      const cmpWrap = $("compareTableWrap");
+      if (cmpRows.length) {
+        $("compareTableBody").innerHTML = cmpRows.map((r) => {
+          const st = (r.status || "").trim();
+          const stCls = st.includes("일치") ? "match" : (st.includes("보완") || st.includes("검토") ? "review" : "autonomy");
+          return `<tr>
+            <td style="font-weight:800; color:var(--suwon-navy-dark);">${escapeHtml(r.topic || "-")}</td>
+            <td>${escapeHtml(r.suwon_rule || "-")}</td>
+            <td>${escapeHtml(r.higher_law || "-")}</td>
+            <td>
+              <span class="cmp-badge ${stCls}">${escapeHtml(st || "확인")}</span>
+              ${r.note ? `<div style="margin-top:5px; font-size:0.83rem; color:var(--ink-muted);">${escapeHtml(r.note)}</div>` : ""}
+            </td>
+          </tr>`;
+        }).join("");
+        cmpWrap.classList.remove("hidden");
+      } else {
+        cmpWrap.classList.add("hidden");
+      }
       $("detailsList").innerHTML = (data.details && data.details.length)
         ? data.details.map((x) => `<li>${escapeHtml(x)}</li>`).join("")
         : "<li>원문에 별도 세부 요건 명시 없음</li>";
@@ -3412,6 +3943,93 @@
       renderViewerClauses(data.raw_matches || [], viewerBadge, "", citations);
     }
 
+    // ========== ✉️ 민원 안내 문자·이메일 초안 생성 ==========
+    function buildNoticeDraftText(mode) {
+      if (!lastSearchData) return "";
+      const d = lastSearchData;
+      const details = (d.details || []).slice(0, 4);
+      const docs = (d.required_documents || []).slice(0, 3);
+      const cites = (d.citations || [])
+        .map((c) => `${cleanPdfDocName(c.source_file, c.document)} ${c.article || ""}`.trim())
+        .filter(Boolean);
+      const citeLine = cites.length ? Array.from(new Set(cites)).join(", ") : "";
+
+      if (mode === "sms") {
+        const lines = [
+          `[수원대학교 대학원교학팀 안내]`,
+          `안녕하세요, 문의하신 '${d.question}' 관련 안내드립니다.`,
+          ``,
+          `■ 핵심 안내`,
+          `${d.one_line_conclusion || ""}`,
+        ];
+        if (details.length) {
+          lines.push(``, `■ 세부 기준`);
+          details.forEach((item) => lines.push(`- ${item}`));
+        }
+        if (docs.length) {
+          lines.push(``, `■ 준비 서류 / 절차`);
+          docs.forEach((item) => lines.push(`- ${item}`));
+        }
+        if (d.addendum_caution) {
+          lines.push(``, `※ 참고: ${d.addendum_caution}`);
+        }
+        if (citeLine) {
+          lines.push(``, `(근거: ${citeLine})`);
+        }
+        lines.push(`문의: 대학원교학팀 ☎ 031-220-2251, 2252`);
+        return lines.join("\n");
+      }
+
+      // 공식 이메일용
+      const lines = [
+        `제목: [수원대학교 대학원교학팀] ${d.question} 안내`,
+        ``,
+        `안녕하십니까, 수원대학교 대학원교학팀입니다.`,
+        `문의하신 '${d.question}'(${d.school || "대학원"})에 대하여 아래와 같이 안내드립니다.`,
+        ``,
+        `1. 주요 안내`,
+        `   ${d.one_line_conclusion || ""}`,
+      ];
+      if (details.length) {
+        lines.push(``, `2. 세부 기준 및 요건`);
+        details.forEach((item) => lines.push(`   - ${item}`));
+      }
+      if (docs.length) {
+        lines.push(``, `3. 구비서류 및 신청 절차`);
+        docs.forEach((item) => lines.push(`   - ${item}`));
+      }
+      if (d.addendum_caution) {
+        lines.push(``, `4. 유의사항`);
+        lines.push(`   ${d.addendum_caution}`);
+      }
+      if (citeLine) {
+        lines.push(``, `※ 관련 근거: ${citeLine}`);
+      }
+      lines.push(
+        ``,
+        `추가로 궁금하신 사항이 있으시면 언제든 대학원교학팀으로 연락 주시기 바랍니다.`,
+        `감사합니다.`,
+        ``,
+        `수원대학교 대학원교학팀 드림`,
+        `☎ 031-220-2251, 2252 (인문사회융합대학 209호)`
+      );
+      return lines.join("\n");
+    }
+
+    function openNoticeDraftModal(mode = "sms") {
+      if (!lastSearchData) return;
+      currentDraftMode = mode;
+      $("draftSmsTabBtn").classList.toggle("active", mode === "sms");
+      $("draftEmailTabBtn").classList.toggle("active", mode === "email");
+      $("noticeDraftText").value = buildNoticeDraftText(mode);
+      hideBanner("draftCopyAlert");
+      $("noticeDraftBackdrop").classList.remove("hidden");
+    }
+
+    function closeNoticeDraftModal() {
+      $("noticeDraftBackdrop").classList.add("hidden");
+    }
+
     // ========== ☎️ 내부 연락망 관리 (행정부서 팀장/부서 통합 + 복사 선택) ==========
     function sanitizeLegacyContactNotes(rows) {
       const validTypes = new Set(["행정부서", "대학원학과", "교수 및 학부"]);
@@ -3430,12 +4048,27 @@
       });
     }
 
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("globalToast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
     async function copyTextWithNotice(text, label) {
       try {
         await navigator.clipboard.writeText(text);
-        showBanner("contactAlert", "success", `${label} '${text}'가 복사되었습니다!`);
+        showToast(`✅ ${label} '${text}' 복사 완료!`);
+        if (currentView === "contacts") {
+          showBanner("contactAlert", "success", `${label} '${text}'가 복사되었습니다!`);
+        }
       } catch (e) {
-        showBanner("contactAlert", "info", `${label}: ${text}`);
+        showToast(`📋 ${label}: ${text}`);
+        if (currentView === "contacts") {
+          showBanner("contactAlert", "info", `${label}: ${text}`);
+        }
       }
     }
 
@@ -3564,9 +4197,11 @@
              </div>`
           : `<span class="phone-strong">${escapeHtml(dept)}</span>`;
 
+        const isFav = isContactFavorited(row);
         return `<tr${rowClass}>
           <td>
             <div class="row-actions">
+              <button type="button" class="star-btn fav-contact-btn ${isFav ? "active" : ""}" data-idx="${idx}" title="${isFav ? "즐겨찾기 해제" : "홈 화면 즐겨찾기 추가"}">${isFav ? "★" : "☆"}</button>
               <button type="button" class="btn-mini copy-phone-btn" data-idx="${idx}">📋 복사</button>
               <button type="button" class="btn-mini edit-contact-btn" data-idx="${idx}">✏️ 수정</button>
               <button type="button" class="btn-mini danger del-contact-btn" data-idx="${idx}">삭제</button>
@@ -3578,6 +4213,16 @@
           <td style="color:var(--ink-muted);">${escapeHtml(row["위치_비고"])}</td>
         </tr>`;
       }).join("");
+
+      tbody.querySelectorAll(".fav-contact-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const row = contacts[Number(btn.dataset.idx)];
+          if (row) {
+            toggleFavContact(row);
+            renderContactsTable();
+          }
+        });
+      });
 
       tbody.querySelectorAll(".copy-phone-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -4058,6 +4703,7 @@
 
       const payload = {
         상담일시: timestamp,
+        처리상태: normalizeConsultStatus($("memoStatus").value),
         담당상담원: counselor || "미입력",
         업무담당자: manager || "미입력",
         대학원구분: $("memoSchool").value.trim() || (lastSearchData ? lastSearchData.school : $("schoolSelect").value),
@@ -4087,6 +4733,7 @@
       $("memoManager").value = "";
       $("memoName").value = "";
       $("memoDept").value = "";
+      $("memoStatus").value = "완료";
       $("memoNotes").value = "";
       showBanner("saveAlert", "success", "상담 내역이 저장되었습니다! 왼쪽 [상담 기록] 탭에서 언제든 확인·수정할 수 있어요.");
     }
@@ -4105,12 +4752,13 @@
       const row = consultations[index];
       if (!row) return;
       detailConsultIdx = index;
+      const sm = statusMeta(row["처리상태"]);
       $("consultDetailBody").innerHTML = `
         <div class="detail-grid">
           <div class="detail-item"><div class="detail-item-label">상담일시</div><div class="detail-item-val">${escapeHtml(row["상담일시"] || "-")}</div></div>
+          <div class="detail-item"><div class="detail-item-label">처리상태</div><div class="detail-item-val"><span class="status-pill ${sm.cls}" style="cursor:default;">${sm.label}</span></div></div>
           <div class="detail-item"><div class="detail-item-label">민원인(학생) / 학과</div><div class="detail-item-val">${escapeHtml(row["상담자이름"] || "-")} (${escapeHtml(row["학과"] || "-")})</div></div>
-          <div class="detail-item"><div class="detail-item-label">담당상담원</div><div class="detail-item-val">${escapeHtml(row["담당상담원"] || "-")}</div></div>
-          <div class="detail-item"><div class="detail-item-label">업무담당자</div><div class="detail-item-val">${escapeHtml(row["업무담당자"] || "-")}</div></div>
+          <div class="detail-item"><div class="detail-item-label">담당상담원 / 업무담당자</div><div class="detail-item-val">${escapeHtml(row["담당상담원"] || "-")} / ${escapeHtml(row["업무담당자"] || "-")}</div></div>
           <div class="detail-item"><div class="detail-item-label">대학원 구분</div><div class="detail-item-val">${escapeHtml(row["대학원구분"] || "-")}</div></div>
           <div class="detail-item"><div class="detail-item-label">입학년도 / 전형</div><div class="detail-item-val">${escapeHtml(row["입학년도"] || "-")}</div></div>
         </div>
@@ -4150,6 +4798,7 @@
       $("editYear").value = row["입학년도"] || "";
       $("editName").value = row["상담자이름"] || "";
       $("editDept").value = row["학과"] || "";
+      $("editStatus").value = normalizeConsultStatus(row["처리상태"]);
       $("editQuestion").value = row["질문내용"] || "";
       $("editSummary").value = row["답변요약"] || "";
       $("editCitations").value = row["근거조항"] || "";
@@ -4170,6 +4819,7 @@
       if (editingConsultIdx === null || !consultations[editingConsultIdx]) return;
       consultations[editingConsultIdx] = {
         상담일시: $("editTimestamp").value.trim(),
+        처리상태: normalizeConsultStatus($("editStatus").value),
         담당상담원: $("editCounselor").value.trim() || "미입력",
         업무담당자: $("editManager").value.trim() || "미입력",
         대학원구분: $("editSchool").value.trim(),
@@ -4202,6 +4852,7 @@
     }
 
     function renderHistoryTable() {
+      const statusF = $("historyStatusFilter").value;
       const kw = $("historyFilter").value.trim().toLowerCase();
       const counselorKw = $("historyCounselorFilter").value.trim().toLowerCase();
       const managerKw = $("historyManagerFilter").value.trim().toLowerCase();
@@ -4209,6 +4860,9 @@
       const entries = consultations
         .map((row, idx) => ({ row, idx }))
         .filter(({ row }) => {
+          const st = normalizeConsultStatus(row["처리상태"]);
+          if (statusF === "미처리" && st === "완료") return false;
+          if (statusF && statusF !== "미처리" && st !== statusF) return false;
           if (counselorKw && !String(row["담당상담원"] || "").toLowerCase().includes(counselorKw)) return false;
           if (managerKw && !String(row["업무담당자"] || "").toLowerCase().includes(managerKw)) return false;
           if (kw && !CONSULT_COLUMNS.some((col) => String(row[col] || "").toLowerCase().includes(kw))) return false;
@@ -4218,13 +4872,14 @@
       const now = new Date();
       const todayPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       const todayCount = consultations.filter((r) => String(r["상담일시"] || "").startsWith(todayPrefix)).length;
+      const pendingCount = consultations.filter((r) => normalizeConsultStatus(r["처리상태"]) !== "완료").length;
       $("consultStatTotal").textContent = `${consultations.length}건`;
-      $("consultStatToday").textContent = `${todayCount}건`;
-      $("consultStatFiltered").textContent = `${entries.length}건`;
+      $("consultStatPending").textContent = `${pendingCount}건`;
+      $("consultStatFiltered").textContent = `${todayCount}건 / ${entries.length}건`;
 
       const tbody = $("historyBody");
       if (!entries.length) {
-        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:#6b7280; padding:42px 16px;">일치하는 상담 기록이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; color:#6b7280; padding:42px 16px;">일치하는 상담 기록이 없습니다.</td></tr>';
         return;
       }
 
@@ -4235,6 +4890,8 @@
         const dtHtml = dtTime
           ? `<strong>${escapeHtml(dtDate)}</strong><span>${escapeHtml(dtTime)}</span>`
           : `<strong>${escapeHtml(rawDt || "-")}</strong>`;
+        const curStatus = normalizeConsultStatus(row["처리상태"]);
+        const sm = statusMeta(curStatus);
         return `<tr${rowClass}>
           <td class="col-actions">
             <div class="row-actions vertical">
@@ -4244,6 +4901,11 @@
             </div>
           </td>
           <td class="col-dt">${dtHtml}</td>
+          <td>
+            <button type="button" class="status-pill ${sm.cls} cycle-status-btn" data-idx="${idx}" title="클릭하여 처리상태 변경 (회신 필요 → 확인 중 → 완료)">
+              ${sm.label}
+            </button>
+          </td>
           <td class="col-person">${escapeHtml(row["담당상담원"] || "-")}</td>
           <td class="col-person">${escapeHtml(row["업무담당자"] || "-")}</td>
           <td><span class="cat-pill">${escapeHtml(row["대학원구분"] || "-")}</span></td>
@@ -4255,6 +4917,15 @@
           <td class="col-note">${escapeHtml(row["특이사항"] || "")}</td>
         </tr>`;
       }).join("");
+
+      tbody.querySelectorAll(".cycle-status-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          const cur = normalizeConsultStatus(consultations[idx] && consultations[idx]["처리상태"]);
+          const next = cur === "회신 필요" ? "확인 중" : (cur === "확인 중" ? "완료" : "회신 필요");
+          setConsultStatus(idx, next);
+        });
+      });
 
       tbody.querySelectorAll(".detail-row-btn").forEach((btn) => {
         btn.addEventListener("click", () => openConsultDetailModal(Number(btn.dataset.idx)));
@@ -4361,9 +5032,17 @@
         $("trackSelect").innerHTML = (meta.admission_tracks || [])
           .map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`)
           .join("");
-        quickQuestionsByScope = meta.quick_questions || { academic: [], admission: [], law: [], all: [] };
+        quickQuestionsByScope = meta.quick_questions || { academic: [], admission: [], law: [], compare: [], all: [] };
         lawFileCount = Number(meta.law_file_count || 0);
       } catch (e) {}
+
+      try {
+        favContactKeys = JSON.parse(localStorage.getItem(FAV_CONTACTS_KEY) || "[]") || [];
+        favPdfs = JSON.parse(localStorage.getItem(FAV_PDFS_KEY) || "[]") || [];
+      } catch (e) {
+        favContactKeys = [];
+        favPdfs = [];
+      }
 
       try {
         const lastC = localStorage.getItem(COUNSELOR_KEY);
@@ -4373,6 +5052,7 @@
           consultations = (JSON.parse(saved) || []).map((row) => {
             const norm = {};
             CONSULT_COLUMNS.forEach((c) => { norm[c] = row[c] || ""; });
+            norm["처리상태"] = normalizeConsultStatus(norm["처리상태"]);
             return norm;
           });
         } else {
@@ -4622,10 +5302,29 @@
     $("drawerBackdrop").addEventListener("click", closeMemoDrawer);
     $("goListBtn").addEventListener("click", () => { closeMemoDrawer(); navigateTo("consultations"); });
     $("applyMemoBtn").addEventListener("click", applyToMemo);
+    $("openNoticeDraftBtn").addEventListener("click", () => openNoticeDraftModal("sms"));
+    $("closeNoticeDraftBtn").addEventListener("click", closeNoticeDraftModal);
+    $("closeNoticeDraftFootBtn").addEventListener("click", closeNoticeDraftModal);
+    $("noticeDraftBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("noticeDraftBackdrop")) closeNoticeDraftModal();
+    });
+    $("draftSmsTabBtn").addEventListener("click", () => openNoticeDraftModal("sms"));
+    $("draftEmailTabBtn").addEventListener("click", () => openNoticeDraftModal("email"));
+    $("copyNoticeDraftBtn").addEventListener("click", async () => {
+      const txt = $("noticeDraftText").value;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showBanner("draftCopyAlert", "success", "안내문이 클립보드에 복사되었습니다! 문자·카톡·메일에 바로 붙여넣기(Ctrl+V) 하세요.");
+      } catch (e) {
+        $("noticeDraftText").select();
+        showBanner("draftCopyAlert", "info", "내용이 선택되었습니다. Ctrl+C를 눌러 복사해 주세요.");
+      }
+    });
     $("saveMemoBtn").addEventListener("click", saveMemo);
     $("saveEditBtn").addEventListener("click", saveEditedRow);
     $("cancelEditBtn").addEventListener("click", () => { closeEditPanel(); renderHistoryTable(); });
     $("cancelEditTopBtn").addEventListener("click", () => { closeEditPanel(); renderHistoryTable(); });
+    $("historyStatusFilter").addEventListener("change", renderHistoryTable);
     $("historyFilter").addEventListener("input", renderHistoryTable);
     $("historyCounselorFilter").addEventListener("input", renderHistoryTable);
     $("historyManagerFilter").addEventListener("input", renderHistoryTable);

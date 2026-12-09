@@ -15,6 +15,7 @@ from typing import Dict, List
 
 COLUMNS: List[str] = [
     "상담일시",
+    "처리상태",
     "담당상담원",
     "업무담당자",
     "대학원구분",
@@ -29,7 +30,10 @@ COLUMNS: List[str] = [
 
 
 def _normalize_row(raw: Dict[str, str]) -> Dict[str, str]:
-    return {col: str(raw.get(col) or "").strip() for col in COLUMNS}
+    row = {col: str(raw.get(col) or "").strip() for col in COLUMNS}
+    if row["처리상태"] not in {"회신 필요", "확인 중", "완료"}:
+        row["처리상태"] = "완료"
+    return row
 
 
 def _read_csv_rows(path: Path) -> List[Dict[str, str]]:
