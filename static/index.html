@@ -253,9 +253,9 @@
       background: rgba(245, 247, 251, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
-      padding: 20px 32px;
+      padding: 28px 32px 14px;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
       gap: 14px;
     }
@@ -279,18 +279,15 @@
       cursor: pointer;
     }
     .page-title {
-      margin: 0;
-      font-size: 2.05rem;
+      margin: 4px 0 0;
+      font-size: 2.3rem;
       font-weight: 800;
       color: var(--suwon-navy-dark);
       letter-spacing: -0.035em;
-      line-height: 1.22;
+      line-height: 1.18;
     }
     .page-subtitle {
-      margin: 6px 0 0;
-      font-size: 0.98rem;
-      color: var(--ink-subtle);
-      font-weight: 500;
+      display: none;
     }
 
     .content-body {
@@ -307,8 +304,8 @@
       .sidebar.open { transform: translateX(0); }
       .main-area { margin-left: 0; }
       .menu-toggle-btn { display: inline-flex; }
-      .topbar { padding: 14px 18px; }
-      .page-title { font-size: 1.52rem; }
+      .topbar { padding: 20px 18px 12px; align-items: flex-end; }
+      .page-title { font-size: 1.65rem; }
       .content-body { padding: 18px 16px 40px; }
     }
 
@@ -2879,38 +2876,44 @@
 
     function buildPdfTargets(items, citations) {
       const list = [];
-      const seen = new Set();
+      const byFilePage = new Map();
 
-      (citations || []).forEach((c) => {
-        if (!c.source_file) return;
-        const page = Number(c.page_num) || parsePageNum(c.page);
-        const key = `${c.source_file}::${page}`;
-        if (seen.has(key)) return;
-        seen.add(key);
-        const topic = (c.article || "").trim() || "해당 조항";
-        const docName = cleanPdfDocName(c.source_file, c.document);
-        list.push({
-          topic,
-          docName,
-          file: c.source_file,
-          page,
+      function addTarget(file, page, topic, docHint) {
+        if (!file) return;
+        const p = Number(page) || 1;
+        const key = `${file.trim()}::${p}`;
+        const cleanTopic = (topic || "").trim() || "해당 조항";
+        const docName = cleanPdfDocName(file, docHint);
+
+        if (byFilePage.has(key)) {
+          // 같은 파일의 같은 쪽에 여러 조항이 함께 있으면 새 버튼을 만들지 않고 한 버튼에 깔끔히 합침
+          const existing = byFilePage.get(key);
+          if (cleanTopic && !existing.topic.includes(cleanTopic) && existing.topic.length < 28) {
+            existing.topic = `${existing.topic} · ${cleanTopic}`;
+          }
+          return;
+        }
+
+        const entry = { topic: cleanTopic, docName, file: file.trim(), page: p };
+        byFilePage.set(key, entry);
+        list.push(entry);
+      }
+
+      // 1) AI 검색 결과(citations)가 있으면 인용된 정확한 조항·쪽만 깔끔하게 표시
+      const validCitations = (citations || []).filter((c) => c && c.source_file);
+      if (validCitations.length > 0) {
+        validCitations.forEach((c) => {
+          const page = Number(c.page_num) || parsePageNum(c.page);
+          addTarget(c.source_file, page, c.article || "해당 조항", c.document);
         });
-      });
+        return list;
+      }
 
+      // 2) 원문 뷰어 직접 키워드 검색 등 citations가 없을 때만 items로 구성
       (items || []).forEach((m) => {
-        if (!m.source_file) return;
+        if (!m || !m.source_file) return;
         const page = Number(m.page_num) || parsePageNum(m.page);
-        const key = `${m.source_file}::${page}`;
-        if (seen.has(key)) return;
-        seen.add(key);
-        const topic = (m.match || "").trim() || "관련 원문";
-        const docName = cleanPdfDocName(m.source_file, m.section);
-        list.push({
-          topic,
-          docName,
-          file: m.source_file,
-          page,
-        });
+        addTarget(m.source_file, page, m.match || "관련 원문", m.section);
       });
 
       return list;
@@ -3139,14 +3142,10 @@
 
       if (currentView === "home") {
         $("topbarTitle").textContent = "대학원교학팀 업무 대시보드";
-        $("topbarSub").textContent = "";
-        $("topbarSub").classList.add("hidden");
         renderHomeDashboard();
       } else if (currentView === "search") {
         const meta = SCOPE_META[currentScope] || SCOPE_META.academic;
         $("topbarTitle").textContent = meta.title;
-        $("topbarSub").textContent = meta.sub;
-        $("topbarSub").classList.remove("hidden");
         $("questionInput").placeholder = meta.placeholder;
 
         const isAdm = currentScope === "admission";
@@ -3165,19 +3164,13 @@
         }
       } else if (currentView === "contacts") {
         $("topbarTitle").textContent = "내부 연락망";
-        $("topbarSub").textContent = "행정부서 · 대학원학과 · 교수 및 학부 전화번호 검색 · 추가 · 수정 · 복사";
-        $("topbarSub").classList.remove("hidden");
         switchContactTab(currentContactTab);
       } else if (currentView === "schedules") {
         $("topbarTitle").textContent = "학사 · 입학 일정";
-        $("topbarSub").textContent = "달력에서 날짜를 클릭해 일정을 확인하고, 아래에서 추가·수정·관리하세요";
-        $("topbarSub").classList.remove("hidden");
         renderScheduleCalendar();
         renderSchedulesTable();
       } else if (currentView === "consultations") {
         $("topbarTitle").textContent = "상담 기록";
-        $("topbarSub").textContent = "누적 상담 내역 검색(담당상담원·업무담당자 별도 검색) · 수정 · 엑셀(CSV) 다운로드";
-        $("topbarSub").classList.remove("hidden");
         renderHistoryTable();
       }
 

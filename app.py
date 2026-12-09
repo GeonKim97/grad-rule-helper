@@ -306,26 +306,67 @@ def _parse_first_page_num(page_str: str) -> int:
 
 
 def _guess_source_file_for_doc(doc_name: str, target_sections, raw_matches: List[Dict]) -> str:
-    """AI가 인용한 문서명(예: 공학대학원 학칙시행세칙, 대학 등록금에 관한 규칙)으로 실제 PDF 파일명을 찾습니다."""
+    """AI가 인용한 문서명(예: 공학대학원 학칙시행세칙, 대학원 학칙, 대학 등록금에 관한 규칙)으로 실제 PDF 파일명을 정확히 찾습니다."""
     dn = re.sub(r"\s+", "", doc_name or "")
+    all_files: List[str] = []
+    for sec in target_sections:
+        if sec.source_file and sec.source_file not in all_files:
+            all_files.append(sec.source_file)
+    for rm in raw_matches:
+        sf = rm.get("source_file", "")
+        if sf and sf not in all_files:
+            all_files.append(sf)
+
     if dn:
-        # 1) raw_matches 우선 매칭
-        for rm in raw_matches:
-            sec = re.sub(r"\s+", "", rm.get("section", ""))
-            sf = rm.get("source_file", "")
-            if sf and (dn in sec or sec in dn or dn in re.sub(r"\s+", "", sf)):
-                return sf
-        # 2) target_sections 매칭
+        # 1) 혼동되기 쉬운 핵심 문서 쌍을 최우선으로 정확히 구분
+        if "시행세칙" in dn:
+            for sf in all_files:
+                if "시행세칙" in sf:
+                    return sf
+        elif "학칙" in dn:
+            for sf in all_files:
+                if "학칙" in sf and "시행세칙" not in sf:
+                    return sf
+
+        if "고등교육법시행령" in dn or ("시행령" in dn and "고등교육법" in dn):
+            for sf in all_files:
+                if "시행령" in sf and "고등교육법" in sf:
+                    return sf
+        elif "고등교육법" in dn and "시행령" not in dn:
+            for sf in all_files:
+                if "고등교육법" in sf and "시행령" not in sf:
+                    return sf
+
+        if "등록금" in dn:
+            for sf in all_files:
+                if "등록금" in sf:
+                    return sf
+        if "교원자격" in dn:
+            for sf in all_files:
+                if "교원자격" in sf:
+                    return sf
+
+        if "외국인" in dn:
+            for sf in all_files:
+                if "외국인" in sf:
+                    return sf
+        elif "모집요강" in dn:
+            for sf in all_files:
+                if "모집요강" in sf and "외국인" not in sf:
+                    return sf
+
+        # 2) 일반 섹션명 / 파일명 매칭
         for sec in target_sections:
             title_c = re.sub(r"\s+", "", sec.title)
             file_c = re.sub(r"\s+", "", sec.source_file)
-            if dn in title_c or title_c in dn or dn in file_c:
+            if dn == title_c or dn in title_c or title_c in dn or dn in file_c:
                 return sec.source_file
-            # '시행세칙' / '학칙' 키워드 보조 매칭
-            if "시행세칙" in dn and "시행세칙" in sec.source_file:
-                return sec.source_file
-            if "학칙" in dn and "시행세칙" not in dn and "학칙(" in sec.source_file:
-                return sec.source_file
+        for rm in raw_matches:
+            sec = re.sub(r"\s+", "", rm.get("section", ""))
+            sf = rm.get("source_file", "")
+            if sf and (dn == sec or dn in sec or sec in dn):
+                return sf
+
     if raw_matches and raw_matches[0].get("source_file"):
         return raw_matches[0]["source_file"]
     if target_sections:
