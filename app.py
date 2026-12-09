@@ -13,6 +13,8 @@ from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List
+from urllib.parse import quote
+import re
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
@@ -286,6 +288,68 @@ def serve_pwa_icon(icon_name: str):
     return FileResponse(STATIC_DIR / icon_name, media_type="image/png")
 
 
+def _resolve_pdf_path(filename: str) -> Path | None:
+    """허용된 data 하위 3개 폴더에서만 안전한 PDF 파일 경로를 찾습니다."""
+    clean = (filename or "").strip()
+    if not clean or Path(clean).name != clean or not clean.lower().endswith(".pdf"):
+        return None
+    for folder in (REGULATIONS_DIR, ADMISSIONS_DIR, LAWS_DIR):
+        candidate = folder / clean
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _parse_first_page_num(page_str: str) -> int:
+    m = re.search(r"\d+", str(page_str or ""))
+    return int(m.group(0)) if m else 1
+
+
+def _guess_source_file_for_doc(doc_name: str, target_sections, raw_matches: List[Dict]) -> str:
+    """AI가 인용한 문서명(예: 공학대학원 학칙시행세칙, 대학 등록금에 관한 규칙)으로 실제 PDF 파일명을 찾습니다."""
+    dn = re.sub(r"\s+", "", doc_name or "")
+    if dn:
+        # 1) raw_matches 우선 매칭
+        for rm in raw_matches:
+            sec = re.sub(r"\s+", "", rm.get("section", ""))
+            sf = rm.get("source_file", "")
+            if sf and (dn in sec or sec in dn or dn in re.sub(r"\s+", "", sf)):
+                return sf
+        # 2) target_sections 매칭
+        for sec in target_sections:
+            title_c = re.sub(r"\s+", "", sec.title)
+            file_c = re.sub(r"\s+", "", sec.source_file)
+            if dn in title_c or title_c in dn or dn in file_c:
+                return sec.source_file
+            # '시행세칙' / '학칙' 키워드 보조 매칭
+            if "시행세칙" in dn and "시행세칙" in sec.source_file:
+                return sec.source_file
+            if "학칙" in dn and "시행세칙" not in dn and "학칙(" in sec.source_file:
+                return sec.source_file
+    if raw_matches and raw_matches[0].get("source_file"):
+        return raw_matches[0]["source_file"]
+    if target_sections:
+        return target_sections[0].source_file
+    return ""
+
+
+@app.get("/api/pdf", dependencies=[Depends(require_auth)])
+def serve_original_pdf(file: str):
+    """오른쪽 원문 뷰어에서 실제 원본 PDF 화면을 바로 띄워 줍니다."""
+    pdf_path = _resolve_pdf_path(file)
+    if pdf_path is None:
+        return JSONResponse(status_code=404, content={"detail": "PDF file not found"})
+    encoded = quote(pdf_path.name)
+    return FileResponse(
+        pdf_path,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"inline; filename*=UTF-8''{encoded}",
+            "Cache-Control": "private, max-age=3600",
+        },
+    )
+
+
 @app.get("/api/auth/status")
 def auth_status(request: Request):
     """잠금 기능 활성화 여부와 현재 로그인 상태를 반환합니다. (비밀번호는 절대 노출 안 함)"""
@@ -395,6 +459,16 @@ def search_regulation(req: SearchRequest):
             max_items=8,
         )
 
+    enriched_citations = []
+    for c in result.citations:
+        cd = asdict(c)
+        cd["source_file"] = _guess_source_file_for_doc(cd.get("document", ""), target_sections, raw_matches)
+        cd["page_num"] = _parse_first_page_num(cd.get("page", ""))
+        enriched_citations.append(cd)
+
+    for rm in raw_matches:
+        rm["page_num"] = _parse_first_page_num(rm.get("page", ""))
+
     return {
         "ok": True,
         "scope": scope,
@@ -407,7 +481,7 @@ def search_regulation(req: SearchRequest):
         "required_documents": result.required_documents,
         "addendum_caution": result.addendum_caution,
         "comparison_note": result.comparison_note,
-        "citations": [asdict(c) for c in result.citations],
+        "citations": enriched_citations,
         "memo_summary": result.memo_summary or result.one_line_conclusion,
         "raw_matches": raw_matches,
         "rag_meta": rag_meta,
@@ -430,6 +504,8 @@ def verify_raw_clauses(req: RawVerifyRequest):
         keyword=req.keyword,
         max_items=12,
     )
+    for rm in matches:
+        rm["page_num"] = _parse_first_page_num(rm.get("page", ""))
     return {"matches": matches}
 
 
