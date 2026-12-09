@@ -578,28 +578,33 @@
     }
     .viewer-view-switch {
       display: inline-flex;
-      background: #e9eff8;
-      padding: 3px;
-      border-radius: 10px;
-      gap: 3px;
+      background: #e6eef9;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      border: 1px solid #d4e1f3;
     }
     .viewer-switch-btn {
-      padding: 5px 11px;
+      padding: 6px 13px;
       border: none;
-      border-radius: 7px;
+      border-radius: 9px;
       background: transparent;
       color: var(--ink-muted);
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.14s ease;
+      transition: all 0.16s ease;
       white-space: nowrap;
     }
-    .viewer-switch-btn.active {
-      background: #ffffff;
+    .viewer-switch-btn:hover:not(.active) {
       color: var(--suwon-navy);
-      box-shadow: 0 2px 6px rgba(10, 30, 66, 0.1);
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .viewer-switch-btn.active {
+      background: var(--suwon-navy);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 54, 112, 0.22);
     }
     .viewer-body {
       padding: 18px 22px 22px;
@@ -609,68 +614,163 @@
       flex-direction: column;
     }
     .viewer-body.pdf-mode {
-      padding: 12px 14px 14px;
+      padding: 14px 16px 16px;
       overflow: hidden;
+      background: #f8fafd;
     }
-    .pdf-bar {
+    .pdf-current-banner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+      padding: 11px 14px;
       margin-bottom: 10px;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 1px solid #d5e2f4;
+      border-left: 4px solid var(--suwon-navy);
+      box-shadow: 0 3px 10px rgba(10, 30, 66, 0.05);
       flex-wrap: wrap;
     }
-    .pdf-jump-pills {
+    .pdf-current-info {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      align-items: baseline;
+      gap: 7px;
       flex-wrap: wrap;
-      flex: 1;
       min-width: 0;
+      flex: 1;
     }
-    .pdf-jump-btn {
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--line-strong);
-      background: #f8fafd;
-      color: var(--ink-muted);
-      font-family: inherit;
-      font-size: 0.81rem;
+    .pdf-current-topic {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--suwon-navy-dark);
+      letter-spacing: -0.02em;
+    }
+    .pdf-current-sep {
+      color: #9cb0cc;
       font-weight: 700;
-      cursor: pointer;
-      transition: all 0.14s ease;
-      max-width: 240px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    }
+    .pdf-current-doc {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .pdf-page-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--suwon-gold-soft);
+      color: #6b4e00;
+      font-size: 0.78rem;
+      font-weight: 800;
       white-space: nowrap;
     }
-    .pdf-jump-btn:hover {
-      border-color: var(--suwon-navy);
-      color: var(--suwon-navy);
+    .pdf-open-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 13px;
+      border-radius: 10px;
       background: var(--suwon-navy-soft);
+      border: 1px solid #c6dbf4;
+      color: var(--suwon-navy);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s ease;
     }
-    .pdf-jump-btn.active {
+    .pdf-open-tab-btn:hover {
       background: var(--suwon-navy);
       border-color: var(--suwon-navy);
       color: #ffffff;
+      transform: translateY(-1px);
     }
-    .pdf-meta-line {
-      font-size: 0.8rem;
-      color: var(--ink-subtle);
-      margin-bottom: 8px;
+    .pdf-jump-pills {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      align-items: stretch;
       gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .pdf-jump-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid #d7e2f2;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      max-width: 260px;
+      box-shadow: 0 2px 6px rgba(10, 30, 66, 0.04);
+    }
+    .pdf-jump-btn:hover:not(.active) {
+      border-color: var(--suwon-navy);
+      background: #f2f7fe;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 12px rgba(0, 54, 112, 0.09);
+    }
+    .pdf-jump-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .pdf-jump-topic {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--suwon-navy-dark);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 185px;
+    }
+    .pdf-jump-pg {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--suwon-navy-soft);
+      color: var(--suwon-navy);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pdf-jump-doc {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 230px;
+    }
+    .pdf-jump-btn.active {
+      background: linear-gradient(135deg, #003670 0%, #0d4c92 100%);
+      border-color: #003670;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 54, 112, 0.24);
+    }
+    .pdf-jump-btn.active .pdf-jump-topic { color: #ffffff; }
+    .pdf-jump-btn.active .pdf-jump-doc { color: rgba(255, 255, 255, 0.8); }
+    .pdf-jump-btn.active .pdf-jump-pg {
+      background: var(--suwon-gold);
+      color: var(--suwon-navy-dark);
     }
     .pdf-embed-frame {
       width: 100%;
       flex: 1;
       min-height: 580px;
-      border: 1px solid var(--line-strong);
-      border-radius: 12px;
+      border: 1px solid #cfdced;
+      border-radius: 13px;
       background: #525659;
+      box-shadow: 0 4px 16px rgba(10, 30, 66, 0.08);
     }
     .viewer-empty {
       height: 100%;
@@ -2768,6 +2868,15 @@
       return m ? Number(m[0]) : 1;
     }
 
+    function cleanPdfDocName(file, docHint = "") {
+      const base = (docHint || file || "")
+        .replace(/\.pdf$/i, "")
+        .replace(/\((?:대통령령|법률|교육부령|제\d+호|\d{8})\)/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return base || (file || "").replace(/\.pdf$/i, "");
+    }
+
     function buildPdfTargets(items, citations) {
       const list = [];
       const seen = new Set();
@@ -2778,9 +2887,11 @@
         const key = `${c.source_file}::${page}`;
         if (seen.has(key)) return;
         seen.add(key);
-        const shortDoc = String(c.document || c.source_file).replace(/\.pdf$/i, "");
+        const topic = (c.article || "").trim() || "해당 조항";
+        const docName = cleanPdfDocName(c.source_file, c.document);
         list.push({
-          label: `${shortDoc} ${c.article || ""} (p.${page})`.trim(),
+          topic,
+          docName,
           file: c.source_file,
           page,
         });
@@ -2792,8 +2903,11 @@
         const key = `${m.source_file}::${page}`;
         if (seen.has(key)) return;
         seen.add(key);
+        const topic = (m.match || "").trim() || "관련 원문";
+        const docName = cleanPdfDocName(m.source_file, m.section);
         list.push({
-          label: `${m.section || m.source_file} · ${m.match || ""} (p.${page})`.trim(),
+          topic,
+          docName,
           file: m.source_file,
           page,
         });
@@ -2850,26 +2964,34 @@
         const pdfUrl = makePdfUrl(cur.file, cur.page);
         body.classList.add("pdf-mode");
 
-        const jumpHtml = pdfTargets.slice(0, 8).map((t, i) => `
-          <button type="button" class="pdf-jump-btn ${i === safeIdx ? "active" : ""}" data-pdf-idx="${i}" title="${escapeHtml(t.label)}">
-            📄 ${escapeHtml(t.label)}
-          </button>
-        `).join("");
+        const jumpHtml = pdfTargets.length > 1
+          ? `<div class="pdf-jump-pills">${pdfTargets.slice(0, 6).map((t, i) => `
+              <button type="button" class="pdf-jump-btn ${i === safeIdx ? "active" : ""}" data-pdf-idx="${i}" title="${escapeHtml(`${t.topic} - ${t.docName} (${t.page}쪽)`)}">
+                <div class="pdf-jump-top">
+                  <span class="pdf-jump-topic">${escapeHtml(t.topic)}</span>
+                  <span class="pdf-jump-pg">p.${t.page}</span>
+                </div>
+                <div class="pdf-jump-doc">${escapeHtml(t.docName)}</div>
+              </button>
+            `).join("")}</div>`
+          : "";
 
         body.innerHTML = `
-          <div class="pdf-bar">
-            <div class="pdf-jump-pills">${jumpHtml}</div>
-            <a href="${pdfUrl}" target="_blank" rel="noopener" class="btn-mini" style="text-decoration:none; white-space:nowrap;">↗ 새 탭 크게 보기</a>
-          </div>
-          <div class="pdf-meta-line">
-            <span><strong>원본 파일:</strong> ${escapeHtml(cur.file)}</span>
-            <span><strong>이동 위치:</strong> ${cur.page}쪽</span>
+          ${jumpHtml}
+          <div class="pdf-current-banner">
+            <div class="pdf-current-info">
+              <span class="pdf-current-topic">📌 ${escapeHtml(cur.topic)}</span>
+              <span class="pdf-current-sep">-</span>
+              <span class="pdf-current-doc">${escapeHtml(cur.docName)}</span>
+              <span class="pdf-page-chip">${cur.page}쪽</span>
+            </div>
+            <a href="${pdfUrl}" target="_blank" rel="noopener" class="pdf-open-tab-btn">↗ 새 탭 크게 보기</a>
           </div>
           <iframe
             id="pdfEmbedFrame"
             class="pdf-embed-frame"
             src="${pdfUrl}"
-            title="${escapeHtml(cur.file)} 원문 PDF"
+            title="${escapeHtml(cur.topic)} - ${escapeHtml(cur.docName)}"
           ></iframe>
         `;
 
@@ -2894,7 +3016,7 @@
                 <span>${idx + 1}. ${escapeHtml(c.document)} — ${escapeHtml(c.article)}</span>
                 <div style="display:flex; align-items:center; gap:6px;">
                   <span class="viewer-clause-tag">${escapeHtml(c.page || "-")}</span>
-                  ${c.source_file ? `<button type="button" class="btn-mini open-pdf-inline-btn" data-file="${escapeHtml(c.source_file)}" data-page="${Number(c.page_num) || parsePageNum(c.page)}" style="padding:2px 8px; font-size:0.78rem;">📄 PDF 보기</button>` : ""}
+                  ${c.source_file ? `<button type="button" class="btn-mini open-pdf-inline-btn" data-file="${escapeHtml(c.source_file)}" data-page="${Number(c.page_num) || parsePageNum(c.page)}" data-topic="${escapeHtml(c.article || "해당 조항")}" data-doc="${escapeHtml(c.document || "")}" style="padding:3px 9px; font-size:0.78rem;">📄 PDF 보기</button>` : ""}
                 </div>
               </div>
               <div class="viewer-clause-text">${highlightText(c.excerpt || "(발췌 없음)", highlightKw)}</div>
@@ -2911,7 +3033,7 @@
               <span>${escapeHtml(m.section)} · p.${escapeHtml(m.page)}</span>
               <div style="display:flex; align-items:center; gap:6px;">
                 <span class="viewer-clause-tag">${escapeHtml(m.match)}</span>
-                ${m.source_file ? `<button type="button" class="btn-mini open-pdf-inline-btn" data-file="${escapeHtml(m.source_file)}" data-page="${Number(m.page_num) || parsePageNum(m.page)}" style="padding:2px 8px; font-size:0.78rem;">📄 PDF 보기</button>` : ""}
+                ${m.source_file ? `<button type="button" class="btn-mini open-pdf-inline-btn" data-file="${escapeHtml(m.source_file)}" data-page="${Number(m.page_num) || parsePageNum(m.page)}" data-topic="${escapeHtml(m.match || "관련 원문")}" data-doc="${escapeHtml(m.section || "")}" style="padding:3px 9px; font-size:0.78rem;">📄 PDF 보기</button>` : ""}
               </div>
             </div>
             <div class="viewer-clause-text">${highlightText(m.text, highlightKw)}</div>
@@ -2932,18 +3054,19 @@
 
       body.querySelectorAll(".open-pdf-inline-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          jumpViewerToPdf(btn.dataset.file, Number(btn.dataset.page) || 1);
+          jumpViewerToPdf(btn.dataset.file, Number(btn.dataset.page) || 1, btn.dataset.topic || "", btn.dataset.doc || "");
         });
       });
     }
 
-    function jumpViewerToPdf(file, page, label = "") {
+    function jumpViewerToPdf(file, page, topic = "", docHint = "") {
       if (!file) return;
       const p = Number(page) || 1;
       let idx = viewerState.pdfTargets.findIndex((t) => t.file === file && t.page === p);
       if (idx === -1) {
         viewerState.pdfTargets.unshift({
-          label: label || `${file.replace(/\.pdf$/i, "")} (p.${p})`,
+          topic: topic || "해당 원문",
+          docName: cleanPdfDocName(file, docHint),
           file,
           page: p,
         });
@@ -3250,18 +3373,23 @@
       const citations = data.citations || [];
       const pillsEl = $("citationPills");
       pillsEl.innerHTML = citations.length
-        ? citations.map((c, idx) => `
+        ? citations.map((c) => {
+            const topicText = (c.article || "").trim() || "해당 조항";
+            const docText = cleanPdfDocName(c.source_file, c.document);
+            return `
             <button
               type="button"
               class="pill-btn"
               data-art="${escapeHtml(c.article)}"
               data-file="${escapeHtml(c.source_file || "")}"
               data-page="${Number(c.page_num) || parsePageNum(c.page)}"
-              data-label="${escapeHtml(`${c.document || ""} ${c.article || ""} (${c.page || ""})`.trim())}"
+              data-topic="${escapeHtml(topicText)}"
+              data-doc="${escapeHtml(docText)}"
             >
-              📌 ${escapeHtml(c.document)} ${escapeHtml(c.article)} (${escapeHtml(c.page || "-")})
+              📌 ${escapeHtml(topicText)} - ${escapeHtml(docText)} (${escapeHtml(c.page || "-")})
             </button>
-          `).join("")
+          `;
+          }).join("")
         : '<span class="privacy-note">명시된 근거 출처가 없습니다.</span>';
 
       pillsEl.querySelectorAll("button").forEach((btn) => {
@@ -3269,9 +3397,10 @@
           const art = btn.dataset.art || "";
           const file = btn.dataset.file || "";
           const page = Number(btn.dataset.page) || 1;
-          const label = btn.dataset.label || "";
+          const topic = btn.dataset.topic || art;
+          const doc = btn.dataset.doc || "";
           if (viewerDisplayMode === "pdf" && file) {
-            jumpViewerToPdf(file, page, label);
+            jumpViewerToPdf(file, page, topic, doc);
           } else {
             $("rawVerifyInput").value = art;
             searchViewerRaw("", [art]);
