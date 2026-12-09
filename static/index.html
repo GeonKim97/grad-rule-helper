@@ -1921,6 +1921,36 @@
     table.consult-table .col-dt strong { display: block; color: var(--ink); font-size: 0.9rem; }
     table.consult-table .col-question { font-weight: 700; color: var(--ink); }
     table.consult-table .col-note { color: var(--ink-muted); }
+    table.consult-table td.inline-editable {
+      cursor: text;
+      transition: background 0.12s ease, box-shadow 0.12s ease;
+    }
+    table.consult-table td.inline-editable:hover {
+      background: #eef5ff !important;
+      box-shadow: inset 0 0 0 1.5px #bdd3f2;
+    }
+    table.consult-table td.inline-editing {
+      padding: 6px !important;
+      background: #fffdf2 !important;
+      box-shadow: inset 0 0 0 2px var(--suwon-navy) !important;
+    }
+    .inline-cell-input,
+    .inline-cell-textarea {
+      width: 100%;
+      padding: 7px 9px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      border: 1px solid #93b4e0;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+    .inline-cell-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
     .resize-hint {
       font-size: 0.82rem;
       color: var(--ink-subtle);
@@ -2905,7 +2935,7 @@
             </div>
 
             <div class="resize-hint">
-              <span>💡 표 머리글 오른쪽 경계선을 마우스로 좌우 드래그하면 각 항목 너비를 자유롭게 조절할 수 있어요 (자동 저장)</span>
+              <span>💡 각 칸을 클릭하면 바로 수정할 수 있고(Enter 저장 · Esc 취소), 머리글 경계선을 드래그해 너비도 조절할 수 있어요</span>
               <button id="resetConsultColWidthsBtn" class="btn-mini" type="button">↔ 열 너비 초기화</button>
             </div>
 
@@ -4921,7 +4951,7 @@
               <button type="button" class="btn-mini danger delete-row-btn" data-idx="${idx}">🗑️ 삭제</button>
             </div>
           </td>
-          <td class="col-dt">${dtHtml}</td>
+          <td class="col-dt inline-editable" data-idx="${idx}" data-field="상담일시" title="클릭하여 바로 수정">${dtHtml}</td>
           <td>
             <select class="status-select ${sm.cls} row-status-select" data-idx="${idx}" aria-label="처리상태 선택">
               <option value="회신 필요" ${curStatus === "회신 필요" ? "selected" : ""}>🟡 회신 필요</option>
@@ -4929,17 +4959,24 @@
               <option value="완료" ${curStatus === "완료" ? "selected" : ""}>🟢 완료</option>
             </select>
           </td>
-          <td class="col-person">${escapeHtml(row["담당상담원"] || "-")}</td>
-          <td class="col-person">${escapeHtml(row["업무담당자"] || "-")}</td>
-          <td><span class="cat-pill">${escapeHtml(row["대학원구분"] || "-")}</span></td>
-          <td class="col-person">${escapeHtml(row["입학년도"] || "-")}</td>
-          <td class="col-person" style="font-weight:700;">${escapeHtml(row["상담자이름"] || "-")}</td>
-          <td class="col-person">${escapeHtml(row["학과"] || "-")}</td>
-          <td class="col-question">${escapeHtml(row["질문내용"] || "")}</td>
-          <td class="col-text">${escapeHtml(row["답변요약"] || "")}</td>
-          <td class="col-note">${escapeHtml(row["특이사항"] || "")}</td>
+          <td class="col-person inline-editable" data-idx="${idx}" data-field="담당상담원" title="클릭하여 바로 수정">${escapeHtml(row["담당상담원"] || "-")}</td>
+          <td class="col-person inline-editable" data-idx="${idx}" data-field="업무담당자" title="클릭하여 바로 수정">${escapeHtml(row["업무담당자"] || "-")}</td>
+          <td class="inline-editable" data-idx="${idx}" data-field="대학원구분" title="클릭하여 바로 수정"><span class="cat-pill">${escapeHtml(row["대학원구분"] || "-")}</span></td>
+          <td class="col-person inline-editable" data-idx="${idx}" data-field="입학년도" title="클릭하여 바로 수정">${escapeHtml(row["입학년도"] || "-")}</td>
+          <td class="col-person inline-editable" data-idx="${idx}" data-field="상담자이름" style="font-weight:700;" title="클릭하여 바로 수정">${escapeHtml(row["상담자이름"] || "-")}</td>
+          <td class="col-person inline-editable" data-idx="${idx}" data-field="학과" title="클릭하여 바로 수정">${escapeHtml(row["학과"] || "-")}</td>
+          <td class="col-question inline-editable" data-idx="${idx}" data-field="질문내용" data-multiline="1" title="클릭하여 바로 수정">${escapeHtml(row["질문내용"] || "")}</td>
+          <td class="col-text inline-editable" data-idx="${idx}" data-field="답변요약" data-multiline="1" title="클릭하여 바로 수정">${escapeHtml(row["답변요약"] || "")}</td>
+          <td class="col-note inline-editable" data-idx="${idx}" data-field="특이사항" data-multiline="1" title="클릭하여 바로 수정">${escapeHtml(row["특이사항"] || "")}</td>
         </tr>`;
       }).join("");
+
+      tbody.querySelectorAll("td.inline-editable").forEach((td) => {
+        td.addEventListener("click", () => {
+          if (td.classList.contains("inline-editing")) return;
+          startInlineCellEdit(td);
+        });
+      });
 
       tbody.querySelectorAll(".row-status-select").forEach((sel) => {
         sel.addEventListener("change", () => {
@@ -4956,6 +4993,52 @@
       tbody.querySelectorAll(".delete-row-btn").forEach((btn) => {
         btn.addEventListener("click", () => deleteRow(Number(btn.dataset.idx)));
       });
+    }
+
+    function startInlineCellEdit(td) {
+      const idx = Number(td.dataset.idx);
+      const field = td.dataset.field;
+      const isMultiline = td.dataset.multiline === "1";
+      const row = consultations[idx];
+      if (!row || !field) return;
+
+      const originalVal = String(row[field] || "");
+      td.classList.add("inline-editing");
+      td.innerHTML = "";
+
+      const editor = document.createElement(isMultiline ? "textarea" : "input");
+      if (!isMultiline) editor.type = "text";
+      editor.className = isMultiline ? "inline-cell-textarea" : "inline-cell-input";
+      editor.value = originalVal;
+      td.appendChild(editor);
+      editor.focus();
+      editor.select();
+
+      let finished = false;
+      const commit = async (save) => {
+        if (finished) return;
+        finished = true;
+        const nextVal = editor.value.trim();
+        if (save && nextVal !== originalVal) {
+          consultations[idx][field] = nextVal;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
+          await syncAllConsultations();
+          showToast(`✅ '${field}' 내용이 바로 수정되었습니다!`);
+          if (currentView === "home") renderHomeDashboard();
+        }
+        renderHistoryTable();
+      };
+
+      editor.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          commit(false);
+        } else if (e.key === "Enter" && (!isMultiline || !e.shiftKey)) {
+          e.preventDefault();
+          commit(true);
+        }
+      });
+      editor.addEventListener("blur", () => commit(true));
     }
 
     // ========== 인증 / 초기화 / PWA ==========
