@@ -1,7 +1,7 @@
 {
-  "name": "수원대학교 대학원 학사·입학 AI 어시스턴스",
+  "name": "대학원 AI 어시스턴스",
   "short_name": "대학원 AI",
-  "description": "수원대학교 대학원 교학팀 전용 학사 규정·입학 요강 Q&A 및 상담 메모 앱",
+  "description": "수원대학교 대학원교학팀 전용 학사 규정·입학 요강 Q&A 및 상담 관리 앱",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

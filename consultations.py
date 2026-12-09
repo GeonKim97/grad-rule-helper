@@ -16,6 +16,7 @@ from typing import Dict, List
 COLUMNS: List[str] = [
     "상담일시",
     "담당상담원",
+    "업무담당자",
     "대학원구분",
     "입학년도",
     "가상학번",

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>대학원 학사·입학 AI 어시스턴스 | 수원대학교</title>
+  <title>대학원 AI 어시스턴스 | 수원대학교</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/static/icon-192.png" />
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
@@ -903,6 +903,37 @@
       border-color: var(--suwon-navy);
     }
 
+    /* ========== 내부 연락망 상단 탭 (행정부서 / 학과) ========== */
+    .sub-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: #e9eff8;
+      padding: 5px;
+      border-radius: 13px;
+      margin-bottom: 18px;
+    }
+    .sub-tab-btn {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .sub-tab-btn:hover {
+      color: var(--suwon-navy);
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .sub-tab-btn.active {
+      background: #ffffff;
+      color: var(--suwon-navy);
+      box-shadow: 0 3px 10px rgba(10, 30, 66, 0.08);
+    }
+
     /* ========== 표 & 편집 패널 ========== */
     .toolbar-row {
       display: flex;
@@ -911,7 +942,8 @@
       flex-wrap: wrap;
       align-items: center;
     }
-    .toolbar-row input[type="text"] { flex: 1; min-width: 220px; }
+    .toolbar-row input[type="text"] { flex: 1; min-width: 180px; }
+    .toolbar-row input.filter-sm { flex: 0 1 180px; min-width: 145px; }
     .toolbar-row select { width: auto; min-width: 190px; }
 
     .table-wrap {
@@ -1206,7 +1238,7 @@
       <img src="/static/icon-192.png" alt="대학원 AI 앱 아이콘" class="install-icon" />
       <h2 id="installTitle" class="install-title">앱으로 설치해서 바로 쓰시겠어요?</h2>
       <p class="install-desc">
-        <strong>대학원 학사·입학 AI 어시스턴스</strong>를 PC 바탕화면이나<br />
+        <strong>대학원 AI 어시스턴스</strong>를 PC 바탕화면이나<br />
         스마트폰 홈 화면에 설치하면 한 번 클릭으로 바로 열 수 있어요.
       </p>
       <div id="installGuideBox" class="install-guide hidden"></div>
@@ -1225,9 +1257,9 @@
       <div class="auth-logo">
         <img src="/static/suwon-logo.png" alt="수원대학교 로고" />
       </div>
-      <div><span class="auth-badge">🔒 교학팀 전용 접속 인증</span></div>
-      <h1 class="auth-title">대학원 학사·입학 AI 어시스턴스</h1>
-      <p class="auth-sub">접속을 위해 교학팀 비밀번호를 입력해 주세요.</p>
+      <div><span class="auth-badge">🔒 대학원교학팀 전용 접속 인증</span></div>
+      <h1 class="auth-title">대학원 AI 어시스턴스</h1>
+      <p class="auth-sub">접속을 위해 대학원교학팀 비밀번호를 입력해 주세요.</p>
 
       <div class="auth-input-wrap">
         <input type="password" id="authPasswordInput" placeholder="비밀번호 입력" autocomplete="current-password" />
@@ -1250,7 +1282,7 @@
         <span class="sidebar-logo-pill">
           <img src="/static/suwon-logo.png" alt="수원대학교 로고" />
         </span>
-        <h1 class="sidebar-app-name">대학원 학사·입학<br />AI 어시스턴스</h1>
+        <h1 class="sidebar-app-name">대학원 AI 어시스턴스</h1>
         <div class="sidebar-app-en">THE UNIVERSITY OF SUWON</div>
       </button>
 
@@ -1274,7 +1306,7 @@
         <div class="nav-group">
           <div class="nav-group-label">업무 지원</div>
           <button type="button" class="nav-item" data-view="contacts">
-            <span class="nav-icon">☎️</span><span>학과 연락처</span>
+            <span class="nav-icon">☎️</span><span>내부 연락망</span>
           </button>
           <button type="button" class="nav-item" data-view="schedules">
             <span class="nav-icon">📅</span><span>학사·입학 일정</span>
@@ -1305,8 +1337,8 @@
         <div class="topbar-left">
           <button id="menuToggleBtn" class="menu-toggle-btn" type="button" aria-label="메뉴 열기">☰</button>
           <div>
-            <h2 id="topbarTitle" class="page-title">교학팀 업무 대시보드</h2>
-            <div id="topbarSub" class="page-subtitle">수원대학교 대학원 학사·입학 AI 어시스턴스</div>
+            <h2 id="topbarTitle" class="page-title">대학원교학팀 업무 대시보드</h2>
+            <div id="topbarSub" class="page-subtitle hidden"></div>
           </div>
         </div>
         <button id="openQuickMemoBtn" class="btn btn-gold" type="button">✏️ 빠른 상담 메모</button>
@@ -1369,8 +1401,8 @@
             <button type="button" class="launch-card" data-jump-view="contacts">
               <span class="launch-icon">☎️</span>
               <div>
-                <div class="launch-title">학과 연락처</div>
-                <div class="launch-desc">학과 사무실 전화번호 검색·복사·관리</div>
+                <div class="launch-title">내부 연락망</div>
+                <div class="launch-desc">행정부서·학과 전화번호 검색·복사·관리</div>
               </div>
             </button>
 
@@ -1526,30 +1558,44 @@
           </div>
         </section>
 
-        <!-- ========== VIEW 2: ☎️ 학과 연락처 ========== -->
+        <!-- ========== VIEW 2: ☎️ 내부 연락망 (행정부서 / 학과 탭 구분) ========== -->
         <section id="viewContacts" class="wide-container hidden">
+          <div class="sub-tabs" role="tablist" aria-label="내부 연락망 분류">
+            <button type="button" class="sub-tab-btn active" data-contact-tab="행정부서" role="tab" aria-selected="true">🏢 행정부서</button>
+            <button type="button" class="sub-tab-btn" data-contact-tab="학과" role="tab" aria-selected="false">🎓 학과</button>
+          </div>
+
           <div id="contactFormPanel" class="edit-panel hidden">
             <div class="edit-panel-header">
-              <span id="contactFormTitle">➕ 새 학과 연락처 추가</span>
+              <span id="contactFormTitle">➕ 새 연락처 추가</span>
               <button id="closeContactFormBtn" class="btn-mini" type="button">닫기</button>
             </div>
             <div class="grid-3 form-group">
               <div>
-                <label for="cSchool">대학원 구분</label>
-                <input type="text" id="cSchool" placeholder="예: 일반대학원, 공학대학원" />
+                <label for="cType">분류</label>
+                <select id="cType">
+                  <option value="행정부서">행정부서</option>
+                  <option value="학과">학과</option>
+                </select>
               </div>
               <div>
-                <label for="cDept">학과 / 부서명</label>
-                <input type="text" id="cDept" placeholder="예: 컴퓨터학과" />
+                <label for="cSchool" id="cSchoolLabel">소속 구분 (부서 / 대학원)</label>
+                <input type="text" id="cSchool" placeholder="예: 대학원교학팀, 일반대학원" />
               </div>
+              <div>
+                <label for="cDept" id="cDeptLabel">부서 / 학과명</label>
+                <input type="text" id="cDept" placeholder="예: 학적담당, 컴퓨터학과" />
+              </div>
+            </div>
+            <div class="grid-2 form-group">
               <div>
                 <label for="cPhone">전화번호</label>
                 <input type="text" id="cPhone" placeholder="예: 031-220-2516" />
               </div>
-            </div>
-            <div class="form-group">
-              <label for="cNote">위치 / 비고 (선택)</label>
-              <input type="text" id="cNote" placeholder="예: 인문사회융합대학 209호" />
+              <div>
+                <label for="cNote">위치 / 비고 (선택)</label>
+                <input type="text" id="cNote" placeholder="예: 인문사회융합대학 209호" />
+              </div>
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
               <button id="saveContactBtn" class="btn btn-primary" type="button">💾 저장</button>
@@ -1561,8 +1607,8 @@
             <div id="contactAlert" class="hidden" style="margin-top: 0; margin-bottom: 14px;"></div>
 
             <div class="toolbar-row">
-              <select id="contactSchoolFilter" aria-label="대학원 필터"></select>
-              <input type="text" id="contactSearchInput" placeholder="학과명, 전화번호, 위치로 빠르게 찾기..." />
+              <select id="contactSchoolFilter" aria-label="소속 필터"></select>
+              <input type="text" id="contactSearchInput" placeholder="부서·학과명, 전화번호, 위치로 빠르게 찾기..." />
               <button id="addContactBtn" class="btn btn-gold" type="button">➕ 새 연락처 추가</button>
               <button id="exportContactsCsvBtn" class="btn btn-csv" type="button">📥 CSV 다운로드</button>
             </div>
@@ -1572,8 +1618,8 @@
                 <thead>
                   <tr>
                     <th>관리</th>
-                    <th>대학원 구분</th>
-                    <th>학과 / 부서명</th>
+                    <th id="contactColGroup">소속 구분</th>
+                    <th id="contactColName">부서 / 학과명</th>
                     <th>전화번호</th>
                     <th>위치 / 비고</th>
                   </tr>
@@ -1668,29 +1714,33 @@
                 <input type="text" id="editTimestamp" />
               </div>
               <div>
-                <label for="editCounselor">담당 상담원</label>
+                <label for="editCounselor">담당상담원</label>
                 <input type="text" id="editCounselor" placeholder="예: 김교학" />
               </div>
               <div>
-                <label for="editSchool">대학원 구분</label>
-                <input type="text" id="editSchool" />
+                <label for="editManager">업무담당자</label>
+                <input type="text" id="editManager" placeholder="예: 학적담당 / 박OO" />
               </div>
             </div>
             <div class="grid-3 form-group">
               <div>
-                <label for="editYear">입학년도 / 전형</label>
-                <input type="text" id="editYear" />
+                <label for="editSchool">대학원 구분</label>
+                <input type="text" id="editSchool" />
               </div>
               <div>
-                <label for="editName">민원인(학생) 이름</label>
-                <input type="text" id="editName" />
+                <label for="editYear">입학년도 / 전형</label>
+                <input type="text" id="editYear" />
               </div>
               <div>
                 <label for="editStudentId">가상 학번</label>
                 <input type="text" id="editStudentId" />
               </div>
             </div>
-            <div class="grid-2 form-group">
+            <div class="grid-3 form-group">
+              <div>
+                <label for="editName">민원인(학생) 이름</label>
+                <input type="text" id="editName" />
+              </div>
               <div>
                 <label for="editDept">학과 / 전공</label>
                 <input type="text" id="editDept" />
@@ -1724,7 +1774,9 @@
             <div id="listAlert" class="hidden" style="margin-top: 0; margin-bottom: 14px;"></div>
 
             <div class="toolbar-row">
-              <input type="text" id="historyFilter" placeholder="담당자, 민원인 이름, 대학원, 학과, 키워드로 상담 기록 검색..." />
+              <input type="text" id="historyFilter" placeholder="민원인, 대학원, 학과, 키워드 통합 검색..." />
+              <input type="text" id="historyCounselorFilter" class="filter-sm" placeholder="👤 담당상담원 검색" />
+              <input type="text" id="historyManagerFilter" class="filter-sm" placeholder="🗂️ 업무담당자 검색" />
               <button id="newMemoFromListBtn" class="btn btn-gold" type="button">➕ 새 상담 기록</button>
               <button id="downloadCsvBtn" class="btn btn-csv" type="button">📥 CSV 다운로드</button>
             </div>
@@ -1736,6 +1788,7 @@
                     <th>관리</th>
                     <th>상담일시</th>
                     <th>담당상담원</th>
+                    <th>업무담당자</th>
                     <th>대학원구분</th>
                     <th>입학년도/전형</th>
                     <th>가상학번</th>
@@ -1767,9 +1820,15 @@
           검색 결과의 요약과 근거 조항을 자동으로 채워 넣었습니다!
         </div>
 
-        <div class="form-group">
-          <label for="memoCounselor">담당 상담원 (응대 직원)</label>
-          <input type="text" id="memoCounselor" placeholder="예: 김교학 (한 번 적으면 다음에도 유지)" />
+        <div class="grid-2 form-group">
+          <div>
+            <label for="memoCounselor">담당상담원 (응대 직원)</label>
+            <input type="text" id="memoCounselor" placeholder="예: 김교학 (자동 유지)" />
+          </div>
+          <div>
+            <label for="memoManager">업무담당자</label>
+            <input type="text" id="memoManager" placeholder="예: 학적담당 / 박OO" />
+          </div>
         </div>
 
         <div class="grid-2 form-group">
@@ -1832,10 +1891,10 @@
     const INSTALL_DISMISSED_KEY = "grad_rule_helper_install_dismissed_v1";
 
     const CONSULT_COLUMNS = [
-      "상담일시", "담당상담원", "대학원구분", "입학년도", "가상학번",
+      "상담일시", "담당상담원", "업무담당자", "대학원구분", "입학년도", "가상학번",
       "상담자이름", "학과", "질문내용", "답변요약", "근거조항", "특이사항"
     ];
-    const CONTACT_COLUMNS = ["대학원구분", "학과명", "전화번호", "위치_비고"];
+    const CONTACT_COLUMNS = ["분류", "대학원구분", "학과명", "전화번호", "위치_비고"];
     const SCHEDULE_COLUMNS = ["구분", "일정명", "시작일", "종료일", "대상_비고"];
 
     const SCOPE_META = {
@@ -1872,6 +1931,7 @@
 
     let currentView = "home";
     let currentScope = "academic";
+    let currentContactTab = "행정부서"; // "행정부서" | "학과"
     let quickQuestionsByScope = { academic: [], admission: [], law: [], all: [] };
     let lawFileCount = 0;
     let lastSearchData = null;
@@ -2072,13 +2132,15 @@
       });
 
       if (currentView === "home") {
-        $("topbarTitle").textContent = "교학팀 업무 대시보드";
-        $("topbarSub").textContent = "수원대학교 대학원 학사·입학 AI 어시스턴스";
+        $("topbarTitle").textContent = "대학원교학팀 업무 대시보드";
+        $("topbarSub").textContent = "";
+        $("topbarSub").classList.add("hidden");
         renderHomeDashboard();
       } else if (currentView === "search") {
         const meta = SCOPE_META[currentScope] || SCOPE_META.academic;
         $("topbarTitle").textContent = meta.title;
         $("topbarSub").textContent = meta.sub;
+        $("topbarSub").classList.remove("hidden");
         $("questionInput").placeholder = meta.placeholder;
 
         const isAdm = currentScope === "admission";
@@ -2090,23 +2152,25 @@
         $("lawEmptyNotice").classList.toggle("hidden", !(isLaw && lawFileCount === 0));
 
         renderQuickChips();
-        // 검색 전에는 원문 뷰어를 비워 두고(안내 표시), 다른 분야 탭으로 바꾸면 이전 원문도 초기화
         if (scopeChanged || !lastSearchData || lastSearchData.scope !== currentScope) {
           $("resultCard").classList.add("hidden");
           $("rawVerifyInput").value = "";
           renderViewerEmpty();
         }
       } else if (currentView === "contacts") {
-        $("topbarTitle").textContent = "학과 연락처";
-        $("topbarSub").textContent = "대학원 학과·행정실 전화번호 검색 · 추가 · 수정 · 복사";
+        $("topbarTitle").textContent = "내부 연락망";
+        $("topbarSub").textContent = "행정부서 · 학과 사무실 전화번호 검색 · 추가 · 수정 · 복사";
+        $("topbarSub").classList.remove("hidden");
         renderContactsTable();
       } else if (currentView === "schedules") {
         $("topbarTitle").textContent = "학사 · 입학 일정";
         $("topbarSub").textContent = "학기 주요 학사일정 및 입학 전형 일정 관리";
+        $("topbarSub").classList.remove("hidden");
         renderSchedulesTable();
       } else if (currentView === "consultations") {
         $("topbarTitle").textContent = "상담 기록";
-        $("topbarSub").textContent = "누적 상담 내역 검색 · 수정 · 엑셀(CSV) 다운로드";
+        $("topbarSub").textContent = "누적 상담 내역 검색(담당상담원·업무담당자 별도 검색) · 수정 · 엑셀(CSV) 다운로드";
+        $("topbarSub").classList.remove("hidden");
         renderHistoryTable();
       }
 
@@ -2322,24 +2386,57 @@
       renderViewerClauses(data.raw_matches || [], "검색 근거 원문", "", citations);
     }
 
-    // ========== ☎️ 학과 연락처 관리 ==========
+    // ========== ☎️ 내부 연락망 관리 (행정부서 / 학과 탭 구분) ==========
     function sanitizeLegacyContactNotes(rows) {
       const legacyNotes = new Set(["2027 전기 모집요강 기준", "토요일 면접 대상"]);
       return (rows || []).map((row) => {
         let note = (row["위치_비고"] || "").trim();
         if (legacyNotes.has(note)) note = "";
         if (note === "인문사회융합대학 209호 (우편/서류 제출처)") note = "인문사회융합대학 209호";
-        return { ...row, 위치_비고: note };
+
+        let group = (row["대학원구분"] || "").trim();
+        if (group === "대학원 교학팀") group = "대학원교학팀";
+
+        let dept = (row["학과명"] || "").trim();
+        if (dept === "대학원 교학팀 (행정실)") dept = "대학원교학팀 (행정실)";
+
+        let type = (row["분류"] || "").trim();
+        if (type !== "행정부서" && type !== "학과") {
+          type = group.includes("교학팀") || group.includes("행정") ? "행정부서" : "학과";
+        }
+        return {
+          분류: type,
+          대학원구분: group,
+          학과명: dept,
+          전화번호: (row["전화번호"] || "").trim(),
+          위치_비고: note,
+        };
       });
+    }
+
+    function switchContactTab(tabName) {
+      currentContactTab = tabName;
+      document.querySelectorAll(".sub-tab-btn").forEach((btn) => {
+        const active = btn.dataset.contactTab === tabName;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+      const isAdmin = tabName === "행정부서";
+      $("contactColGroup").textContent = isAdmin ? "처 / 부서" : "대학원 구분";
+      $("contactColName").textContent = isAdmin ? "팀 / 담당업무" : "학과명";
+      $("contactSchoolFilter").value = "";
+      renderContactsTable();
     }
 
     function populateContactSchoolFilter() {
       const sel = $("contactSchoolFilter");
       const prev = sel.value;
-      const schools = Array.from(new Set(contacts.map((c) => c["대학원구분"]).filter(Boolean)));
-      sel.innerHTML = `<option value="">전체 대학원</option>` +
-        schools.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-      if (prev && schools.includes(prev)) sel.value = prev;
+      const tabRows = contacts.filter((c) => (c["분류"] || "학과") === currentContactTab);
+      const groups = Array.from(new Set(tabRows.map((c) => c["대학원구분"]).filter(Boolean)));
+      const allLabel = currentContactTab === "행정부서" ? "전체 행정부서" : "전체 대학원";
+      sel.innerHTML = `<option value="">${allLabel}</option>` +
+        groups.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      if (prev && groups.includes(prev)) sel.value = prev;
     }
 
     function renderContactsTable() {
@@ -2351,6 +2448,7 @@
       const entries = contacts
         .map((row, idx) => ({ row, idx }))
         .filter(({ row }) => {
+          if ((row["분류"] || "학과") !== currentContactTab) return false;
           if (schoolF && row["대학원구분"] !== schoolF) return false;
           if (kw && !CONTACT_COLUMNS.some((c) => String(row[c] || "").toLowerCase().includes(kw))) return false;
           return true;
@@ -2358,12 +2456,16 @@
 
       const tbody = $("contactsBody");
       if (!entries.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#6b7280; padding:32px;">일치하는 학과 연락처가 없습니다.</td></tr>';
+        const emptyMsg = currentContactTab === "행정부서"
+          ? "등록된 행정부서 연락처가 없습니다. 위 [➕ 새 연락처 추가] 버튼으로 추가하거나 자료를 전달해 주세요."
+          : "일치하는 학과 연락처가 없습니다.";
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#6b7280; padding:32px;">${emptyMsg}</td></tr>`;
         return;
       }
 
       tbody.innerHTML = entries.map(({ row, idx }) => {
         const rowClass = editingContactIdx === idx ? ' class="editing-row"' : "";
+        const isAdmin = row["분류"] === "행정부서";
         return `<tr${rowClass}>
           <td>
             <div class="row-actions">
@@ -2372,7 +2474,7 @@
               <button type="button" class="btn-mini danger del-contact-btn" data-idx="${idx}">삭제</button>
             </div>
           </td>
-          <td><span class="cat-pill">${escapeHtml(row["대학원구분"])}</span></td>
+          <td><span class="cat-pill ${isAdmin ? "adm" : ""}">${escapeHtml(row["대학원구분"])}</span></td>
           <td style="font-weight:700;">${escapeHtml(row["학과명"])}</td>
           <td class="phone-strong">${escapeHtml(row["전화번호"])}</td>
           <td style="color:var(--ink-muted);">${escapeHtml(row["위치_비고"])}</td>
@@ -2402,14 +2504,16 @@
       editingContactIdx = index;
       hideBanner("contactAlert");
       if (index === null) {
-        $("contactFormTitle").textContent = "➕ 새 학과 연락처 추가";
+        $("contactFormTitle").textContent = `➕ 새 ${currentContactTab} 연락처 추가`;
+        $("cType").value = currentContactTab;
         $("cSchool").value = "";
         $("cDept").value = "";
         $("cPhone").value = "";
         $("cNote").value = "";
       } else {
         const row = contacts[index];
-        $("contactFormTitle").textContent = "✏️ 학과 연락처 수정";
+        $("contactFormTitle").textContent = "✏️ 연락처 수정";
+        $("cType").value = row["분류"] || currentContactTab;
         $("cSchool").value = row["대학원구분"] || "";
         $("cDept").value = row["학과명"] || "";
         $("cPhone").value = row["전화번호"] || "";
@@ -2427,20 +2531,21 @@
     }
 
     async function saveContact() {
+      const type = $("cType").value || currentContactTab;
       const school = $("cSchool").value.trim();
       const dept = $("cDept").value.trim();
       const phone = $("cPhone").value.trim();
       const note = $("cNote").value.trim();
 
       if (!dept || !phone) {
-        showBanner("contactAlert", "error", "학과(부서)명과 전화번호는 꼭 입력해 주세요.");
+        showBanner("contactAlert", "error", "부서/학과명과 전화번호는 꼭 입력해 주세요.");
         return;
       }
 
-      const item = { 대학원구분: school || "기타", 학과명: dept, 전화번호: phone, 위치_비고: note };
+      const item = { 분류: type, 대학원구분: school || (type === "행정부서" ? "행정부서" : "기타"), 학과명: dept, 전화번호: phone, 위치_비고: note };
       if (editingContactIdx === null) {
         contacts.unshift(item);
-        showBanner("contactAlert", "success", `'${dept}' 연락처가 새로 추가되었습니다!`);
+        showBanner("contactAlert", "success", `'${dept}' 연락처가 [${type}]에 추가되었습니다!`);
       } else {
         contacts[editingContactIdx] = item;
         showBanner("contactAlert", "success", `'${dept}' 연락처가 수정되었습니다!`);
@@ -2455,6 +2560,7 @@
         });
       } catch (e) {}
       closeContactForm();
+      if (type !== currentContactTab) switchContactTab(type);
     }
 
     async function deleteContact(idx) {
@@ -2641,6 +2747,7 @@
 
     async function saveMemo() {
       const counselor = $("memoCounselor").value.trim();
+      const manager = $("memoManager").value.trim();
       const name = $("memoName").value.trim();
       const summary = $("memoSummary").value.trim();
       const notes = $("memoNotes").value.trim();
@@ -2669,6 +2776,7 @@
       const payload = {
         상담일시: timestamp,
         담당상담원: counselor || "미입력",
+        업무담당자: manager || "미입력",
         대학원구분: $("memoSchool").value.trim() || (lastSearchData ? lastSearchData.school : $("schoolSelect").value),
         입학년도: yearOrTrack,
         가상학번: $("memoStudentId").value.trim() || "미입력",
@@ -2694,6 +2802,7 @@
       renderHistoryTable();
       if (currentView === "home") renderHomeDashboard();
 
+      $("memoManager").value = "";
       $("memoName").value = "";
       $("memoStudentId").value = "";
       $("memoDept").value = "";
@@ -2717,6 +2826,7 @@
       editingConsultIdx = index;
       $("editTimestamp").value = row["상담일시"] || "";
       $("editCounselor").value = row["담당상담원"] || "";
+      $("editManager").value = row["업무담당자"] || "";
       $("editSchool").value = row["대학원구분"] || "";
       $("editYear").value = row["입학년도"] || "";
       $("editName").value = row["상담자이름"] || "";
@@ -2743,6 +2853,7 @@
       consultations[editingConsultIdx] = {
         상담일시: $("editTimestamp").value.trim(),
         담당상담원: $("editCounselor").value.trim() || "미입력",
+        업무담당자: $("editManager").value.trim() || "미입력",
         대학원구분: $("editSchool").value.trim(),
         입학년도: $("editYear").value.trim(),
         가상학번: $("editStudentId").value.trim() || "미입력",
@@ -2775,15 +2886,21 @@
 
     function renderHistoryTable() {
       const kw = $("historyFilter").value.trim().toLowerCase();
+      const counselorKw = $("historyCounselorFilter").value.trim().toLowerCase();
+      const managerKw = $("historyManagerFilter").value.trim().toLowerCase();
+
       const entries = consultations
         .map((row, idx) => ({ row, idx }))
-        .filter(({ row }) =>
-          !kw || CONSULT_COLUMNS.some((col) => String(row[col] || "").toLowerCase().includes(kw))
-        );
+        .filter(({ row }) => {
+          if (counselorKw && !String(row["담당상담원"] || "").toLowerCase().includes(counselorKw)) return false;
+          if (managerKw && !String(row["업무담당자"] || "").toLowerCase().includes(managerKw)) return false;
+          if (kw && !CONSULT_COLUMNS.some((col) => String(row[col] || "").toLowerCase().includes(kw))) return false;
+          return true;
+        });
 
       const tbody = $("historyBody");
       if (!entries.length) {
-        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; color:#6b7280; padding:32px;">저장된 상담 기록이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; color:#6b7280; padding:32px;">일치하는 상담 기록이 없습니다.</td></tr>';
         return;
       }
 
@@ -3074,13 +3191,16 @@
       renderViewerEmpty();
     });
 
+    document.querySelectorAll(".sub-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchContactTab(btn.dataset.contactTab));
+    });
     $("contactSchoolFilter").addEventListener("change", renderContactsTable);
     $("contactSearchInput").addEventListener("input", renderContactsTable);
     $("addContactBtn").addEventListener("click", () => openContactForm(null));
     $("saveContactBtn").addEventListener("click", saveContact);
     $("cancelContactBtn").addEventListener("click", closeContactForm);
     $("closeContactFormBtn").addEventListener("click", closeContactForm);
-    $("exportContactsCsvBtn").addEventListener("click", () => downloadCsvFile(contacts, CONTACT_COLUMNS, "대학원_학과연락처"));
+    $("exportContactsCsvBtn").addEventListener("click", () => downloadCsvFile(contacts, CONTACT_COLUMNS, "대학원_내부연락망"));
 
     $("scheduleCatFilter").addEventListener("change", renderSchedulesTable);
     $("scheduleSearchInput").addEventListener("input", renderSchedulesTable);
@@ -3101,6 +3221,8 @@
     $("cancelEditBtn").addEventListener("click", () => { closeEditPanel(); renderHistoryTable(); });
     $("cancelEditTopBtn").addEventListener("click", () => { closeEditPanel(); renderHistoryTable(); });
     $("historyFilter").addEventListener("input", renderHistoryTable);
+    $("historyCounselorFilter").addEventListener("input", renderHistoryTable);
+    $("historyManagerFilter").addEventListener("input", renderHistoryTable);
     $("downloadCsvBtn").addEventListener("click", () => downloadCsvFile(consultations, CONSULT_COLUMNS, "대학원_상담기록"));
 
     initPwaInstall();

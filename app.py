@@ -113,7 +113,7 @@ ADMISSION_YEAR_OPTIONS: List[str] = [
 ]
 
 # Vercel이 자동으로 인식하는 최상위 FastAPI 앱 변수
-app = FastAPI(title="대학원 학사·입학 AI 어시스턴스")
+app = FastAPI(title="대학원 AI 어시스턴스")
 
 # 메모리 캐시 (규정·입학요강·법령 문서를 한 번만 불러와 빠르게 재사용)
 _REGULATION_CACHE = None
@@ -165,6 +165,7 @@ class RawVerifyRequest(BaseModel):
 class ConsultationRequest(BaseModel):
     상담일시: str = ""
     담당상담원: str = ""
+    업무담당자: str = ""
     대학원구분: str = ""
     입학년도: str = ""
     가상학번: str = ""

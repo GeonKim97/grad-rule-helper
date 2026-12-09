@@ -465,6 +465,18 @@ def build_context_for_school(
     return "\n\n".join(parts), chosen
 
 
+def _annotate_foreign_track_markers(text: str) -> str:
+    """
+    외국인 모집요강의 학과/전공 앞 '*', '**', '*,**' 기호를
+    AI가 마크다운 기호로 오해하지 않도록 명확한 트랙 표기로 주석을 붙여 전달합니다.
+    (원문 뷰어에는 원본 PDF 텍스트가 그대로 유지됩니다.)
+    """
+    annotated = re.sub(r"(?m)(^|\s)\*,\*\*([가-힣A-Za-z])", r"\1[한국어·영어·중국어트랙] \2", text)
+    annotated = re.sub(r"(?m)(^|\s)\*\*([가-힣A-Za-z])", r"\1[한국어·중국어트랙] \2", annotated)
+    annotated = re.sub(r"(?m)(^|\s)\*([가-힣A-Za-z])", r"\1[한국어·영어트랙] \2", annotated)
+    return annotated
+
+
 def build_context_for_admission(
     admission_sections: Dict[str, RegulationSection],
     admission_track: str = "전체 (내국인+외국인)",
@@ -488,10 +500,10 @@ def build_context_for_admission(
     # 내국인 요강 -> 외국인 요강 순으로 보기 좋게 정렬
     chosen.sort(key=lambda s: (1 if "외국인" in s.title else 0, s.title))
 
-    parts = [
-        f"====================\n[입학 모집요강: {sec.title}]\n====================\n{sec.full_text}"
-        for sec in chosen
-    ]
+    parts = []
+    for sec in chosen:
+        body = _annotate_foreign_track_markers(sec.full_text) if "외국인" in sec.title else sec.full_text
+        parts.append(f"====================\n[입학 모집요강: {sec.title}]\n====================\n{body}")
     return "\n\n".join(parts), chosen
 
 
