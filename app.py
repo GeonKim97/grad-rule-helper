@@ -168,7 +168,6 @@ class ConsultationRequest(BaseModel):
     업무담당자: str = ""
     대학원구분: str = ""
     입학년도: str = ""
-    가상학번: str = ""
     상담자이름: str = ""
     학과: str = ""
     질문내용: str = ""

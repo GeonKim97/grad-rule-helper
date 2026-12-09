@@ -1001,6 +1001,303 @@
       white-space: nowrap;
       letter-spacing: 0.015em;
     }
+    .phone-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .phone-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .phone-role-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--suwon-gold-soft);
+      color: #6b4e00;
+    }
+    .phone-role-tag.dept {
+      background: var(--suwon-navy-soft);
+      color: var(--suwon-navy);
+    }
+
+    /* ========== 월별 학사·입학 달력 ========== */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .cal-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cal-month-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--ink);
+      min-width: 145px;
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+    .cal-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: var(--ink-subtle);
+      font-weight: 600;
+    }
+    .cal-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .cal-dot.adm { background: var(--suwon-gold); }
+    .cal-dot.acad { background: var(--suwon-navy); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      padding: 6px 0 8px;
+    }
+    .cal-dow.sun { color: #dc2626; }
+    .cal-dow.sat { color: var(--suwon-navy); }
+
+    .cal-cell {
+      min-height: 82px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 7px 8px;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+    .cal-cell:hover {
+      border-color: var(--suwon-navy);
+      background: #fafcff;
+    }
+    .cal-cell.other-month {
+      background: #f8fafd;
+      opacity: 0.45;
+    }
+    .cal-cell.today {
+      border-color: var(--suwon-navy);
+      box-shadow: inset 0 0 0 1px var(--suwon-navy);
+    }
+    .cal-cell.selected {
+      background: var(--suwon-navy-soft);
+      border-color: var(--suwon-navy);
+      box-shadow: 0 0 0 2px rgba(0, 54, 112, 0.16);
+    }
+    .cal-day-num {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cal-day-num.sun { color: #dc2626; }
+    .cal-day-num.sat { color: var(--suwon-navy); }
+    .cal-today-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: var(--suwon-navy);
+      color: #ffffff;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .cal-events {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow: hidden;
+    }
+    .cal-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--suwon-navy-soft);
+      color: var(--suwon-navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cal-pill.adm {
+      background: var(--suwon-gold-soft);
+      color: #6b4e00;
+    }
+    .cal-more {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      padding-left: 2px;
+    }
+    .cal-selected-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: #f8fafd;
+      border: 1px solid var(--line-strong);
+    }
+    .cal-selected-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .cal-selected-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--suwon-navy);
+    }
+    @media (max-width: 720px) {
+      .cal-cell { min-height: 60px; padding: 5px; }
+      .cal-pill { font-size: 0.68rem; padding: 1px 4px; }
+    }
+
+    /* ========== 공용 팝업 모달 (복사 선택 / 상담 자세히 보기) ========== */
+    .popup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(7, 30, 61, 0.48);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .popup-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 26px 26px 24px;
+      box-shadow: var(--shadow-modal);
+    }
+    .popup-modal.sm { max-width: 440px; }
+    .popup-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .popup-head h3 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .copy-choice-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: #f8fafd;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .copy-choice-btn:hover {
+      background: var(--suwon-navy-soft);
+      border-color: var(--suwon-navy);
+      transform: translateY(-1px);
+    }
+    .copy-choice-role {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--suwon-navy);
+    }
+    .copy-choice-num {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .detail-item {
+      background: #f8fafd;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .detail-item-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      margin-bottom: 2px;
+    }
+    .detail-item-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .detail-block {
+      background: #f8fafd;
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .detail-block.cite {
+      background: var(--suwon-navy-soft);
+      border-left: 4px solid var(--suwon-navy);
+    }
+    .detail-block-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--suwon-navy);
+      margin-bottom: 5px;
+    }
+    .detail-block-body {
+      font-size: 0.95rem;
+      color: var(--ink);
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
 
     .row-actions { display: flex; gap: 6px; white-space: nowrap; }
     .btn-mini {
@@ -1232,6 +1529,32 @@
   </style>
 </head>
 <body>
+  <!-- 팀장 / 부서 번호 복사 선택 팝업 -->
+  <div id="copyChoiceBackdrop" class="popup-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="popup-modal sm">
+      <div class="popup-head">
+        <h3 id="copyChoiceTitle">📋 복사할 번호 선택</h3>
+        <button id="closeCopyChoiceBtn" class="btn-mini" type="button">닫기</button>
+      </div>
+      <div id="copyChoiceBody"></div>
+    </div>
+  </div>
+
+  <!-- 상담 기록 자세히 보기 팝업 (근거조항 포함) -->
+  <div id="consultDetailBackdrop" class="popup-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="popup-modal">
+      <div class="popup-head">
+        <h3>🔍 상담 기록 상세 보기</h3>
+        <button id="closeConsultDetailBtn" class="btn-mini" type="button">닫기</button>
+      </div>
+      <div id="consultDetailBody"></div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
+        <button id="detailEditBtn" class="btn btn-secondary" type="button">✏️ 수정하기</button>
+        <button id="detailCloseFootBtn" class="btn btn-primary" type="button">확인</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 처음 접속 시 앱 설치 안내 팝업 -->
   <div id="installBackdrop" class="install-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installTitle">
     <div class="install-modal">
@@ -1589,9 +1912,13 @@
                 <input type="text" id="cDept" placeholder="예: 대학원교학팀, 컴퓨터학과, 홍길동 교수" />
               </div>
             </div>
-            <div class="grid-2 form-group">
+            <div class="grid-3 form-group">
               <div>
-                <label for="cPhone">전화번호</label>
+                <label for="cChiefPhone">팀장 / 실장 전화번호 (선택)</label>
+                <input type="text" id="cChiefPhone" placeholder="예: 031-220-2181" />
+              </div>
+              <div>
+                <label for="cPhone">부서 / 학과 전화번호</label>
                 <input type="text" id="cPhone" placeholder="예: 031-220-2516" />
               </div>
               <div>
@@ -1632,8 +1959,44 @@
           </div>
         </section>
 
-        <!-- ========== VIEW 3: 📅 학사·입학 일정 ========== -->
+        <!-- ========== VIEW 3: 📅 학사·입학 일정 (상단 월 달력 + 하단 전체 리스트) ========== -->
         <section id="viewSchedules" class="wide-container hidden">
+          <!-- 상단 월별 달력 카드 -->
+          <div class="card">
+            <div class="cal-header">
+              <div class="cal-nav-group">
+                <button id="calPrevBtn" class="btn btn-secondary" type="button">◀ 이전 달</button>
+                <h3 id="calMonthTitle" class="cal-month-title">2026년 12월</h3>
+                <button id="calNextBtn" class="btn btn-secondary" type="button">다음 달 ▶</button>
+                <button id="calTodayBtn" class="btn btn-secondary" type="button">오늘</button>
+              </div>
+              <div class="cal-legend">
+                <span><span class="cal-dot adm"></span>입학 일정</span>
+                <span><span class="cal-dot acad"></span>학사 일정</span>
+              </div>
+            </div>
+
+            <div class="cal-grid">
+              <div class="cal-dow sun">일</div>
+              <div class="cal-dow">월</div>
+              <div class="cal-dow">화</div>
+              <div class="cal-dow">수</div>
+              <div class="cal-dow">목</div>
+              <div class="cal-dow">금</div>
+              <div class="cal-dow sat">토</div>
+            </div>
+            <div id="calDaysGrid" class="cal-grid" style="margin-top: 4px;"></div>
+
+            <!-- 선택한 날짜의 일정 상세 영역 -->
+            <div id="calSelectedBox" class="cal-selected-box">
+              <div class="cal-selected-head">
+                <span id="calSelectedTitle" class="cal-selected-title">날짜를 클릭하면 해당 날짜의 일정이 표시됩니다</span>
+                <button id="calAddForDateBtn" class="btn btn-gold" type="button" style="padding: 7px 13px; font-size: 0.86rem;">➕ 이 날짜에 일정 추가</button>
+              </div>
+              <div id="calSelectedList" class="mini-list"></div>
+            </div>
+          </div>
+
           <div id="scheduleFormPanel" class="edit-panel hidden">
             <div class="edit-panel-header">
               <span id="scheduleFormTitle">➕ 새 학사·입학 일정 추가</span>
@@ -1734,15 +2097,11 @@
                 <input type="text" id="editYear" />
               </div>
               <div>
-                <label for="editStudentId">가상 학번</label>
-                <input type="text" id="editStudentId" />
-              </div>
-            </div>
-            <div class="grid-3 form-group">
-              <div>
                 <label for="editName">민원인(학생) 이름</label>
                 <input type="text" id="editName" />
               </div>
+            </div>
+            <div class="grid-2 form-group">
               <div>
                 <label for="editDept">학과 / 전공</label>
                 <input type="text" id="editDept" />
@@ -1793,12 +2152,10 @@
                     <th>업무담당자</th>
                     <th>대학원구분</th>
                     <th>입학년도/전형</th>
-                    <th>가상학번</th>
                     <th>민원인(학생)</th>
                     <th>학과</th>
                     <th>질문내용</th>
                     <th>답변요약</th>
-                    <th>근거조항</th>
                     <th>특이사항</th>
                   </tr>
                 </thead>
@@ -1839,20 +2196,14 @@
             <input type="text" id="memoName" placeholder="예: 김가상" />
           </div>
           <div>
-            <label for="memoStudentId">가상 학번</label>
-            <input type="text" id="memoStudentId" placeholder="예: 2025-G0099" />
-          </div>
-        </div>
-
-        <div class="grid-2 form-group">
-          <div>
             <label for="memoSchool">소속 대학원</label>
             <input type="text" id="memoSchool" placeholder="예: 공학대학원" />
           </div>
-          <div>
-            <label for="memoDept">학과 / 전공</label>
-            <input type="text" id="memoDept" placeholder="예: 컴퓨터공학과" />
-          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="memoDept">학과 / 전공</label>
+          <input type="text" id="memoDept" placeholder="예: 컴퓨터공학과" />
         </div>
 
         <div class="form-group">
@@ -1879,7 +2230,7 @@
           <button id="saveMemoBtn" class="btn btn-primary" type="button" style="flex: 1;">💾 상담 저장</button>
           <button id="goListBtn" class="btn btn-secondary" type="button">🗂️ 상담 기록</button>
         </div>
-        <div class="privacy-note">※ 테스트 시 실제 학생 개인정보 대신 가상 학번과 가명만 입력해 주세요.</div>
+        <div class="privacy-note">※ 테스트 시 실제 학생 개인정보 대신 가명만 입력해 주세요.</div>
         <div id="saveAlert" class="hidden"></div>
       </div>
     </aside>
@@ -1887,16 +2238,21 @@
 
   <script>
     const STORAGE_KEY = "grad_rule_helper_consultations_v1";
-    const CONTACTS_KEY = "grad_rule_helper_contacts_v2";
+    const CONTACTS_KEY = "grad_rule_helper_contacts_v3";
     const SCHEDULES_KEY = "grad_rule_helper_schedules_v1";
     const COUNSELOR_KEY = "grad_rule_helper_last_counselor_v1";
     const INSTALL_DISMISSED_KEY = "grad_rule_helper_install_dismissed_v1";
 
     const CONSULT_COLUMNS = [
-      "상담일시", "담당상담원", "업무담당자", "대학원구분", "입학년도", "가상학번",
+      "상담일시", "담당상담원", "업무담당자", "대학원구분", "입학년도",
       "상담자이름", "학과", "질문내용", "답변요약", "근거조항", "특이사항"
     ];
-    const CONTACT_COLUMNS = ["분류", "대학원구분", "학과명", "전화번호", "위치_비고"];
+    // 메인 상담 기록 표에는 근거조항을 빼고 간결하게 표시 (근거조항은 [🔍 자세히]에서 확인 + CSV 포함)
+    const CONSULT_TABLE_COLUMNS = [
+      "상담일시", "담당상담원", "업무담당자", "대학원구분", "입학년도",
+      "상담자이름", "학과", "질문내용", "답변요약", "특이사항"
+    ];
+    const CONTACT_COLUMNS = ["분류", "대학원구분", "학과명", "팀장전화번호", "전화번호", "위치_비고"];
     const SCHEDULE_COLUMNS = ["구분", "일정명", "시작일", "종료일", "대상_비고"];
 
     const SCOPE_META = {
@@ -1943,8 +2299,15 @@
     let schedules = [];
 
     let editingConsultIdx = null;
+    let detailConsultIdx = null;
     let editingContactIdx = null;
     let editingScheduleIdx = null;
+
+    // 달력 상태 (현재 보고 있는 연/월 및 선택한 날짜)
+    const _initNow = new Date();
+    let calYear = _initNow.getFullYear();
+    let calMonth = _initNow.getMonth(); // 0-indexed
+    let calSelectedDate = `${_initNow.getFullYear()}-${String(_initNow.getMonth() + 1).padStart(2, "0")}-${String(_initNow.getDate()).padStart(2, "0")}`;
 
     let passwordEnabled = false;
     let appInitialized = false;
@@ -2166,8 +2529,9 @@
         switchContactTab(currentContactTab);
       } else if (currentView === "schedules") {
         $("topbarTitle").textContent = "학사 · 입학 일정";
-        $("topbarSub").textContent = "학기 주요 학사일정 및 입학 전형 일정 관리";
+        $("topbarSub").textContent = "달력에서 날짜를 클릭해 일정을 확인하고, 아래에서 추가·수정·관리하세요";
         $("topbarSub").classList.remove("hidden");
+        renderScheduleCalendar();
         renderSchedulesTable();
       } else if (currentView === "consultations") {
         $("topbarTitle").textContent = "상담 기록";
@@ -2388,7 +2752,7 @@
       renderViewerClauses(data.raw_matches || [], "검색 근거 원문", "", citations);
     }
 
-    // ========== ☎️ 내부 연락망 관리 (행정부서 / 대학원학과 / 교수 및 학부 3단 탭) ==========
+    // ========== ☎️ 내부 연락망 관리 (행정부서 팀장/부서 통합 + 복사 선택) ==========
     function sanitizeLegacyContactNotes(rows) {
       const validTypes = new Set(["행정부서", "대학원학과", "교수 및 학부"]);
       return (rows || []).map((row) => {
@@ -2399,10 +2763,74 @@
           분류: type,
           대학원구분: (row["대학원구분"] || "").trim(),
           학과명: (row["학과명"] || "").trim(),
+          팀장전화번호: (row["팀장전화번호"] || "").trim(),
           전화번호: (row["전화번호"] || "").trim(),
           위치_비고: (row["위치_비고"] || "").trim(),
         };
       });
+    }
+
+    async function copyTextWithNotice(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showBanner("contactAlert", "success", `${label} '${text}'가 복사되었습니다!`);
+      } catch (e) {
+        showBanner("contactAlert", "info", `${label}: ${text}`);
+      }
+    }
+
+    function openCopyChoiceModal(row) {
+      const chief = (row["팀장전화번호"] || "").trim();
+      const dept = (row["전화번호"] || "").trim();
+      const name = row["학과명"] || "선택한 부서";
+
+      if (!chief) {
+        copyTextWithNotice(dept, name);
+        return;
+      }
+
+      $("copyChoiceTitle").textContent = `📋 ${name} — 복사할 번호 선택`;
+      $("copyChoiceBody").innerHTML = `
+        <button type="button" class="copy-choice-btn" id="pickChiefCopyBtn">
+          <div>
+            <div class="copy-choice-role">👤 팀장 / 실장 번호</div>
+            <div class="copy-choice-num">${escapeHtml(chief)}</div>
+          </div>
+          <span class="btn-mini">복사</span>
+        </button>
+        <button type="button" class="copy-choice-btn" id="pickDeptCopyBtn">
+          <div>
+            <div class="copy-choice-role">🏢 부서(팀) 번호</div>
+            <div class="copy-choice-num">${escapeHtml(dept)}</div>
+          </div>
+          <span class="btn-mini">복사</span>
+        </button>
+        <button type="button" class="copy-choice-btn" id="pickBothCopyBtn">
+          <div>
+            <div class="copy-choice-role">📋 팀장 + 부서 모두 복사</div>
+            <div class="copy-choice-num">팀장 ${escapeHtml(chief)} / 부서 ${escapeHtml(dept)}</div>
+          </div>
+          <span class="btn-mini">복사</span>
+        </button>
+      `;
+
+      $("pickChiefCopyBtn").onclick = () => {
+        closeCopyChoiceModal();
+        copyTextWithNotice(chief, `${name} 팀장 번호`);
+      };
+      $("pickDeptCopyBtn").onclick = () => {
+        closeCopyChoiceModal();
+        copyTextWithNotice(dept, `${name} 부서 번호`);
+      };
+      $("pickBothCopyBtn").onclick = () => {
+        closeCopyChoiceModal();
+        copyTextWithNotice(`${name} 팀장 ${chief} / 부서 ${dept}`, `${name} 전체 번호`);
+      };
+      $("copyChoiceBackdrop").classList.remove("hidden");
+    }
+
+    function closeCopyChoiceModal() {
+      $("copyChoiceBackdrop").classList.add("hidden");
     }
 
     function switchContactTab(tabName) {
@@ -2467,30 +2895,34 @@
       tbody.innerHTML = entries.map(({ row, idx }) => {
         const rowClass = editingContactIdx === idx ? ' class="editing-row"' : "";
         const isAdmin = row["분류"] === "행정부서";
+        const chief = (row["팀장전화번호"] || "").trim();
+        const dept = (row["전화번호"] || "").trim();
+        const phoneCellHtml = chief
+          ? `<div class="phone-stack">
+               <div class="phone-line"><span class="phone-role-tag">팀장</span><span class="phone-strong">${escapeHtml(chief)}</span></div>
+               <div class="phone-line"><span class="phone-role-tag dept">부서</span><span class="phone-strong">${escapeHtml(dept)}</span></div>
+             </div>`
+          : `<span class="phone-strong">${escapeHtml(dept)}</span>`;
+
         return `<tr${rowClass}>
           <td>
             <div class="row-actions">
-              <button type="button" class="btn-mini copy-phone-btn" data-phone="${escapeHtml(row["전화번호"])}">📋 복사</button>
+              <button type="button" class="btn-mini copy-phone-btn" data-idx="${idx}">📋 복사</button>
               <button type="button" class="btn-mini edit-contact-btn" data-idx="${idx}">✏️ 수정</button>
               <button type="button" class="btn-mini danger del-contact-btn" data-idx="${idx}">삭제</button>
             </div>
           </td>
           <td><span class="cat-pill ${isAdmin ? "adm" : ""}">${escapeHtml(row["대학원구분"])}</span></td>
           <td style="font-weight:700;">${escapeHtml(row["학과명"])}</td>
-          <td class="phone-strong">${escapeHtml(row["전화번호"])}</td>
+          <td>${phoneCellHtml}</td>
           <td style="color:var(--ink-muted);">${escapeHtml(row["위치_비고"])}</td>
         </tr>`;
       }).join("");
 
       tbody.querySelectorAll(".copy-phone-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const phone = btn.dataset.phone || "";
-          try {
-            await navigator.clipboard.writeText(phone);
-            showBanner("contactAlert", "success", `전화번호 '${phone}'가 복사되었습니다!`);
-          } catch (e) {
-            showBanner("contactAlert", "info", `전화번호: ${phone}`);
-          }
+        btn.addEventListener("click", () => {
+          const row = contacts[Number(btn.dataset.idx)];
+          if (row) openCopyChoiceModal(row);
         });
       });
       tbody.querySelectorAll(".edit-contact-btn").forEach((btn) => {
@@ -2509,6 +2941,7 @@
         $("cType").value = currentContactTab;
         $("cSchool").value = "";
         $("cDept").value = "";
+        $("cChiefPhone").value = "";
         $("cPhone").value = "";
         $("cNote").value = "";
       } else {
@@ -2517,6 +2950,7 @@
         $("cType").value = row["분류"] || currentContactTab;
         $("cSchool").value = row["대학원구분"] || "";
         $("cDept").value = row["학과명"] || "";
+        $("cChiefPhone").value = row["팀장전화번호"] || "";
         $("cPhone").value = row["전화번호"] || "";
         $("cNote").value = row["위치_비고"] || "";
       }
@@ -2535,15 +2969,23 @@
       const type = $("cType").value || currentContactTab;
       const school = $("cSchool").value.trim();
       const dept = $("cDept").value.trim();
+      const chiefPhone = $("cChiefPhone").value.trim();
       const phone = $("cPhone").value.trim();
       const note = $("cNote").value.trim();
 
-      if (!dept || !phone) {
+      if (!dept || (!phone && !chiefPhone)) {
         showBanner("contactAlert", "error", "부서/학과명과 전화번호는 꼭 입력해 주세요.");
         return;
       }
 
-      const item = { 분류: type, 대학원구분: school || (type === "행정부서" ? "행정부서" : "기타"), 학과명: dept, 전화번호: phone, 위치_비고: note };
+      const item = {
+        분류: type,
+        대학원구분: school || (type === "행정부서" ? "행정부서" : "기타"),
+        학과명: dept,
+        팀장전화번호: chiefPhone,
+        전화번호: phone,
+        위치_비고: note,
+      };
       if (editingContactIdx === null) {
         contacts.unshift(item);
         showBanner("contactAlert", "success", `'${dept}' 연락처가 [${type}]에 추가되었습니다!`);
@@ -2582,7 +3024,131 @@
       showBanner("contactAlert", "info", "연락처가 삭제되었습니다.");
     }
 
-    // ========== 📅 학사·입학 일정 관리 ==========
+    // ========== 📅 학사·입학 일정 + 월별 달력 관리 ==========
+    function toIsoDate(year, monthIdx, day) {
+      return `${year}-${String(monthIdx + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    }
+
+    function getSchedulesForDate(isoDate) {
+      return schedules.filter((s) => {
+        const st = (s["시작일"] || "").trim();
+        const en = (s["종료일"] || st).trim();
+        if (!st) return false;
+        return st <= isoDate && isoDate <= en;
+      });
+    }
+
+    function renderSelectedDateEvents() {
+      const [y, m, d] = calSelectedDate.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const dow = ["일", "월", "화", "수", "목", "금", "토"][dt.getDay()];
+      $("calSelectedTitle").textContent = `📌 ${y}년 ${m}월 ${d}일 (${dow}) 일정`;
+
+      const list = getSchedulesForDate(calSelectedDate);
+      const container = $("calSelectedList");
+      if (!list.length) {
+        container.innerHTML = '<div class="privacy-note" style="margin-top:0;">이 날짜에 등록된 일정이 없습니다. 오른쪽 [+ 이 날짜에 일정 추가] 버튼으로 바로 등록해 보세요.</div>';
+        return;
+      }
+      container.innerHTML = list.map((s) => {
+        const isAdm = (s["구분"] || "").includes("입학");
+        const period = s["종료일"] && s["종료일"] !== s["시작일"]
+          ? `${s["시작일"]} ~ ${s["종료일"]}`
+          : s["시작일"];
+        return `<div class="mini-row" style="background:#ffffff;">
+          <div>
+            <div class="mini-row-title"><span class="cat-pill ${isAdm ? "adm" : ""}" style="margin-right:8px;">${escapeHtml(s["구분"])}</span>${escapeHtml(s["일정명"])}</div>
+            <div class="mini-row-sub">${escapeHtml(s["대상_비고"] || "")}</div>
+          </div>
+          <div class="mini-row-right">${escapeHtml(period)}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderScheduleCalendar() {
+      $("calMonthTitle").textContent = `${calYear}년 ${calMonth + 1}월`;
+      const now = new Date();
+      const todayIso = toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
+
+      const firstDay = new Date(calYear, calMonth, 1);
+      const startDow = firstDay.getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(calYear, calMonth, 0).getDate();
+
+      const cells = [];
+      // 이전 달 빈 칸 채우기
+      for (let i = startDow - 1; i >= 0; i--) {
+        const d = prevMonthDays - i;
+        const pDate = new Date(calYear, calMonth - 1, d);
+        cells.push({
+          iso: toIsoDate(pDate.getFullYear(), pDate.getMonth(), d),
+          day: d,
+          dow: pDate.getDay(),
+          other: true,
+        });
+      }
+      // 이번 달 날짜
+      for (let d = 1; d <= daysInMonth; d++) {
+        const curDate = new Date(calYear, calMonth, d);
+        cells.push({
+          iso: toIsoDate(calYear, calMonth, d),
+          day: d,
+          dow: curDate.getDay(),
+          other: false,
+        });
+      }
+      // 다음 달 잔여 칸 채우기 (7의 배수 맞춤)
+      let nextDay = 1;
+      while (cells.length % 7 !== 0) {
+        const nDate = new Date(calYear, calMonth + 1, nextDay);
+        cells.push({
+          iso: toIsoDate(nDate.getFullYear(), nDate.getMonth(), nextDay),
+          day: nextDay,
+          dow: nDate.getDay(),
+          other: true,
+        });
+        nextDay += 1;
+      }
+
+      const grid = $("calDaysGrid");
+      grid.innerHTML = cells.map((c) => {
+        const evs = getSchedulesForDate(c.iso);
+        const cls = [
+          "cal-cell",
+          c.other ? "other-month" : "",
+          c.iso === todayIso ? "today" : "",
+          c.iso === calSelectedDate ? "selected" : "",
+        ].filter(Boolean).join(" ");
+        const dayCls = c.dow === 0 ? "sun" : (c.dow === 6 ? "sat" : "");
+        const evHtml = evs.slice(0, 2).map((ev) => {
+          const isAdm = (ev["구분"] || "").includes("입학");
+          return `<div class="cal-pill ${isAdm ? "adm" : ""}">${escapeHtml(ev["일정명"])}</div>`;
+        }).join("");
+        const moreHtml = evs.length > 2 ? `<div class="cal-more">+${evs.length - 2}건 더보기</div>` : "";
+        return `<button type="button" class="${cls}" data-iso="${c.iso}">
+          <div class="cal-day-num ${dayCls}">
+            <span>${c.day}</span>
+            ${c.iso === todayIso ? '<span class="cal-today-tag">오늘</span>' : ""}
+          </div>
+          <div class="cal-events">${evHtml}${moreHtml}</div>
+        </button>`;
+      }).join("");
+
+      grid.querySelectorAll(".cal-cell").forEach((cell) => {
+        cell.addEventListener("click", () => {
+          calSelectedDate = cell.dataset.iso;
+          const [sy, sm] = calSelectedDate.split("-").map(Number);
+          if (sy !== calYear || sm - 1 !== calMonth) {
+            calYear = sy;
+            calMonth = sm - 1;
+          }
+          renderScheduleCalendar();
+        });
+      });
+
+      renderSelectedDateEvents();
+    }
+
     function populateScheduleCatFilter() {
       const sel = $("scheduleCatFilter");
       const prev = sel.value;
@@ -2641,14 +3207,14 @@
       });
     }
 
-    function openScheduleForm(index = null) {
+    function openScheduleForm(index = null, prefillDate = "") {
       editingScheduleIdx = index;
       hideBanner("scheduleAlert");
       if (index === null) {
         $("scheduleFormTitle").textContent = "➕ 새 학사·입학 일정 추가";
         $("sCategory").value = "2027 전기 입학";
-        $("sStart").value = "";
-        $("sEnd").value = "";
+        $("sStart").value = prefillDate || "";
+        $("sEnd").value = prefillDate || "";
         $("sTitle").value = "";
         $("sNote").value = "";
       } else {
@@ -2669,12 +3235,14 @@
       }
       $("scheduleFormPanel").classList.remove("hidden");
       renderSchedulesTable();
+      $("scheduleFormPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
       $("sTitle").focus();
     }
 
     function closeScheduleForm() {
       editingScheduleIdx = null;
       $("scheduleFormPanel").classList.add("hidden");
+      renderScheduleCalendar();
       renderSchedulesTable();
     }
 
@@ -2724,11 +3292,12 @@
         });
       } catch (e) {}
       if (editingScheduleIdx === idx) closeScheduleForm();
+      renderScheduleCalendar();
       renderSchedulesTable();
       showBanner("scheduleAlert", "info", "일정이 삭제되었습니다.");
     }
 
-    // ========== 상담 메모 저장 & 상담 기록 관리 ==========
+    // ========== 상담 메모 저장 & 상담 기록 관리 (가상학번 제거 · 근거조항 자세히 보기) ==========
     function applyToMemo() {
       if (!lastSearchData) return;
       const citeBrief = (lastSearchData.citations || [])
@@ -2740,9 +3309,6 @@
       $("memoQuestion").value = lastSearchData.question || "";
       $("memoSummary").value = lastSearchData.memo_summary || lastSearchData.one_line_conclusion || "";
       $("memoCitations").value = citeBrief || "원문 확인 필요";
-      if (lastSearchData.scope === "admission" && !$("memoStudentId").value.trim()) {
-        $("memoStudentId").value = "예비지원자";
-      }
       openMemoDrawer(true);
     }
 
@@ -2780,7 +3346,6 @@
         업무담당자: manager || "미입력",
         대학원구분: $("memoSchool").value.trim() || (lastSearchData ? lastSearchData.school : $("schoolSelect").value),
         입학년도: yearOrTrack,
-        가상학번: $("memoStudentId").value.trim() || "미입력",
         상담자이름: name || "미입력",
         학과: $("memoDept").value.trim() || "미입력",
         질문내용: $("memoQuestion").value.trim() || (lastSearchData ? lastSearchData.question : ""),
@@ -2805,7 +3370,6 @@
 
       $("memoManager").value = "";
       $("memoName").value = "";
-      $("memoStudentId").value = "";
       $("memoDept").value = "";
       $("memoNotes").value = "";
       showBanner("saveAlert", "success", "상담 내역이 저장되었습니다! 왼쪽 [상담 기록] 탭에서 언제든 확인·수정할 수 있어요.");
@@ -2821,6 +3385,44 @@
       } catch (e) {}
     }
 
+    function openConsultDetailModal(index) {
+      const row = consultations[index];
+      if (!row) return;
+      detailConsultIdx = index;
+      $("consultDetailBody").innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-item"><div class="detail-item-label">상담일시</div><div class="detail-item-val">${escapeHtml(row["상담일시"] || "-")}</div></div>
+          <div class="detail-item"><div class="detail-item-label">민원인(학생) / 학과</div><div class="detail-item-val">${escapeHtml(row["상담자이름"] || "-")} (${escapeHtml(row["학과"] || "-")})</div></div>
+          <div class="detail-item"><div class="detail-item-label">담당상담원</div><div class="detail-item-val">${escapeHtml(row["담당상담원"] || "-")}</div></div>
+          <div class="detail-item"><div class="detail-item-label">업무담당자</div><div class="detail-item-val">${escapeHtml(row["업무담당자"] || "-")}</div></div>
+          <div class="detail-item"><div class="detail-item-label">대학원 구분</div><div class="detail-item-val">${escapeHtml(row["대학원구분"] || "-")}</div></div>
+          <div class="detail-item"><div class="detail-item-label">입학년도 / 전형</div><div class="detail-item-val">${escapeHtml(row["입학년도"] || "-")}</div></div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-block-title">💬 질문 내용</div>
+          <div class="detail-block-body">${escapeHtml(row["질문내용"] || "(내용 없음)")}</div>
+        </div>
+        <div class="detail-block">
+          <div class="detail-block-title">✔ 답변 요약</div>
+          <div class="detail-block-body">${escapeHtml(row["답변요약"] || "(내용 없음)")}</div>
+        </div>
+        <div class="detail-block cite">
+          <div class="detail-block-title">📌 근거 조항 / 출처</div>
+          <div class="detail-block-body">${escapeHtml(row["근거조항"] || "(등록된 근거 조항 없음)")}</div>
+        </div>
+        <div class="detail-block" style="margin-bottom:0;">
+          <div class="detail-block-title">📝 특이사항</div>
+          <div class="detail-block-body">${escapeHtml(row["특이사항"] || "(특이사항 없음)")}</div>
+        </div>
+      `;
+      $("consultDetailBackdrop").classList.remove("hidden");
+    }
+
+    function closeConsultDetailModal() {
+      detailConsultIdx = null;
+      $("consultDetailBackdrop").classList.add("hidden");
+    }
+
     function openEditPanel(index) {
       const row = consultations[index];
       if (!row) return;
@@ -2831,7 +3433,6 @@
       $("editSchool").value = row["대학원구분"] || "";
       $("editYear").value = row["입학년도"] || "";
       $("editName").value = row["상담자이름"] || "";
-      $("editStudentId").value = row["가상학번"] || "";
       $("editDept").value = row["학과"] || "";
       $("editQuestion").value = row["질문내용"] || "";
       $("editSummary").value = row["답변요약"] || "";
@@ -2857,7 +3458,6 @@
         업무담당자: $("editManager").value.trim() || "미입력",
         대학원구분: $("editSchool").value.trim(),
         입학년도: $("editYear").value.trim(),
-        가상학번: $("editStudentId").value.trim() || "미입력",
         상담자이름: $("editName").value.trim() || "미입력",
         학과: $("editDept").value.trim() || "미입력",
         질문내용: $("editQuestion").value.trim(),
@@ -2901,16 +3501,17 @@
 
       const tbody = $("historyBody");
       if (!entries.length) {
-        tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; color:#6b7280; padding:32px;">일치하는 상담 기록이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:#6b7280; padding:32px;">일치하는 상담 기록이 없습니다.</td></tr>';
         return;
       }
 
       tbody.innerHTML = entries.map(({ row, idx }) => {
         const rowClass = editingConsultIdx === idx ? ' class="editing-row"' : "";
-        const cells = CONSULT_COLUMNS.map((col) => `<td>${escapeHtml(row[col] || "")}</td>`).join("");
+        const cells = CONSULT_TABLE_COLUMNS.map((col) => `<td>${escapeHtml(row[col] || "")}</td>`).join("");
         return `<tr${rowClass}>
           <td>
             <div class="row-actions">
+              <button type="button" class="btn-mini detail-row-btn" data-idx="${idx}">🔍 자세히</button>
               <button type="button" class="btn-mini edit-row-btn" data-idx="${idx}">✏️ 수정</button>
               <button type="button" class="btn-mini danger delete-row-btn" data-idx="${idx}">삭제</button>
             </div>
@@ -2919,6 +3520,9 @@
         </tr>`;
       }).join("");
 
+      tbody.querySelectorAll(".detail-row-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openConsultDetailModal(Number(btn.dataset.idx)));
+      });
       tbody.querySelectorAll(".edit-row-btn").forEach((btn) => {
         btn.addEventListener("click", () => openEditPanel(Number(btn.dataset.idx)));
       });
@@ -3202,6 +3806,42 @@
     $("cancelContactBtn").addEventListener("click", closeContactForm);
     $("closeContactFormBtn").addEventListener("click", closeContactForm);
     $("exportContactsCsvBtn").addEventListener("click", () => downloadCsvFile(contacts, CONTACT_COLUMNS, "대학원_내부연락망"));
+
+    // 팝업 모달 이벤트 (복사 선택 / 상담 자세히 보기)
+    $("closeCopyChoiceBtn").addEventListener("click", closeCopyChoiceModal);
+    $("copyChoiceBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("copyChoiceBackdrop")) closeCopyChoiceModal();
+    });
+    $("closeConsultDetailBtn").addEventListener("click", closeConsultDetailModal);
+    $("detailCloseFootBtn").addEventListener("click", closeConsultDetailModal);
+    $("consultDetailBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("consultDetailBackdrop")) closeConsultDetailModal();
+    });
+    $("detailEditBtn").addEventListener("click", () => {
+      const idx = detailConsultIdx;
+      closeConsultDetailModal();
+      if (idx !== null) openEditPanel(idx);
+    });
+
+    // 달력 이전/다음/오늘/날짜 일정 추가 이벤트
+    $("calPrevBtn").addEventListener("click", () => {
+      calMonth -= 1;
+      if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+      renderScheduleCalendar();
+    });
+    $("calNextBtn").addEventListener("click", () => {
+      calMonth += 1;
+      if (calMonth > 11) { calMonth = 0; calYear += 1; }
+      renderScheduleCalendar();
+    });
+    $("calTodayBtn").addEventListener("click", () => {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      calSelectedDate = toIsoDate(calYear, calMonth, now.getDate());
+      renderScheduleCalendar();
+    });
+    $("calAddForDateBtn").addEventListener("click", () => openScheduleForm(null, calSelectedDate));
 
     $("scheduleCatFilter").addEventListener("change", renderSchedulesTable);
     $("scheduleSearchInput").addEventListener("input", renderSchedulesTable);

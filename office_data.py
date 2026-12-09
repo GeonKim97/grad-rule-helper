@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from typing import Dict, List
 
-CONTACT_FIELDS = ["분류", "대학원구분", "학과명", "전화번호", "위치_비고"]
+CONTACT_FIELDS = ["분류", "대학원구분", "학과명", "팀장전화번호", "전화번호", "위치_비고"]
 SCHEDULE_FIELDS = ["구분", "일정명", "시작일", "종료일", "대상_비고"]
 
 
