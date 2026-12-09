@@ -753,6 +753,23 @@
     .status-pill.pending { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .status-pill.checking { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
     .status-pill.done { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .status-select {
+      width: 100%;
+      max-width: 112px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.14s ease;
+    }
+    .status-select:focus { box-shadow: 0 0 0 3px rgba(0, 54, 112, 0.14); }
+    .status-select.pending { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .status-select.checking { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .status-select.done { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .status-select option { background: #ffffff; color: #0f1f38; font-weight: 700; }
 
     .pending-alert-card {
       background: linear-gradient(135deg, #fffdf4 0%, #ffffff 100%);
@@ -3009,7 +3026,7 @@
     const CONSULT_COL_WIDTHS_KEY = "grad_rule_helper_consult_col_widths_v2";
     const FAV_CONTACTS_KEY = "grad_rule_helper_fav_contacts_v1";
     const FAV_PDFS_KEY = "grad_rule_helper_fav_pdfs_v1";
-    const DEFAULT_CONSULT_COL_WIDTHS = [92, 110, 96, 94, 108, 122, 112, 98, 114, 215, 245, 185];
+    const DEFAULT_CONSULT_COL_WIDTHS = [92, 110, 122, 94, 108, 122, 112, 98, 114, 215, 245, 185];
 
     const CONSULT_COLUMNS = [
       "상담일시", "처리상태", "담당상담원", "업무담당자", "대학원구분", "입학년도",
@@ -4902,9 +4919,11 @@
           </td>
           <td class="col-dt">${dtHtml}</td>
           <td>
-            <button type="button" class="status-pill ${sm.cls} cycle-status-btn" data-idx="${idx}" title="클릭하여 처리상태 변경 (회신 필요 → 확인 중 → 완료)">
-              ${sm.label}
-            </button>
+            <select class="status-select ${sm.cls} row-status-select" data-idx="${idx}" aria-label="처리상태 선택">
+              <option value="회신 필요" ${curStatus === "회신 필요" ? "selected" : ""}>🟡 회신 필요</option>
+              <option value="확인 중" ${curStatus === "확인 중" ? "selected" : ""}>🔵 확인 중</option>
+              <option value="완료" ${curStatus === "완료" ? "selected" : ""}>🟢 완료</option>
+            </select>
           </td>
           <td class="col-person">${escapeHtml(row["담당상담원"] || "-")}</td>
           <td class="col-person">${escapeHtml(row["업무담당자"] || "-")}</td>
@@ -4918,12 +4937,9 @@
         </tr>`;
       }).join("");
 
-      tbody.querySelectorAll(".cycle-status-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.idx);
-          const cur = normalizeConsultStatus(consultations[idx] && consultations[idx]["처리상태"]);
-          const next = cur === "회신 필요" ? "확인 중" : (cur === "확인 중" ? "완료" : "회신 필요");
-          setConsultStatus(idx, next);
+      tbody.querySelectorAll(".row-status-select").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          setConsultStatus(Number(sel.dataset.idx), sel.value);
         });
       });
 
