@@ -3600,13 +3600,17 @@
         const pendList = $("homePendingList");
         pendList.innerHTML = pendingItems.slice(0, 6).map(({ row, idx, status }) => {
           const sm = statusMeta(status);
+          const manager = (row["업무담당자"] || "").trim() || "미지정";
+          const counselor = (row["담당상담원"] || "").trim();
+          const metaLine = counselor ? `접수: ${counselor} · ${(row["상담일시"] || "").slice(0, 10)}` : (row["상담일시"] || "").slice(0, 10);
           return `<div class="mini-row" style="background:#ffffff; border:1px solid #f2e2b3;">
             <div style="min-width:0; flex:1;">
-              <div class="mini-row-title">
-                <span class="status-pill ${sm.cls}" style="margin-right:6px; cursor:default;">${sm.label}</span>
-                ${escapeHtml(row["대학원구분"] || "-")} · ${escapeHtml(row["상담자이름"] || "미입력")} (${escapeHtml(row["학과"] || "-")})
+              <div class="mini-row-title" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="status-pill ${sm.cls}" style="cursor:default;">${sm.label}</span>
+                <span class="cat-pill">🗂️ 업무담당: ${escapeHtml(manager)}</span>
+                <span>${escapeHtml(row["대학원구분"] || "-")} · ${escapeHtml(row["상담자이름"] || "미입력")} (${escapeHtml(row["학과"] || "-")})</span>
               </div>
-              <div class="mini-row-sub">${escapeHtml((row["질문내용"] || row["특이사항"] || row["답변요약"] || "").slice(0, 68))}</div>
+              <div class="mini-row-sub">${escapeHtml((row["질문내용"] || row["특이사항"] || row["답변요약"] || "").slice(0, 68))} <span style="color:#94a3b8; margin-left:6px;">(${escapeHtml(metaLine)})</span></div>
             </div>
             <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
               <button type="button" class="btn-mini home-pend-detail-btn" data-idx="${idx}">🔍 보기</button>
