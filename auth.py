@@ -29,8 +29,14 @@ PLACEHOLDER_PASSWORDS = {
 }
 
 
+# 비밀번호 잠금 일시 해제 스위치 (다시 켜려면 False로 변경, .env의 비밀번호는 그대로 보존됨)
+TEMP_DISABLE_PASSWORD = True
+
+
 def _get_configured_password() -> str:
     """환경변수에서 설정된 앱 비밀번호를 안전하게 읽습니다."""
+    if TEMP_DISABLE_PASSWORD:
+        return ""
     load_dotenv(override=True)
     pwd = (os.getenv("APP_PASSWORD") or "").strip()
     if pwd in PLACEHOLDER_PASSWORDS:
