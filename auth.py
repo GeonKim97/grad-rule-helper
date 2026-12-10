@@ -30,7 +30,7 @@ PLACEHOLDER_PASSWORDS = {
 
 
 # 비밀번호 잠금 일시 해제 스위치 (다시 켜려면 False로 변경, .env의 비밀번호는 그대로 보존됨)
-TEMP_DISABLE_PASSWORD = True
+TEMP_DISABLE_PASSWORD = False
 
 
 def _get_configured_password() -> str:
