@@ -528,7 +528,13 @@ def generate_english_email_notice(
         }
 
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    client = genai.Client(api_key=api_key, http_options={"timeout": 20000})
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(
+            timeout=20000,
+            retry_options=types.HttpRetryOptions(attempts=1),
+        ),
+    )
 
     is_admission = scope == "admission"
     greeting = "Dear Applicant," if is_admission else "Dear Student,"

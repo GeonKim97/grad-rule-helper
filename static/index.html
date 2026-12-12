@@ -4414,7 +4414,11 @@
             citations: Array.from(new Set(cites)),
           }),
         });
-        if (handleAuthFailure(res)) return;
+        if (res.status === 401) {
+          closeNoticeDraftModal();
+          showLockScreen("로그인 시간이 만료되었어요. 다시 로그인해 주세요.");
+          return;
+        }
         const json = await res.json();
         if (json.ok && json.text) {
           d._enEmailDraft = json.text;
