@@ -90,6 +90,14 @@ def _save_users_raw(users: List[Dict]) -> bool:
         return False
 
 
+VALID_POSITIONS = {"팀장", "직원", "조교"}
+
+
+def _normalize_position(pos: Optional[str]) -> str:
+    p = (pos or "").strip()
+    return p if p in VALID_POSITIONS else "직원"
+
+
 def _load_users_raw() -> List[Dict]:
     """
     data/users.json에서 사용자 목록을 불러옵니다.
@@ -112,6 +120,7 @@ def _load_users_raw() -> List[Dict]:
             "username": admin_user,
             "name": admin_name,
             "department": "대학원교학팀",
+            "position": "팀장",
             "role": "admin",
             "password_hash": _hash_password(admin_pwd),
             "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -127,6 +136,7 @@ def _public_user(user: Dict) -> Dict[str, str]:
         "username": str(user.get("username") or ""),
         "name": str(user.get("name") or ""),
         "department": str(user.get("department") or ""),
+        "position": _normalize_position(user.get("position")),
         "role": "admin" if user.get("role") == "admin" else "staff",
         "created_at": str(user.get("created_at") or ""),
     }
@@ -267,11 +277,13 @@ def create_user(
     password: str,
     role: str = "staff",
     department: str = "대학원교학팀",
+    position: str = "직원",
 ) -> Tuple[bool, str, Optional[Dict[str, str]]]:
     uname = (username or "").strip().lower()
     display_name = (name or "").strip()
     pwd = (password or "").strip()
     dept = (department or "").strip() or "대학원교학팀"
+    norm_pos = _normalize_position(position)
     norm_role = "admin" if role == "admin" else "staff"
 
     if not USERNAME_RE.match(uname):
@@ -289,6 +301,7 @@ def create_user(
         "username": uname,
         "name": display_name,
         "department": dept,
+        "position": norm_pos,
         "role": norm_role,
         "password_hash": _hash_password(pwd),
         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -296,7 +309,7 @@ def create_user(
     users.append(new_user)
     if not _save_users_raw(users):
         return False, "현재 서버는 읽기 전용 환경(Vercel)이라 계정을 추가할 수 없습니다. 로컬 PC/Cloudflare 서버에서 관리해 주세요.", None
-    return True, f"'{display_name}({uname})' 계정이 생성되었습니다!", _public_user(new_user)
+    return True, f"'{display_name}({uname} · {norm_pos})' 계정이 생성되었습니다!", _public_user(new_user)
 
 
 def update_user(
@@ -305,6 +318,7 @@ def update_user(
     password: Optional[str] = None,
     role: Optional[str] = None,
     department: Optional[str] = None,
+    position: Optional[str] = None,
     actor_username: str = "",
 ) -> Tuple[bool, str, Optional[Dict[str, str]]]:
     uname = (username or "").strip().lower()
@@ -318,7 +332,7 @@ def update_user(
         if target.get("role") == "admin" and norm_role != "admin":
             admin_count = sum(1 for u in users if u.get("role") == "admin")
             if admin_count <= 1:
-                return False, "마지막 관리자 계정은 일반 직원으로 변경할 수 없습니다.", None
+                return False, "마지막 관리자 계정은 일반 권한으로 변경할 수 없습니다.", None
             if uname == (actor_username or "").strip().lower():
                 return False, "현재 로그인한 본인 계정의 관리자 권한은 직접 해제할 수 없습니다.", None
         target["role"] = norm_role
@@ -327,6 +341,8 @@ def update_user(
         target["name"] = name.strip()
     if department is not None:
         target["department"] = department.strip() or "대학원교학팀"
+    if position is not None:
+        target["position"] = _normalize_position(position)
     if password is not None and password.strip():
         if len(password.strip()) < 4:
             return False, "새 비밀번호는 4자 이상으로 입력해 주세요.", None

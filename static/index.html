@@ -227,6 +227,8 @@
     .role-badge.admin { background: var(--suwon-gold); color: var(--suwon-navy-dark); }
     .role-badge.staff { background: rgba(255, 255, 255, 0.18); color: #e2ecf9; }
     .role-badge.staff-light { background: var(--suwon-navy-soft); color: var(--suwon-navy); }
+    .role-badge.chief-light { background: var(--suwon-gold-soft); color: #7c5b00; }
+    .role-badge.assistant-light { background: #dcfce7; color: #166534; }
     .sidebar-user-sub {
       margin-top: 4px;
       display: flex;
@@ -3081,17 +3083,17 @@
             </div>
             <div class="consult-stat-card gold">
               <div>
-                <div class="consult-stat-label">관리자 계정</div>
-                <div id="userStatAdmin" class="consult-stat-val">0명</div>
+                <div class="consult-stat-label">팀장 / 직원</div>
+                <div id="userStatAdmin" class="consult-stat-val">0명 / 0명</div>
               </div>
-              <div class="consult-stat-icon">👑</div>
+              <div class="consult-stat-icon">🏅</div>
             </div>
             <div class="consult-stat-card">
               <div>
-                <div class="consult-stat-label">일반 직원 계정</div>
+                <div class="consult-stat-label">조교</div>
                 <div id="userStatStaff" class="consult-stat-val">0명</div>
               </div>
-              <div class="consult-stat-icon">👤</div>
+              <div class="consult-stat-icon">🎓</div>
             </div>
           </div>
 
@@ -3114,17 +3116,25 @@
                 <input type="text" id="uDept" placeholder="예: 대학원교학팀 · 학적담당" />
               </div>
             </div>
-            <div class="grid-2 form-group">
+            <div class="grid-3 form-group">
+              <div>
+                <label for="uPosition">직급</label>
+                <select id="uPosition">
+                  <option value="팀장">🏅 팀장</option>
+                  <option value="직원" selected>👤 직원</option>
+                  <option value="조교">🎓 조교</option>
+                </select>
+              </div>
+              <div>
+                <label for="uRole">시스템 권한</label>
+                <select id="uRole">
+                  <option value="staff">일반 사용자</option>
+                  <option value="admin">👑 관리자 (계정 관리 가능)</option>
+                </select>
+              </div>
               <div>
                 <label for="uPassword" id="uPasswordLabel">비밀번호 (4자 이상)</label>
                 <input type="password" id="uPassword" placeholder="비밀번호 입력" autocomplete="new-password" />
-              </div>
-              <div>
-                <label for="uRole">권한</label>
-                <select id="uRole">
-                  <option value="staff">👤 일반 직원</option>
-                  <option value="admin">👑 관리자 (계정 관리 가능)</option>
-                </select>
               </div>
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
@@ -3149,7 +3159,7 @@
                     <th>아이디</th>
                     <th>이름 (상담기록 자동표시)</th>
                     <th>소속 / 담당</th>
-                    <th>권한</th>
+                    <th>직급 / 권한</th>
                     <th>생성일</th>
                   </tr>
                 </thead>
@@ -5332,10 +5342,11 @@
       $("adminNavGroup").classList.toggle("hidden", !isAdmin);
       $("sidebarUserCard").classList.toggle("hidden", !hasUser);
       if (hasUser) {
+        const pos = currentUser.position || "직원";
         $("sidebarUserName").textContent = `👤 ${currentUser.name || currentUser.username}`;
         $("sidebarUserId").textContent = `@${currentUser.username}`;
         const rb = $("sidebarUserRole");
-        rb.textContent = isAdmin ? "👑 관리자" : "직원";
+        rb.textContent = isAdmin ? `👑 ${pos}` : pos;
         rb.className = `role-badge ${isAdmin ? "admin" : "staff"}`;
         if (currentUser.name) {
           $("memoCounselor").value = currentUser.name;
@@ -5362,14 +5373,16 @@
     function renderUsersTable() {
       const kw = ($("userSearchInput").value || "").trim().toLowerCase();
       const total = managedUsers.length;
-      const admins = managedUsers.filter((u) => u.role === "admin").length;
+      const chiefs = managedUsers.filter((u) => (u.position || "직원") === "팀장").length;
+      const staffs = managedUsers.filter((u) => (u.position || "직원") === "직원").length;
+      const assistants = managedUsers.filter((u) => (u.position || "직원") === "조교").length;
       $("userStatTotal").textContent = `${total}명`;
-      $("userStatAdmin").textContent = `${admins}명`;
-      $("userStatStaff").textContent = `${total - admins}명`;
+      $("userStatAdmin").textContent = `${chiefs}명 / ${staffs}명`;
+      $("userStatStaff").textContent = `${assistants}명`;
 
       const filtered = managedUsers.filter((u) => {
         if (!kw) return true;
-        return [u.username, u.name, u.department, u.role].some((v) => String(v || "").toLowerCase().includes(kw));
+        return [u.username, u.name, u.department, u.position, u.role].some((v) => String(v || "").toLowerCase().includes(kw));
       });
 
       const tbody = $("usersBody");
@@ -5381,6 +5394,9 @@
       tbody.innerHTML = filtered.map((u) => {
         const isMe = currentUser && u.username === currentUser.username;
         const isAdm = u.role === "admin";
+        const pos = u.position || "직원";
+        const posCls = pos === "팀장" ? "chief-light" : (pos === "조교" ? "assistant-light" : "staff-light");
+        const posIcon = pos === "팀장" ? "🏅" : (pos === "조교" ? "🎓" : "👤");
         const rowClass = editingUsername === u.username ? ' class="editing-row"' : "";
         return `<tr${rowClass}>
           <td>
@@ -5392,7 +5408,10 @@
           <td style="font-weight:700; color:var(--suwon-navy);">${escapeHtml(u.username)}${isMe ? ' <span class="cat-pill" style="margin-left:4px;">나</span>' : ""}</td>
           <td style="font-weight:800;">${escapeHtml(u.name)}</td>
           <td style="color:var(--ink-muted);">${escapeHtml(u.department || "-")}</td>
-          <td><span class="role-badge ${isAdm ? "admin" : "staff-light"}">${isAdm ? "👑 관리자" : "👤 일반 직원"}</span></td>
+          <td>
+            <span class="role-badge ${posCls}">${posIcon} ${escapeHtml(pos)}</span>
+            ${isAdm ? ' <span class="role-badge admin" style="margin-left:4px;">👑 관리자</span>' : ""}
+          </td>
           <td style="color:var(--ink-subtle); font-size:0.86rem;">${escapeHtml(u.created_at || "-")}</td>
         </tr>`;
       }).join("");
@@ -5414,6 +5433,7 @@
         $("uUsername").disabled = false;
         $("uName").value = "";
         $("uDept").value = "대학원교학팀";
+        $("uPosition").value = "직원";
         $("uPassword").value = "";
         $("uPasswordLabel").textContent = "초기 비밀번호 (4자 이상)";
         $("uPassword").placeholder = "초기 비밀번호 입력";
@@ -5426,6 +5446,7 @@
         $("uUsername").disabled = true;
         $("uName").value = u.name || "";
         $("uDept").value = u.department || "";
+        $("uPosition").value = u.position || "직원";
         $("uPassword").value = "";
         $("uPasswordLabel").textContent = "새 비밀번호 (변경 시에만 입력)";
         $("uPassword").placeholder = "비워 두면 기존 비밀번호 유지";
@@ -5448,6 +5469,7 @@
       const username = $("uUsername").value.trim();
       const name = $("uName").value.trim();
       const department = $("uDept").value.trim();
+      const position = $("uPosition").value;
       const password = $("uPassword").value.trim();
       const role = $("uRole").value;
 
@@ -5464,8 +5486,8 @@
         const url = editingUsername ? `/api/admin/users/${encodeURIComponent(editingUsername)}` : "/api/admin/users";
         const method = editingUsername ? "PUT" : "POST";
         const body = editingUsername
-          ? { name, department, role, password: password || null }
-          : { username, name, department, role, password };
+          ? { name, department, position, role, password: password || null }
+          : { username, name, department, position, role, password };
         const res = await fetch(url, {
           method,
           headers: { "Content-Type": "application/json" },

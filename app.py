@@ -179,6 +179,7 @@ class CreateUserRequest(BaseModel):
     username: str = ""
     name: str = ""
     department: str = "대학원교학팀"
+    position: str = "직원"  # 팀장 | 직원 | 조교
     role: str = "staff"
     password: str = ""
 
@@ -186,6 +187,7 @@ class CreateUserRequest(BaseModel):
 class UpdateUserRequest(BaseModel):
     name: str | None = None
     department: str | None = None
+    position: str | None = None
     role: str | None = None
     password: str | None = None
 
@@ -528,6 +530,7 @@ def admin_create_user(req: CreateUserRequest, _admin: Dict = Depends(require_adm
         password=req.password,
         role=req.role,
         department=req.department,
+        position=req.position,
     )
     if not ok:
         return JSONResponse(status_code=400, content={"ok": False, "error_message": msg})
@@ -536,13 +539,14 @@ def admin_create_user(req: CreateUserRequest, _admin: Dict = Depends(require_adm
 
 @app.put("/api/admin/users/{username}")
 def admin_update_user(username: str, req: UpdateUserRequest, admin_user: Dict = Depends(require_admin)):
-    """관리자 전용: 사용자 이름·부서·권한·비밀번호를 수정합니다."""
+    """관리자 전용: 사용자 이름·부서·직급·권한·비밀번호를 수정합니다."""
     ok, msg, user = update_user(
         username=username,
         name=req.name,
         password=req.password,
         role=req.role,
         department=req.department,
+        position=req.position,
         actor_username=admin_user["username"],
     )
     if not ok:
