@@ -521,8 +521,7 @@ def generate_english_email_notice(
     이미 검색된 한국어 규정·입시 답변을 외국인 유학생·지원자에게 바로 발송할 수 있는
     정중하고 정확한 영문 공식 이메일 초안으로 변환합니다.
     """
-    ok_key, _ = get_api_key_status()
-    if not ok_key:
+    if not get_api_key_status():
         return {
             "ok": False,
             "error_message": "API 키가 설정되지 않아 영문 이메일을 생성할 수 없습니다. .env 파일을 확인해 주세요.",
