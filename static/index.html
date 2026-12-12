@@ -140,6 +140,21 @@
       flex: 1;
       overflow-y: auto;
       padding: 18px 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+    .sidebar-nav::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar-nav::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sidebar-nav::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.20);
+      border-radius: 999px;
+    }
+    .sidebar-nav::-webkit-scrollbar-thumb:hover {
+      background: rgba(233, 184, 0, 0.55);
     }
 
     .nav-group { margin-bottom: 24px; }
@@ -916,6 +931,7 @@
     .cmp-badge.review { background: #ffedd5; color: #9a3412; }
     .draft-tabs {
       display: inline-flex;
+      flex-wrap: wrap;
       gap: 6px;
       background: #e9eff8;
       padding: 4px;
@@ -2285,13 +2301,17 @@
       </div>
       <div class="draft-tabs" role="tablist">
         <button id="draftSmsTabBtn" class="draft-tab-btn active" type="button">📱 문자(SMS·카톡)용</button>
-        <button id="draftEmailTabBtn" class="draft-tab-btn" type="button">📧 공식 이메일용</button>
+        <button id="draftEmailTabBtn" class="draft-tab-btn" type="button">📧 국문 이메일용</button>
+        <button id="draftEnEmailTabBtn" class="draft-tab-btn" type="button">🌐 영문 이메일 (EN)</button>
       </div>
       <textarea id="noticeDraftText" class="draft-textarea" aria-label="안내문 초안"></textarea>
       <div id="draftCopyAlert" class="hidden" style="margin-top: 10px;"></div>
-      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
-        <button id="copyNoticeDraftBtn" class="btn btn-primary" type="button">📋 클립보드에 복사</button>
-        <button id="closeNoticeDraftFootBtn" class="btn btn-secondary" type="button">닫기</button>
+      <div style="display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-top: 14px;">
+        <button id="regenEnDraftBtn" class="btn-mini hidden" type="button">🔄 영문 다시 생성</button>
+        <div style="display: flex; gap: 10px; margin-left: auto;">
+          <button id="copyNoticeDraftBtn" class="btn btn-primary" type="button">📋 클립보드에 복사</button>
+          <button id="closeNoticeDraftFootBtn" class="btn btn-secondary" type="button">닫기</button>
+        </div>
       </div>
     </div>
   </div>
@@ -4360,14 +4380,81 @@
       return lines.join("\n");
     }
 
+    async function loadEnglishEmailDraft(forceRegen = false) {
+      if (!lastSearchData) return;
+      if (!forceRegen && lastSearchData._enEmailDraft) {
+        $("noticeDraftText").value = lastSearchData._enEmailDraft;
+        return;
+      }
+      const d = lastSearchData;
+      const cites = (d.citations || [])
+        .map((c) => `${cleanPdfDocName(c.source_file, c.document)} ${c.article || ""}`.trim())
+        .filter(Boolean);
+
+      $("noticeDraftText").value = "🌐 외국인 유학생용 영문 공식 이메일 초안을 작성하고 있습니다... (약 2~3초)";
+      $("noticeDraftText").disabled = true;
+      $("copyNoticeDraftBtn").disabled = true;
+      if ($("regenEnDraftBtn")) $("regenEnDraftBtn").disabled = true;
+      hideBanner("draftCopyAlert");
+
+      try {
+        const res = await fetch("/api/notice/english", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scope: d.scope || currentScope,
+            school: d.school || "",
+            admission_year: d.admission_year || "",
+            admission_track: d.admission_track || "",
+            question: d.question || "",
+            one_line_conclusion: d.one_line_conclusion || "",
+            details: d.details || [],
+            required_documents: d.required_documents || [],
+            addendum_caution: d.addendum_caution || "",
+            citations: Array.from(new Set(cites)),
+          }),
+        });
+        if (handleAuthFailure(res)) return;
+        const json = await res.json();
+        if (json.ok && json.text) {
+          d._enEmailDraft = json.text;
+          if (currentDraftMode === "en_email") {
+            $("noticeDraftText").value = json.text;
+          }
+        } else {
+          showBanner("draftCopyAlert", "error", json.error_message || "영문 이메일 생성에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+          if (currentDraftMode === "en_email") {
+            $("noticeDraftText").value = "";
+          }
+        }
+      } catch (e) {
+        showBanner("draftCopyAlert", "error", "네트워크 연결을 확인한 뒤 [🔄 영문 다시 생성]을 눌러 주세요.");
+      } finally {
+        $("noticeDraftText").disabled = false;
+        $("copyNoticeDraftBtn").disabled = false;
+        if ($("regenEnDraftBtn")) $("regenEnDraftBtn").disabled = false;
+      }
+    }
+
     function openNoticeDraftModal(mode = "sms") {
       if (!lastSearchData) return;
       currentDraftMode = mode;
       $("draftSmsTabBtn").classList.toggle("active", mode === "sms");
       $("draftEmailTabBtn").classList.toggle("active", mode === "email");
-      $("noticeDraftText").value = buildNoticeDraftText(mode);
+      $("draftEnEmailTabBtn").classList.toggle("active", mode === "en_email");
+      if ($("regenEnDraftBtn")) {
+        $("regenEnDraftBtn").classList.toggle("hidden", mode !== "en_email");
+      }
       hideBanner("draftCopyAlert");
       $("noticeDraftBackdrop").classList.remove("hidden");
+
+      if (mode === "en_email") {
+        loadEnglishEmailDraft(false);
+      } else {
+        $("noticeDraftText").disabled = false;
+        $("copyNoticeDraftBtn").disabled = false;
+        $("noticeDraftText").value = buildNoticeDraftText(mode);
+      }
     }
 
     function closeNoticeDraftModal() {
@@ -6007,7 +6094,13 @@
     $("drawerBackdrop").addEventListener("click", closeMemoDrawer);
     $("goListBtn").addEventListener("click", () => { closeMemoDrawer(); navigateTo("consultations"); });
     $("applyMemoBtn").addEventListener("click", applyToMemo);
-    $("openNoticeDraftBtn").addEventListener("click", () => openNoticeDraftModal("sms"));
+    $("openNoticeDraftBtn").addEventListener("click", () => {
+      const isIntlAdmission =
+        lastSearchData &&
+        lastSearchData.scope === "admission" &&
+        String(lastSearchData.admission_track || "").includes("외국인");
+      openNoticeDraftModal(isIntlAdmission ? "en_email" : "sms");
+    });
     $("closeNoticeDraftBtn").addEventListener("click", closeNoticeDraftModal);
     $("closeNoticeDraftFootBtn").addEventListener("click", closeNoticeDraftModal);
     $("noticeDraftBackdrop").addEventListener("click", (e) => {
@@ -6015,6 +6108,8 @@
     });
     $("draftSmsTabBtn").addEventListener("click", () => openNoticeDraftModal("sms"));
     $("draftEmailTabBtn").addEventListener("click", () => openNoticeDraftModal("email"));
+    $("draftEnEmailTabBtn").addEventListener("click", () => openNoticeDraftModal("en_email"));
+    $("regenEnDraftBtn").addEventListener("click", () => loadEnglishEmailDraft(true));
     $("copyNoticeDraftBtn").addEventListener("click", async () => {
       const txt = $("noticeDraftText").value;
       try {

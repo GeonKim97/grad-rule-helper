@@ -502,3 +502,109 @@ def ask_regulation_qa(
         ok=False,
         error_message=_friendly_error_message(last_error or RuntimeError("Unknown error")),
     )
+
+
+def generate_english_email_notice(
+    *,
+    scope: str,
+    school: str,
+    admission_year: str = "",
+    admission_track: str = "",
+    question: str,
+    one_line_conclusion: str,
+    details: List[str],
+    required_documents: List[str],
+    addendum_caution: str = "",
+    citations: List[str] | None = None,
+) -> dict:
+    """
+    이미 검색된 한국어 규정·입시 답변을 외국인 유학생·지원자에게 바로 발송할 수 있는
+    정중하고 정확한 영문 공식 이메일 초안으로 변환합니다.
+    """
+    ok_key, _ = get_api_key_status()
+    if not ok_key:
+        return {
+            "ok": False,
+            "error_message": "API 키가 설정되지 않아 영문 이메일을 생성할 수 없습니다. .env 파일을 확인해 주세요.",
+        }
+
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    client = genai.Client(api_key=api_key, http_options={"timeout": 20000})
+
+    is_admission = scope == "admission"
+    greeting = "Dear Applicant," if is_admission else "Dear Student,"
+    scope_en = {
+        "admission": "Graduate Admissions",
+        "academic": "Graduate Academic Regulations",
+        "law": "Higher Education Regulations",
+        "compare": "University & Statutory Regulations Comparison",
+        "all": "Graduate School Information",
+    }.get(scope, "Graduate School Information")
+
+    payload = {
+        "category": scope_en,
+        "graduate_school": school,
+        "admission_year": admission_year,
+        "admission_track": admission_track,
+        "inquiry": question,
+        "one_line_conclusion": one_line_conclusion,
+        "details": details[:6],
+        "required_documents": required_documents[:6],
+        "important_notes": addendum_caution,
+        "references": (citations or [])[:5],
+    }
+
+    system_instruction = (
+        "You are an official staff member of the Office of Graduate School Affairs at "
+        "The University of Suwon (수원대학교 대학원교학팀), writing a polite, clear, accurate "
+        "English email response to an international applicant or graduate student.\n"
+        "Strict rules:\n"
+        "1. Translate and structure ONLY the provided verified Korean facts. NEVER invent dates, fees, "
+        "percentages, phone numbers, URLs, or requirements that are not in the input.\n"
+        "2. Use natural, standard university English terminology (e.g., General Graduate School, "
+        "Korean/English/Chinese Track, TOPIK, Apostille / Consular Confirmation, Certificate of Enrollment, "
+        "Leave of Absence, Coursework-only Option / Thesis Substitution).\n"
+        "3. Output plain text ONLY (no markdown bold ** or code fences). Format:\n"
+        "   - First line: Subject: [The University of Suwon Graduate School] <concise English subject>\n"
+        "   - Blank line, then greeting (" + greeting + ")\n"
+        "   - Short polite opening line acknowledging their inquiry\n"
+        "   - Numbered sections: 1. Key Summary, 2. Details & Requirements (if provided), "
+        "3. Required Documents & Procedure (if provided), 4. Important Notes (if provided)\n"
+        "   - Reference line (if references are provided, translating document titles clearly)\n"
+        "   - Polite closing + exact signature:\n"
+        "     Best regards,\n"
+        "     Office of Graduate School Affairs\n"
+        "     The University of Suwon\n"
+        "     Tel: +82-31-220-2251, 2252 (Humanities & Social Sciences Convergence Bldg., Room 209)\n"
+    )
+
+    user_prompt = (
+        "Please draft the official English email based strictly on this verified Korean guidance:\n"
+        + json.dumps(payload, ensure_ascii=False, indent=2)
+    )
+
+    last_error: Exception | None = None
+    for model_name in PREFERRED_MODELS:
+        try:
+            resp = client.models.generate_content(
+                model=model_name,
+                contents=user_prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    temperature=0.2,
+                ),
+            )
+            text = (resp.text or "").strip()
+            if text:
+                return {"ok": True, "text": text, "used_model": model_name}
+        except Exception as exc:
+            last_error = exc
+            err_lower = str(exc).lower()
+            if any(k in err_lower for k in ("not found", "404", "503", "unavailable", "overloaded", "500")):
+                continue
+            return {"ok": False, "error_message": _friendly_error_message(exc)}
+
+    return {
+        "ok": False,
+        "error_message": _friendly_error_message(last_error or RuntimeError("Unknown error")),
+    }

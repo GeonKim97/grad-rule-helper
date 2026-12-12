@@ -40,7 +40,7 @@ from consultations import (
     rows_to_excel_csv_bytes,
     save_all_consultations,
 )
-from gemini_helper import ask_regulation_qa, get_api_key_status
+from gemini_helper import ask_regulation_qa, generate_english_email_notice, get_api_key_status
 from law_rag import retrieve_law_context
 from office_data import (
     is_data_dir_writable,
@@ -211,6 +211,19 @@ class RawVerifyRequest(BaseModel):
     admission_track: str = "전체 (내국인+외국인)"
     articles: List[str] = []
     keyword: str = ""
+
+
+class EnglishNoticeRequest(BaseModel):
+    scope: str = "admission"
+    school: str = "일반대학원"
+    admission_year: str = ""
+    admission_track: str = ""
+    question: str = ""
+    one_line_conclusion: str = ""
+    details: List[str] = []
+    required_documents: List[str] = []
+    addendum_caution: str = ""
+    citations: List[str] = []
 
 
 class ConsultationRequest(BaseModel):
@@ -689,6 +702,23 @@ def search_regulation(req: SearchRequest):
         "raw_matches": raw_matches,
         "rag_meta": rag_meta,
     }
+
+
+@app.post("/api/notice/english", dependencies=[Depends(require_auth)])
+def create_english_email_notice(req: EnglishNoticeRequest):
+    """검색된 입시·학사 안내 내용을 외국인 유학생용 공식 영문 이메일 초안으로 생성합니다."""
+    return generate_english_email_notice(
+        scope=req.scope,
+        school=req.school,
+        admission_year=req.admission_year,
+        admission_track=req.admission_track,
+        question=req.question,
+        one_line_conclusion=req.one_line_conclusion,
+        details=req.details,
+        required_documents=req.required_documents,
+        addendum_caution=req.addendum_caution,
+        citations=req.citations,
+    )
 
 
 @app.post("/api/verify-raw", dependencies=[Depends(require_auth)])
