@@ -1661,6 +1661,149 @@
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 6px;
     }
+    .cal-weeks {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .cal-week-row {
+      position: relative;
+    }
+    .cal-week-cells {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .cal-week-bars {
+      position: absolute;
+      top: 34px;
+      left: 0;
+      right: 0;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      column-gap: 0;
+      row-gap: 4px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .cal-bar {
+      pointer-events: auto;
+      height: 22px;
+      line-height: 22px;
+      padding: 0 8px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      display: block;
+      margin-left: 5px;
+      margin-right: 5px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #dce9fb 0%, #e7f0fd 100%);
+      color: var(--suwon-navy);
+      border-left: 3px solid var(--suwon-navy);
+      box-shadow: 0 1px 2px rgba(7, 30, 61, 0.08);
+      transition: filter 0.12s ease, transform 0.12s ease;
+    }
+    .cal-bar:hover {
+      filter: brightness(0.95);
+    }
+    .cal-bar.adm {
+      background: linear-gradient(90deg, #fce8a6 0%, #fdf2c7 100%);
+      color: #6b4b00;
+      border-left: 3px solid var(--suwon-gold);
+    }
+    .cal-bar.cont-left {
+      margin-left: 0;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+      border-left: none;
+      padding-left: 7px;
+    }
+    .cal-bar.cont-right {
+      margin-right: 0;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .cal-bar-more {
+      pointer-events: auto;
+      height: 18px;
+      line-height: 18px;
+      padding: 0 6px;
+      margin: 0 5px;
+      border: none;
+      background: transparent;
+      color: var(--ink-subtle);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .home-sched-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+      border: 1.5px solid #cfe0f5;
+      border-left: 5px solid var(--suwon-navy);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(7, 30, 61, 0.05);
+    }
+    .home-sched-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .home-sched-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
+      transition: all 0.14s ease;
+    }
+    .home-sched-item:hover {
+      border-color: var(--suwon-navy);
+      background: #f5f9ff;
+      transform: translateY(-1px);
+    }
+    .sched-dday {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      background: #eef4fc;
+      color: var(--suwon-navy);
+      white-space: nowrap;
+    }
+    .sched-dday.ongoing {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .sched-dday.soon {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    @media (max-width: 820px) {
+      .home-sched-grid {
+        grid-template-columns: 1fr;
+      }
+    }
     .cal-dow {
       text-align: center;
       font-size: 0.88rem;
@@ -2510,6 +2653,15 @@
             </div>
           </div>
 
+          <!-- 📅 주요 학사 · 입학 일정 (메인보드 상단 배치) -->
+          <div class="home-sched-card">
+            <h3 class="section-title" style="margin-bottom: 12px;">
+              <span>📅 주요 학사 · 입학 일정</span>
+              <button type="button" class="btn-link" data-jump-view="schedules">월별 달력 전체 보기 →</button>
+            </h3>
+            <div id="homeScheduleList" class="home-sched-grid"></div>
+          </div>
+
           <!-- 넓고 시원한 3x2 바로가기 카드 -->
           <div class="quick-cards-grid">
             <button type="button" class="launch-card" data-jump-view="search" data-jump-scope="academic">
@@ -2589,16 +2741,8 @@
             </div>
           </div>
 
-          <!-- 2단 실무 현황 요약 -->
+          <!-- 최근 상담 기록 & 자주 묻는 질문 -->
           <div class="home-split-grid">
-            <div class="card" style="margin-bottom: 0;">
-              <h3 class="section-title">
-                <span>📅 주요 학사 · 입학 일정</span>
-                <button type="button" class="btn-link" data-jump-view="schedules">전체 보기 →</button>
-              </h3>
-              <div id="homeScheduleList" class="mini-list"></div>
-            </div>
-
             <div class="card" style="margin-bottom: 0;">
               <h3 class="section-title">
                 <span>🕒 최근 상담 기록</span>
@@ -2606,14 +2750,13 @@
               </h3>
               <div id="homeConsultList" class="mini-list"></div>
             </div>
-          </div>
 
-          <!-- 자주 묻는 민원 TOP 6 -->
-          <div class="card">
-            <h3 class="section-title" style="margin-bottom: 12px;">
-              <span>⚡ 자주 묻는 질문 바로 검색</span>
-            </h3>
-            <div id="homeTopQuestions" class="quick-chips-wrap" style="margin-top: 0;"></div>
+            <div class="card" style="margin-bottom: 0;">
+              <h3 class="section-title" style="margin-bottom: 12px;">
+                <span>⚡ 자주 묻는 질문 바로 검색</span>
+              </h3>
+              <div id="homeTopQuestions" class="quick-chips-wrap" style="margin-top: 0;"></div>
+            </div>
           </div>
         </section>
 
@@ -2865,7 +3008,7 @@
               <div class="cal-dow">금</div>
               <div class="cal-dow sat">토</div>
             </div>
-            <div id="calDaysGrid" class="cal-grid" style="margin-top: 4px;"></div>
+            <div id="calDaysGrid" class="cal-weeks"></div>
 
             <!-- 선택한 날짜의 일정 상세 영역 -->
             <div id="calSelectedBox" class="cal-selected-box">
@@ -4054,25 +4197,53 @@
       const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       const sortedSched = [...schedules].sort((a, b) => (a["시작일"] || "").localeCompare(b["시작일"] || ""));
       const upcoming = sortedSched.filter((s) => (s["종료일"] || s["시작일"] || "") >= todayIso);
-      const homeSched = (upcoming.length ? upcoming : sortedSched).slice(0, 5);
+      const homeSched = (upcoming.length ? upcoming : sortedSched).slice(0, 4);
 
       const schedEl = $("homeScheduleList");
       if (!homeSched.length) {
-        schedEl.innerHTML = '<div class="privacy-note">등록된 일정이 없습니다. [학사·입학 일정] 탭에서 추가해 보세요.</div>';
+        schedEl.innerHTML = '<div class="privacy-note" style="grid-column:1/-1;">등록된 일정이 없습니다. [학사·입학 일정] 탭에서 추가해 보세요.</div>';
       } else {
+        const todayMs = new Date(`${todayIso}T00:00:00`).getTime();
         schedEl.innerHTML = homeSched.map((s) => {
-          const period = s["종료일"] && s["종료일"] !== s["시작일"]
-            ? `${s["시작일"]} ~ ${s["종료일"]}`
-            : (s["시작일"] || "-");
+          const st = (s["시작일"] || "").trim();
+          const en = (s["종료일"] || st).trim();
+          const period = en && en !== st ? `${st} ~ ${en}` : (st || "-");
           const isAdm = (s["구분"] || "").includes("입학");
-          return `<div class="mini-row">
-            <div>
-              <div class="mini-row-title"><span class="cat-pill ${isAdm ? "adm" : ""}" style="margin-right:8px;">${escapeHtml(s["구분"])}</span>${escapeHtml(s["일정명"])}</div>
+          let ddayHtml = "";
+          if (st) {
+            if (st <= todayIso && en >= todayIso) {
+              ddayHtml = '<span class="sched-dday ongoing">진행 중</span>';
+            } else if (st > todayIso) {
+              const diff = Math.round((new Date(`${st}T00:00:00`).getTime() - todayMs) / 86400000);
+              if (diff >= 1 && diff <= 30) {
+                ddayHtml = `<span class="sched-dday ${diff <= 7 ? "soon" : ""}">D-${diff}</span>`;
+              }
+            }
+          }
+          return `<button type="button" class="home-sched-item" data-sched-date="${escapeHtml(st)}">
+            <div style="min-width:0;">
+              <div class="mini-row-title" style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+                <span class="cat-pill ${isAdm ? "adm" : ""}">${escapeHtml(s["구분"])}</span>
+                <span>${escapeHtml(s["일정명"])}</span>${ddayHtml}
+              </div>
               <div class="mini-row-sub">${escapeHtml(s["대상_비고"] || "")}</div>
             </div>
             <div class="mini-row-right">${escapeHtml(period)}</div>
-          </div>`;
+          </button>`;
         }).join("");
+
+        schedEl.querySelectorAll(".home-sched-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const dt = btn.dataset.schedDate;
+            if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt)) {
+              const [sy, sm] = dt.split("-").map(Number);
+              calYear = sy;
+              calMonth = sm - 1;
+              calSelectedDate = dt;
+            }
+            navigateTo("schedules");
+          });
+        });
       }
 
       const recentConsults = consultations.slice(0, 5);
@@ -4858,38 +5029,127 @@
       }
 
       const grid = $("calDaysGrid");
-      grid.innerHTML = cells.map((c) => {
-        const evs = getSchedulesForDate(c.iso);
-        const cls = [
-          "cal-cell",
-          c.other ? "other-month" : "",
-          c.iso === todayIso ? "today" : "",
-          c.iso === calSelectedDate ? "selected" : "",
-        ].filter(Boolean).join(" ");
-        const dayCls = c.dow === 0 ? "sun" : (c.dow === 6 ? "sat" : "");
-        const evHtml = evs.slice(0, 2).map((ev) => {
-          const isAdm = (ev["구분"] || "").includes("입학");
-          return `<div class="cal-pill ${isAdm ? "adm" : ""}">${escapeHtml(ev["일정명"])}</div>`;
-        }).join("");
-        const moreHtml = evs.length > 2 ? `<div class="cal-more">+${evs.length - 2}건 더보기</div>` : "";
-        return `<button type="button" class="${cls}" data-iso="${c.iso}">
-          <div class="cal-day-num ${dayCls}">
-            <span>${c.day}</span>
-            ${c.iso === todayIso ? '<span class="cal-today-tag">오늘</span>' : ""}
-          </div>
-          <div class="cal-events">${evHtml}${moreHtml}</div>
-        </button>`;
-      }).join("");
+      const maxVisibleLanes = 3;
+      const weekCount = Math.ceil(cells.length / 7);
+      const weeksHtml = [];
 
-      grid.querySelectorAll(".cal-cell").forEach((cell) => {
-        cell.addEventListener("click", () => {
-          calSelectedDate = cell.dataset.iso;
-          const [sy, sm] = calSelectedDate.split("-").map(Number);
-          if (sy !== calYear || sm - 1 !== calMonth) {
-            calYear = sy;
-            calMonth = sm - 1;
+      for (let w = 0; w < weekCount; w++) {
+        const weekCells = cells.slice(w * 7, w * 7 + 7);
+        const weekStart = weekCells[0].iso;
+        const weekEnd = weekCells[6].iso;
+
+        // 이 주(일~토)와 겹치는 모든 일정을 구간(startCol~endCol)으로 계산
+        const weekSegs = [];
+        schedules.forEach((ev) => {
+          const st = (ev["시작일"] || "").trim();
+          if (!st) return;
+          const rawEn = (ev["종료일"] || st).trim();
+          const en = rawEn >= st ? rawEn : st;
+          if (st > weekEnd || en < weekStart) return;
+
+          const startCol = st <= weekStart ? 0 : weekCells.findIndex((c) => c.iso === st);
+          const endCol = en >= weekEnd ? 6 : weekCells.findIndex((c) => c.iso === en);
+          if (startCol < 0 || endCol < 0) return;
+
+          weekSegs.push({
+            ev,
+            st,
+            en,
+            startCol,
+            endCol,
+            span: endCol - startCol + 1,
+            contLeft: st < weekStart,
+            contRight: en > weekEnd,
+            clickIso: st >= weekStart ? st : weekStart,
+          });
+        });
+
+        // 시작일 빠르고, 기간이 긴 일정일수록 위쪽 레인에 깔끔하게 배치
+        weekSegs.sort((a, b) => (a.startCol - b.startCol) || (b.span - a.span));
+
+        const laneEnds = [];
+        const placed = [];
+        const overflowByCol = [0, 0, 0, 0, 0, 0, 0];
+
+        weekSegs.forEach((seg) => {
+          let lane = laneEnds.findIndex((endC) => endC < seg.startCol);
+          if (lane === -1) {
+            lane = laneEnds.length;
+            laneEnds.push(seg.endCol);
+          } else {
+            laneEnds[lane] = seg.endCol;
           }
-          renderScheduleCalendar();
+          if (lane < maxVisibleLanes) {
+            placed.push({ ...seg, lane });
+          } else {
+            for (let col = seg.startCol; col <= seg.endCol; col++) {
+              overflowByCol[col] += 1;
+            }
+          }
+        });
+
+        const hasOverflow = overflowByCol.some((n) => n > 0);
+        const usedLanes = Math.min(laneEnds.length, maxVisibleLanes);
+        const rowMinH = Math.max(92, 38 + usedLanes * 26 + (hasOverflow ? 22 : 6));
+
+        const cellsHtml = weekCells.map((c) => {
+          const cls = [
+            "cal-cell",
+            c.other ? "other-month" : "",
+            c.iso === todayIso ? "today" : "",
+            c.iso === calSelectedDate ? "selected" : "",
+          ].filter(Boolean).join(" ");
+          const dayCls = c.dow === 0 ? "sun" : (c.dow === 6 ? "sat" : "");
+          return `<button type="button" class="${cls}" data-iso="${c.iso}" style="min-height:${rowMinH}px;">
+            <div class="cal-day-num ${dayCls}">
+              <span>${c.day}</span>
+              ${c.iso === todayIso ? '<span class="cal-today-tag">오늘</span>' : ""}
+            </div>
+          </button>`;
+        }).join("");
+
+        const barsHtml = placed.map((seg) => {
+          const isAdm = (seg.ev["구분"] || "").includes("입학");
+          const barCls = [
+            "cal-bar",
+            isAdm ? "adm" : "",
+            seg.contLeft ? "cont-left" : "",
+            seg.contRight ? "cont-right" : "",
+          ].filter(Boolean).join(" ");
+          const periodTip = seg.en !== seg.st ? `${seg.st} ~ ${seg.en}` : seg.st;
+          const label = `${seg.contLeft ? "◂ " : ""}${seg.ev["일정명"]}${seg.contRight ? " ▸" : ""}`;
+          return `<button type="button" class="${barCls}" data-iso="${seg.clickIso}" title="${escapeHtml(`${seg.ev["일정명"]} (${periodTip})`)}" style="grid-column:${seg.startCol + 1} / span ${seg.span}; grid-row:${seg.lane + 1};">${escapeHtml(label)}</button>`;
+        }).join("");
+
+        const moreHtml = hasOverflow
+          ? overflowByCol.map((cnt, col) => {
+              if (!cnt) return "";
+              return `<button type="button" class="cal-bar-more" data-iso="${weekCells[col].iso}" style="grid-column:${col + 1} / span 1; grid-row:${maxVisibleLanes + 1};">+${cnt}건 더보기</button>`;
+            }).join("")
+          : "";
+
+        weeksHtml.push(`<div class="cal-week-row">
+          <div class="cal-week-cells">${cellsHtml}</div>
+          <div class="cal-week-bars">${barsHtml}${moreHtml}</div>
+        </div>`);
+      }
+
+      grid.innerHTML = weeksHtml.join("");
+
+      const selectIso = (iso) => {
+        if (!iso) return;
+        calSelectedDate = iso;
+        const [sy, sm] = calSelectedDate.split("-").map(Number);
+        if (sy !== calYear || sm - 1 !== calMonth) {
+          calYear = sy;
+          calMonth = sm - 1;
+        }
+        renderScheduleCalendar();
+      };
+      grid.querySelectorAll(".cal-cell, .cal-bar, .cal-bar-more").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectIso(el.dataset.iso);
         });
       });
 
