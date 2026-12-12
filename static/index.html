@@ -1448,6 +1448,8 @@
       border-bottom: 1px solid var(--line-strong);
     }
     tr:hover td { background: #fafcff; }
+    tr.fav-pinned-row td { background: #fffdf3; }
+    tr.fav-pinned-row:hover td { background: #fff9e2; }
     tr.editing-row td { background: var(--suwon-gold-soft) !important; }
 
     .cat-pill {
@@ -2385,7 +2387,7 @@
             <span class="nav-icon">📚</span><span>학사 규정</span>
           </button>
           <button type="button" class="nav-item" data-view="search" data-scope="admission">
-            <span class="nav-icon">📝</span><span>모집요강</span>
+            <span class="nav-icon">📝</span><span>입시</span>
           </button>
           <button type="button" class="nav-item" data-view="search" data-scope="law">
             <span class="nav-icon">⚖️</span><span>고등교육법</span>
@@ -2474,7 +2476,7 @@
             <div class="hero-search-box">
               <select id="homeScopeSelect" aria-label="검색 분야">
                 <option value="academic">📚 학사 규정</option>
-                <option value="admission">📝 모집요강</option>
+                <option value="admission">📝 입시</option>
                 <option value="law">⚖️ 고등교육법</option>
                 <option value="compare">🆚 학칙·법령 비교</option>
                 <option value="all">🔎 전체 통합</option>
@@ -2482,7 +2484,7 @@
               <input
                 type="text"
                 id="homeSearchInput"
-                placeholder="궁금한 규정·모집요강·법령 질문을 입력하고 Enter를 누르세요"
+                placeholder="궁금한 학사 규정·입시·법령 질문을 입력하고 Enter를 누르세요"
               />
               <button id="homeSearchBtn" class="btn btn-primary" type="button">🔍 바로 검색</button>
             </div>
@@ -2501,7 +2503,7 @@
             <button type="button" class="launch-card" data-jump-view="search" data-jump-scope="admission">
               <span class="launch-icon gold">📝</span>
               <div>
-                <div class="launch-title">모집요강</div>
+                <div class="launch-title">입시</div>
                 <div class="launch-desc">2027 전기 신(편)입생·외국인 전형 안내</div>
               </div>
             </button>
@@ -2620,7 +2622,7 @@
                     <input type="text" id="customYearInput" placeholder="예: 2019학년도" disabled />
                   </div>
                   <div id="trackSelectWrap" class="hidden" style="grid-column: span 2;">
-                    <label for="trackSelect">입학 전형 구분 (모집요강)</label>
+                    <label for="trackSelect">입학 전형 구분 (입시)</label>
                     <select id="trackSelect"></select>
                   </div>
                 </div>
@@ -3280,9 +3282,9 @@
         placeholder: "학사 규정 질문을 입력하세요 (예: 논문 대신 학점으로 졸업할 수 있나요?)",
       },
       admission: {
-        title: "모집요강 검색",
-        sub: "2027학년도 전기 신(편)입생 및 외국인 모집요강 기준",
-        placeholder: "모집요강 질문을 입력하세요 (예: 정시 원서접수 기간과 제출서류가 궁금해요)",
+        title: "입시 검색",
+        sub: "2027학년도 전기 신(편)입생 및 외국인 입시 요강 기준",
+        placeholder: "입시 질문을 입력하세요 (예: 정시 원서접수 기간과 제출서류가 궁금해요)",
       },
       law: {
         title: "고등교육법 검색",
@@ -3296,8 +3298,8 @@
       },
       all: {
         title: "전체 통합 검색",
-        sub: "학사 규정 · 모집요강 · 고등교육법 통합 비교 검색",
-        placeholder: "학사 규정, 모집요강, 고등교육법 중 궁금한 내용을 입력하세요",
+        sub: "학사 규정 · 입시 · 고등교육법 통합 비교 검색",
+        placeholder: "학사 규정, 입시, 고등교육법 중 궁금한 내용을 입력하세요",
       },
     };
 
@@ -4165,13 +4167,13 @@
       const isAdm = data.scope === "admission";
       const isLaw = data.scope === "law";
       const isCompare = data.scope === "compare";
-      const scopeTag = isAdm ? "모집요강" : (isLaw ? "고등교육법" : (isCompare ? "학칙·법령 비교" : (data.scope === "all" ? "전체 통합" : "학사 규정")));
+      const scopeTag = isAdm ? "입시" : (isLaw ? "고등교육법" : (isCompare ? "학칙·법령 비교" : (data.scope === "all" ? "전체 통합" : "학사 규정")));
       const subCond = isAdm ? data.admission_track : (isLaw ? "국가법령 기준" : (isCompare ? "수원대 학칙 vs 상위 법령" : data.admission_year));
       $("resultHeaderTitle").textContent = `[${scopeTag}] ${data.school} / ${subCond}`;
 
       if (isAdm) {
         $("detailSectionHeading").textContent = "② 세부 전형 안내 · 제출서류 · 입학 유의사항";
-        $("detailColLabel").textContent = "✔ 세부 안내 (모집요강 기준)";
+        $("detailColLabel").textContent = "✔ 세부 안내 (입시 요강 기준)";
         $("docsColLabel").textContent = "📄 제출서류 및 접수 절차";
       } else if (isLaw) {
         $("detailSectionHeading").textContent = "② 법령 세부 기준 · 위임 사항 · 부칙 주의사항";
@@ -4513,12 +4515,16 @@
       const kw = $("contactSearchInput").value.trim().toLowerCase();
 
       const entries = contacts
-        .map((row, idx) => ({ row, idx }))
+        .map((row, idx) => ({ row, idx, fav: isContactFavorited(row) }))
         .filter(({ row }) => {
           if ((row["분류"] || "대학원학과") !== currentContactTab) return false;
           if (schoolF && row["대학원구분"] !== schoolF) return false;
           if (kw && !CONTACT_COLUMNS.some((c) => String(row[c] || "").toLowerCase().includes(kw))) return false;
           return true;
+        })
+        .sort((a, b) => {
+          if (a.fav !== b.fav) return a.fav ? -1 : 1;
+          return a.idx - b.idx;
         });
 
       const tbody = $("contactsBody");
@@ -4527,8 +4533,11 @@
         return;
       }
 
-      tbody.innerHTML = entries.map(({ row, idx }) => {
-        const rowClass = editingContactIdx === idx ? ' class="editing-row"' : "";
+      tbody.innerHTML = entries.map(({ row, idx, fav }) => {
+        const clsList = [];
+        if (editingContactIdx === idx) clsList.push("editing-row");
+        else if (fav) clsList.push("fav-pinned-row");
+        const rowClass = clsList.length ? ` class="${clsList.join(" ")}"` : "";
         const isAdmin = row["분류"] === "행정부서";
         const chief = (row["팀장전화번호"] || "").trim();
         const dept = (row["전화번호"] || "").trim();
@@ -4539,7 +4548,7 @@
              </div>`
           : `<span class="phone-strong">${escapeHtml(dept)}</span>`;
 
-        const isFav = isContactFavorited(row);
+        const isFav = fav;
         return `<tr${rowClass}>
           <td>
             <div class="row-actions">
