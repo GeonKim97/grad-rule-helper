@@ -1799,6 +1799,30 @@
       background: #fef3c7;
       color: #92400e;
     }
+    .pending-filter-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: #f6e7bd;
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .pending-filter-btn {
+      border: none;
+      background: transparent;
+      color: #7c5600;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pending-filter-btn.active {
+      background: #ffffff;
+      color: var(--suwon-navy);
+      box-shadow: 0 2px 6px rgba(7, 30, 61, 0.12);
+    }
     @media (max-width: 820px) {
       .home-sched-grid {
         grid-template-columns: 1fr;
@@ -2653,10 +2677,10 @@
             </div>
           </div>
 
-          <!-- 📅 주요 학사 · 입학 일정 (메인보드 상단 배치) -->
+          <!-- 📅 오늘의 학사 · 입학 일정 (메인보드 상단 배치) -->
           <div class="home-sched-card">
             <h3 class="section-title" style="margin-bottom: 12px;">
-              <span>📅 주요 학사 · 입학 일정</span>
+              <span>📅 오늘의 학사 · 입학 일정<span id="homeTodaySchedCount" class="pending-count-badge" style="background: var(--suwon-navy); color: #ffffff;">0건</span></span>
               <button type="button" class="btn-link" data-jump-view="schedules">월별 달력 전체 보기 →</button>
             </h3>
             <div id="homeScheduleList" class="home-sched-grid"></div>
@@ -2715,8 +2739,14 @@
 
           <!-- 🔔 미처리 민원 (회신 필요 · 확인 중) 알림 카드 -->
           <div id="homePendingCard" class="pending-alert-card hidden">
-            <h3 class="section-title" style="margin-bottom: 12px;">
-              <span>🔔 미처리 민원 (회신 필요 · 확인 중)<span id="homePendingCount" class="pending-count-badge">0건</span></span>
+            <h3 class="section-title" style="margin-bottom: 12px; gap: 10px; flex-wrap: wrap;">
+              <span style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span>🔔 미처리 민원 (회신 필요 · 확인 중)<span id="homePendingCount" class="pending-count-badge">0건</span></span>
+                <span class="pending-filter-tabs" role="tablist" aria-label="미처리 민원 보기 전환">
+                  <button id="homePendingMineBtn" class="pending-filter-btn" type="button">👤 내 담당</button>
+                  <button id="homePendingAllBtn" class="pending-filter-btn active" type="button">👥 전체</button>
+                </span>
+              </span>
               <button type="button" class="btn-link" data-jump-view="consultations">상담 기록에서 보기 →</button>
             </h3>
             <div id="homePendingList" class="mini-list"></div>
@@ -3131,7 +3161,9 @@
               </div>
               <div>
                 <label for="editManager">업무담당자</label>
-                <input type="text" id="editManager" placeholder="예: 학적담당 / 박OO" />
+                <select id="editManager" aria-label="업무담당자 선택">
+                  <option value="">미지정</option>
+                </select>
               </div>
             </div>
             <div class="grid-3 form-group">
@@ -3355,7 +3387,9 @@
           </div>
           <div>
             <label for="memoManager">업무담당자</label>
-            <input type="text" id="memoManager" placeholder="예: 학적담당 / 박OO" />
+            <select id="memoManager" aria-label="업무담당자 선택">
+              <option value="">미지정</option>
+            </select>
           </div>
         </div>
 
@@ -3487,6 +3521,8 @@
     let schedules = [];
     let favContactKeys = [];
     let favPdfs = [];
+    let staffList = [];
+    let homePendingFilter = "all"; // "all" | "mine"
     let currentDraftMode = "sms";
 
     let editingConsultIdx = null;
@@ -4002,6 +4038,10 @@
           favContactKeys = Array.isArray(data.favorites.contacts) ? data.favorites.contacts : [];
           favPdfs = Array.isArray(data.favorites.pdfs) ? data.favorites.pdfs : [];
         }
+        if (Array.isArray(data.staff_list) && data.staff_list.length) {
+          staffList = data.staff_list;
+          refreshAllManagerSelects();
+        }
 
         // 로컬 브라우저에도 백업 미러링
         localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
@@ -4067,50 +4107,125 @@
       if (currentView === "home") renderHomeDashboard();
     }
 
+    // ========== 👥 업무담당자 선택 드롭다운 헬퍼 ==========
+    function getManagerCandidates() {
+      const seen = new Set();
+      const list = [];
+      (staffList || []).forEach((s) => {
+        const name = String(s.name || "").trim();
+        if (!name || seen.has(name)) return;
+        seen.add(name);
+        const pos = String(s.position || "직원").trim();
+        const dept = String(s.department || "").trim();
+        const label = dept ? `${name} (${pos} · ${dept})` : `${name} (${pos})`;
+        list.push({ value: name, label });
+      });
+      if (currentUser && currentUser.name && !seen.has(currentUser.name)) {
+        seen.add(currentUser.name);
+        list.unshift({
+          value: currentUser.name,
+          label: `${currentUser.name} (${currentUser.position || "직원"})`,
+        });
+      }
+      return list;
+    }
+
+    function populateManagerSelect(selectEl, selectedVal = "") {
+      if (!selectEl) return;
+      const cleanVal = String(selectedVal || "").trim();
+      const normVal = (cleanVal === "미입력" || cleanVal === "미지정") ? "" : cleanVal;
+      const candidates = getManagerCandidates();
+      const opts = ['<option value="">미지정</option>'];
+      candidates.forEach((c) => {
+        opts.push(`<option value="${escapeHtml(c.value)}">${escapeHtml(c.label)}</option>`);
+      });
+      if (normVal && !candidates.some((c) => c.value === normVal)) {
+        opts.push(`<option value="${escapeHtml(normVal)}">${escapeHtml(normVal)} (기존 기록)</option>`);
+      }
+      selectEl.innerHTML = opts.join("");
+      selectEl.value = normVal;
+    }
+
+    function refreshAllManagerSelects() {
+      const memoSel = $("memoManager");
+      const editSel = $("editManager");
+      if (memoSel) populateManagerSelect(memoSel, memoSel.value);
+      if (editSel) populateManagerSelect(editSel, editSel.value);
+    }
+
+    function isRowAssignedToMe(row) {
+      const myName = String((currentUser && currentUser.name) || "").trim();
+      if (!myName) return false;
+      const mgr = String(row["업무담당자"] || "").trim();
+      const counselor = String(row["담당상담원"] || "").trim();
+      if (mgr && mgr !== "미입력" && mgr !== "미지정") {
+        return mgr === myName || mgr.includes(myName);
+      }
+      return counselor === myName;
+    }
+
     // ========== 대표화면 (홈 대시보드) ==========
     function renderHomeDashboard() {
       const now = new Date();
       const days = ["일", "월", "화", "수", "목", "금", "토"];
       $("homeTodayBadge").textContent = `📅 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
 
-      // 1) 🔔 미처리 민원 (회신 필요 · 확인 중) 알림 카드
-      const pendingItems = consultations
+      // 1) 🔔 미처리 민원 (회신 필요 · 확인 중) 알림 카드 — 내 담당 / 전체 전환 지원
+      const allPending = consultations
         .map((row, idx) => ({ row, idx, status: normalizeConsultStatus(row["처리상태"]) }))
         .filter((x) => x.status !== "완료");
+      const myPending = allPending.filter(({ row }) => isRowAssignedToMe(row));
+      const shownPending = homePendingFilter === "mine" ? myPending : allPending;
+
       const pendCard = $("homePendingCard");
-      if (!pendingItems.length) {
+      if (!allPending.length) {
         pendCard.classList.add("hidden");
       } else {
         pendCard.classList.remove("hidden");
-        $("homePendingCount").textContent = `${pendingItems.length}건`;
+        $("homePendingCount").textContent = `${shownPending.length}건`;
+        const mineBtn = $("homePendingMineBtn");
+        const allBtn = $("homePendingAllBtn");
+        if (mineBtn && allBtn) {
+          mineBtn.textContent = `👤 내 담당 (${myPending.length})`;
+          allBtn.textContent = `👥 전체 (${allPending.length})`;
+          mineBtn.classList.toggle("active", homePendingFilter === "mine");
+          allBtn.classList.toggle("active", homePendingFilter === "all");
+        }
         const pendList = $("homePendingList");
-        pendList.innerHTML = pendingItems.slice(0, 6).map(({ row, idx, status }) => {
-          const sm = statusMeta(status);
-          const manager = (row["업무담당자"] || "").trim() || "미지정";
-          const counselor = (row["담당상담원"] || "").trim();
-          const metaLine = counselor ? `접수: ${counselor} · ${(row["상담일시"] || "").slice(0, 10)}` : (row["상담일시"] || "").slice(0, 10);
-          return `<div class="mini-row" style="background:#ffffff; border:1px solid #f2e2b3;">
-            <div style="min-width:0; flex:1;">
-              <div class="mini-row-title" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="status-pill ${sm.cls}" style="cursor:default;">${sm.label}</span>
-                <span class="cat-pill">🗂️ 업무담당: ${escapeHtml(manager)}</span>
-                <span>${escapeHtml(row["대학원구분"] || "-")} · ${escapeHtml(row["상담자이름"] || "미입력")} (${escapeHtml(row["학과"] || "-")})</span>
-              </div>
-              <div class="mini-row-sub">${escapeHtml((row["질문내용"] || row["특이사항"] || row["답변요약"] || "").slice(0, 68))} <span style="color:#94a3b8; margin-left:6px;">(${escapeHtml(metaLine)})</span></div>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-              <button type="button" class="btn-mini home-pend-detail-btn" data-idx="${idx}">🔍 보기</button>
-              <button type="button" class="btn-mini home-pend-done-btn" data-idx="${idx}" style="background:#dcfce7; border-color:#86efac; color:#166534;">✓ 완료</button>
-            </div>
+        if (!shownPending.length) {
+          const myLabel = (currentUser && currentUser.name) ? `${currentUser.name}님 담당` : "내 담당";
+          pendList.innerHTML = `<div style="padding:12px 14px; border-radius:12px; background:#ffffff; border:1px dashed #e6d29b; color:var(--ink-muted); font-size:0.92rem;">
+            🎉 현재 <strong>${escapeHtml(myLabel)}</strong>으로 지정된 미처리 민원이 없습니다!
           </div>`;
-        }).join("");
+        } else {
+          pendList.innerHTML = shownPending.slice(0, 6).map(({ row, idx, status }) => {
+            const sm = statusMeta(status);
+            const manager = (row["업무담당자"] || "").trim() || "미지정";
+            const counselor = (row["담당상담원"] || "").trim();
+            const metaLine = counselor ? `접수: ${counselor} · ${(row["상담일시"] || "").slice(0, 10)}` : (row["상담일시"] || "").slice(0, 10);
+            return `<div class="mini-row" style="background:#ffffff; border:1px solid #f2e2b3;">
+              <div style="min-width:0; flex:1;">
+                <div class="mini-row-title" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="status-pill ${sm.cls}" style="cursor:default;">${sm.label}</span>
+                  <span class="cat-pill">🗂️ 업무담당: ${escapeHtml(manager)}</span>
+                  <span>${escapeHtml(row["대학원구분"] || "-")} · ${escapeHtml(row["상담자이름"] || "미입력")} (${escapeHtml(row["학과"] || "-")})</span>
+                </div>
+                <div class="mini-row-sub">${escapeHtml((row["질문내용"] || row["특이사항"] || row["답변요약"] || "").slice(0, 68))} <span style="color:#94a3b8; margin-left:6px;">(${escapeHtml(metaLine)})</span></div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <button type="button" class="btn-mini home-pend-detail-btn" data-idx="${idx}">🔍 보기</button>
+                <button type="button" class="btn-mini home-pend-done-btn" data-idx="${idx}" style="background:#dcfce7; border-color:#86efac; color:#166534;">✓ 완료</button>
+              </div>
+            </div>`;
+          }).join("");
 
-        pendList.querySelectorAll(".home-pend-detail-btn").forEach((btn) => {
-          btn.addEventListener("click", () => openConsultDetailModal(Number(btn.dataset.idx)));
-        });
-        pendList.querySelectorAll(".home-pend-done-btn").forEach((btn) => {
-          btn.addEventListener("click", () => setConsultStatus(Number(btn.dataset.idx), "완료"));
-        });
+          pendList.querySelectorAll(".home-pend-detail-btn").forEach((btn) => {
+            btn.addEventListener("click", () => openConsultDetailModal(Number(btn.dataset.idx)));
+          });
+          pendList.querySelectorAll(".home-pend-done-btn").forEach((btn) => {
+            btn.addEventListener("click", () => setConsultStatus(Number(btn.dataset.idx), "완료"));
+          });
+        }
       }
 
       // 2) ⭐ 자주 찾는 연락처
@@ -4196,35 +4311,45 @@
 
       const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       const sortedSched = [...schedules].sort((a, b) => (a["시작일"] || "").localeCompare(b["시작일"] || ""));
-      const upcoming = sortedSched.filter((s) => (s["종료일"] || s["시작일"] || "") >= todayIso);
-      const homeSched = (upcoming.length ? upcoming : sortedSched).slice(0, 4);
+      const todaySched = sortedSched.filter((s) => {
+        const st = (s["시작일"] || "").trim();
+        const en = (s["종료일"] || st).trim();
+        return st && st <= todayIso && en >= todayIso;
+      });
+      const nextSched = sortedSched.find((s) => (s["시작일"] || "").trim() > todayIso);
+
+      const todayCountEl = $("homeTodaySchedCount");
+      if (todayCountEl) {
+        todayCountEl.textContent = todaySched.length ? `오늘 ${todaySched.length}건` : "오늘 일정 없음";
+        todayCountEl.style.background = todaySched.length ? "var(--suwon-navy)" : "#e5ebf4";
+        todayCountEl.style.color = todaySched.length ? "#ffffff" : "var(--ink-muted)";
+      }
 
       const schedEl = $("homeScheduleList");
-      if (!homeSched.length) {
-        schedEl.innerHTML = '<div class="privacy-note" style="grid-column:1/-1;">등록된 일정이 없습니다. [학사·입학 일정] 탭에서 추가해 보세요.</div>';
+      if (!todaySched.length) {
+        let nextHint = "";
+        if (nextSched) {
+          const todayMs = new Date(`${todayIso}T00:00:00`).getTime();
+          const st = (nextSched["시작일"] || "").trim();
+          const diff = Math.round((new Date(`${st}T00:00:00`).getTime() - todayMs) / 86400000);
+          const dTag = diff > 0 ? ` (D-${diff})` : "";
+          nextHint = `<div style="margin-top:6px; font-size:0.86rem; color:var(--ink-muted);">다음 예정 일정: <strong style="color:var(--suwon-navy);">${escapeHtml(nextSched["일정명"])}</strong> · ${escapeHtml(st)}${dTag}</div>`;
+        }
+        schedEl.innerHTML = `<div style="grid-column:1/-1; padding:10px 14px; border-radius:12px; background:#ffffff; border:1px dashed var(--line-strong); color:var(--ink-subtle); font-size:0.92rem;">
+          오늘은 예정된 학사·입학 일정이 없습니다.${nextHint}
+        </div>`;
       } else {
-        const todayMs = new Date(`${todayIso}T00:00:00`).getTime();
-        schedEl.innerHTML = homeSched.map((s) => {
+        schedEl.innerHTML = todaySched.map((s) => {
           const st = (s["시작일"] || "").trim();
           const en = (s["종료일"] || st).trim();
           const period = en && en !== st ? `${st} ~ ${en}` : (st || "-");
           const isAdm = (s["구분"] || "").includes("입학");
-          let ddayHtml = "";
-          if (st) {
-            if (st <= todayIso && en >= todayIso) {
-              ddayHtml = '<span class="sched-dday ongoing">진행 중</span>';
-            } else if (st > todayIso) {
-              const diff = Math.round((new Date(`${st}T00:00:00`).getTime() - todayMs) / 86400000);
-              if (diff >= 1 && diff <= 30) {
-                ddayHtml = `<span class="sched-dday ${diff <= 7 ? "soon" : ""}">D-${diff}</span>`;
-              }
-            }
-          }
-          return `<button type="button" class="home-sched-item" data-sched-date="${escapeHtml(st)}">
+          return `<button type="button" class="home-sched-item" data-sched-date="${escapeHtml(todayIso)}">
             <div style="min-width:0;">
               <div class="mini-row-title" style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
                 <span class="cat-pill ${isAdm ? "adm" : ""}">${escapeHtml(s["구분"])}</span>
-                <span>${escapeHtml(s["일정명"])}</span>${ddayHtml}
+                <span>${escapeHtml(s["일정명"])}</span>
+                <span class="sched-dday ongoing">오늘 진행 중</span>
               </div>
               <div class="mini-row-sub">${escapeHtml(s["대상_비고"] || "")}</div>
             </div>
@@ -5498,7 +5623,7 @@
       editingConsultIdx = index;
       $("editTimestamp").value = row["상담일시"] || "";
       $("editCounselor").value = row["담당상담원"] || "";
-      $("editManager").value = row["업무담당자"] || "";
+      populateManagerSelect($("editManager"), row["업무담당자"] || "");
       $("editSchool").value = row["대학원구분"] || "";
       $("editYear").value = row["입학년도"] || "";
       $("editName").value = row["상담자이름"] || "";
@@ -5660,6 +5785,36 @@
       td.classList.add("inline-editing");
       td.innerHTML = "";
 
+      if (field === "업무담당자") {
+        const sel = document.createElement("select");
+        sel.className = "inline-cell-input";
+        populateManagerSelect(sel, originalVal);
+        td.appendChild(sel);
+        sel.focus();
+
+        let finished = false;
+        const commitSel = async (save) => {
+          if (finished) return;
+          finished = true;
+          const nextVal = sel.value.trim() || "미지정";
+          const origClean = originalVal.trim() || "미지정";
+          if (save && nextVal !== origClean) {
+            consultations[idx][field] = sel.value.trim() || "미입력";
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(consultations));
+            await syncAllConsultations();
+            showToast(`✅ '업무담당자'가 '${sel.value.trim() || "미지정"}'(으)로 변경되었습니다!`);
+            if (currentView === "home") renderHomeDashboard();
+          }
+          renderHistoryTable();
+        };
+        sel.addEventListener("change", () => commitSel(true));
+        sel.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") { e.preventDefault(); commitSel(false); }
+        });
+        sel.addEventListener("blur", () => commitSel(true));
+        return;
+      }
+
       const editor = document.createElement(isMultiline ? "textarea" : "input");
       if (!isMultiline) editor.type = "text";
       editor.className = isMultiline ? "inline-cell-textarea" : "inline-cell-input";
@@ -5731,6 +5886,12 @@
     }
 
     function renderUsersTable() {
+      staffList = managedUsers.map((u) => ({
+        name: u.name || "",
+        position: u.position || "직원",
+        department: u.department || "",
+      })).filter((u) => u.name);
+      refreshAllManagerSelects();
       const kw = ($("userSearchInput").value || "").trim().toLowerCase();
       const total = managedUsers.length;
       const chiefs = managedUsers.filter((u) => (u.position || "직원") === "팀장").length;
@@ -6051,6 +6212,10 @@
         quickQuestionsByScope = meta.quick_questions || { academic: [], admission: [], law: [], compare: [], all: [] };
         lawFileCount = Number(meta.law_file_count || 0);
         serverWritable = Boolean(meta.server_writable);
+        if (Array.isArray(meta.staff_list)) {
+          staffList = meta.staff_list;
+        }
+        refreshAllManagerSelects();
         $("syncNowBtn").classList.toggle("hidden", !serverWritable);
       } catch (e) {}
 
@@ -6195,6 +6360,14 @@
     }
 
     // ========== 이벤트 연결 ==========
+    $("homePendingMineBtn").addEventListener("click", () => {
+      homePendingFilter = "mine";
+      renderHomeDashboard();
+    });
+    $("homePendingAllBtn").addEventListener("click", () => {
+      homePendingFilter = "all";
+      renderHomeDashboard();
+    });
     $("installNowBtn").addEventListener("click", handleInstallClick);
     $("installLaterBtn").addEventListener("click", () => closeInstallModal(true));
     $("headerInstallBtn").addEventListener("click", () => {

@@ -576,6 +576,19 @@ def admin_delete_user(username: str, admin_user: Dict = Depends(require_admin)):
     return {"ok": True, "message": msg, "users": list_users()}
 
 
+def _get_staff_directory() -> List[Dict[str, str]]:
+    """업무담당자 선택 드롭다운용 교학팀 직원 목록(이름·직급·소속만, 비밀번호 미포함)을 반환합니다."""
+    return [
+        {
+            "name": str(u.get("name", "")).strip(),
+            "position": str(u.get("position", "직원")).strip() or "직원",
+            "department": str(u.get("department", "")).strip(),
+        }
+        for u in list_users()
+        if str(u.get("name", "")).strip()
+    ]
+
+
 @app.get("/api/meta", dependencies=[Depends(require_auth)])
 def get_meta():
     """화면 초기 구성에 필요한 대학원 목록, 퀵 질문(학사/입학/법령/전체)을 반환합니다."""
@@ -598,6 +611,7 @@ def get_meta():
         "loaded_files": reg_files + adm_files + law_files,
         "section_count": len(reg_sections) + len(adm_sections) + len(law_sections),
         "server_writable": is_data_dir_writable(BASE_DIR / "data"),
+        "staff_list": _get_staff_directory(),
     }
 
 
@@ -797,6 +811,7 @@ def get_shared_sync():
         "contacts": load_contacts(CONTACTS_JSON_PATH),
         "schedules": load_schedules(SCHEDULES_JSON_PATH),
         "favorites": load_favorites(FAVORITES_JSON_PATH),
+        "staff_list": _get_staff_directory(),
     }
     return JSONResponse(content=payload, headers={"Cache-Control": "no-store"})
 
