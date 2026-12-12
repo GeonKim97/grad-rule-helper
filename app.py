@@ -21,12 +21,18 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
 from auth import (
+    authenticate_user,
+    change_own_password,
     clear_session_cookie,
+    create_user,
+    delete_user,
+    get_current_user,
     is_password_enabled,
-    is_request_authenticated,
+    list_users,
+    require_admin,
     require_auth,
     set_session_cookie,
-    verify_password,
+    update_user,
 )
 from consultations import (
     append_consultation,
@@ -165,7 +171,28 @@ def _get_laws():
 
 
 class LoginRequest(BaseModel):
+    username: str = ""
     password: str = ""
+
+
+class CreateUserRequest(BaseModel):
+    username: str = ""
+    name: str = ""
+    department: str = "대학원교학팀"
+    role: str = "staff"
+    password: str = ""
+
+
+class UpdateUserRequest(BaseModel):
+    name: str | None = None
+    department: str | None = None
+    role: str | None = None
+    password: str | None = None
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = ""
+    new_password: str = ""
 
 
 class SearchRequest(BaseModel):
@@ -432,28 +459,39 @@ def serve_original_pdf(file: str):
 
 @app.get("/api/auth/status")
 def auth_status(request: Request):
-    """잠금 기능 활성화 여부와 현재 로그인 상태를 반환합니다. (비밀번호는 절대 노출 안 함)"""
-    return {
-        "password_enabled": is_password_enabled(),
-        "authenticated": is_request_authenticated(request),
-    }
+    """잠금 기능 활성화 여부와 현재 로그인된 사용자 정보를 반환합니다. (비밀번호는 절대 노출 안 함)"""
+    user = get_current_user(request)
+    return JSONResponse(
+        content={
+            "password_enabled": is_password_enabled(),
+            "authenticated": user is not None,
+            "user": user,
+        },
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.post("/api/auth/login")
 def auth_login(req: LoginRequest, request: Request, response: Response):
-    """입력된 비밀번호를 검증하고 맞으면 안전한 출입증 쿠키를 발급합니다."""
+    """아이디와 비밀번호를 검증하고 맞으면 사용자 정보가 서명된 안전한 출입증 쿠키를 발급합니다."""
+    if not req.username.strip():
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "error_message": "아이디를 입력해 주세요."},
+        )
     if not req.password.strip():
         return JSONResponse(
             status_code=400,
             content={"ok": False, "error_message": "비밀번호를 입력해 주세요."},
         )
-    if not verify_password(req.password):
+    user = authenticate_user(req.username, req.password)
+    if not user:
         return JSONResponse(
             status_code=401,
-            content={"ok": False, "error_message": "비밀번호가 일치하지 않아요. 다시 확인해 주세요."},
+            content={"ok": False, "error_message": "아이디 또는 비밀번호가 일치하지 않아요. 다시 확인해 주세요."},
         )
-    set_session_cookie(request, response)
-    return {"ok": True}
+    set_session_cookie(request, response, user)
+    return {"ok": True, "user": user}
 
 
 @app.post("/api/auth/logout")
@@ -461,6 +499,64 @@ def auth_logout(response: Response):
     """출입증 쿠키를 삭제해 로그아웃합니다."""
     clear_session_cookie(response)
     return {"ok": True}
+
+
+@app.post("/api/auth/change-password")
+def auth_change_password(req: ChangePasswordRequest, current_user: Dict = Depends(require_auth)):
+    """로그인한 본인의 비밀번호를 변경합니다."""
+    ok, msg = change_own_password(current_user["username"], req.current_password, req.new_password)
+    if not ok:
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": msg})
+    return {"ok": True, "message": msg}
+
+
+@app.get("/api/admin/users")
+def admin_list_users(_admin: Dict = Depends(require_admin)):
+    """관리자 전용: 등록된 모든 사용자 계정 목록을 반환합니다."""
+    return JSONResponse(
+        content={"ok": True, "users": list_users()},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/admin/users")
+def admin_create_user(req: CreateUserRequest, _admin: Dict = Depends(require_admin)):
+    """관리자 전용: 새 사용자 계정을 생성합니다."""
+    ok, msg, user = create_user(
+        username=req.username,
+        name=req.name,
+        password=req.password,
+        role=req.role,
+        department=req.department,
+    )
+    if not ok:
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": msg})
+    return {"ok": True, "message": msg, "user": user, "users": list_users()}
+
+
+@app.put("/api/admin/users/{username}")
+def admin_update_user(username: str, req: UpdateUserRequest, admin_user: Dict = Depends(require_admin)):
+    """관리자 전용: 사용자 이름·부서·권한·비밀번호를 수정합니다."""
+    ok, msg, user = update_user(
+        username=username,
+        name=req.name,
+        password=req.password,
+        role=req.role,
+        department=req.department,
+        actor_username=admin_user["username"],
+    )
+    if not ok:
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": msg})
+    return {"ok": True, "message": msg, "user": user, "users": list_users()}
+
+
+@app.delete("/api/admin/users/{username}")
+def admin_delete_user(username: str, admin_user: Dict = Depends(require_admin)):
+    """관리자 전용: 사용자 계정을 삭제합니다."""
+    ok, msg = delete_user(username=username, actor_username=admin_user["username"])
+    if not ok:
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": msg})
+    return {"ok": True, "message": msg, "users": list_users()}
 
 
 @app.get("/api/meta", dependencies=[Depends(require_auth)])
@@ -720,13 +816,16 @@ def get_consultations():
     return {"rows": rows}
 
 
-@app.post("/api/consultations", dependencies=[Depends(require_auth)])
-def save_consultation(req: ConsultationRequest):
+@app.post("/api/consultations")
+def save_consultation(req: ConsultationRequest, current_user: Dict = Depends(require_auth)):
     """새 상담 메모를 저장하고(로컬 CSV 반영), 생성된 항목을 반환합니다."""
+    record = req.model_dump()
+    if not (record.get("담당상담원") or "").strip() or record.get("담당상담원") == "미입력":
+        record["담당상담원"] = current_user.get("name") or "미입력"
     new_row = append_consultation(
         sample_path=SAMPLE_CSV_PATH,
         working_path=WORKING_CSV_PATH,
-        record=req.model_dump(),
+        record=record,
     )
     return {"ok": True, "row": new_row}
 

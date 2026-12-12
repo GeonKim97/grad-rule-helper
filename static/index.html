@@ -195,6 +195,59 @@
       flex-direction: column;
       gap: 8px;
     }
+    .sidebar-user-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #ffffff;
+    }
+    .sidebar-user-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .sidebar-user-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #ffffff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .role-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .role-badge.admin { background: var(--suwon-gold); color: var(--suwon-navy-dark); }
+    .role-badge.staff { background: rgba(255, 255, 255, 0.18); color: #e2ecf9; }
+    .role-badge.staff-light { background: var(--suwon-navy-soft); color: var(--suwon-navy); }
+    .sidebar-user-sub {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .sidebar-pw-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 6px;
+      color: #e2ecf9;
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+    .sidebar-pw-btn:hover { background: rgba(255, 255, 255, 0.14); }
     .sidebar-action-btn {
       width: 100%;
       padding: 11px 14px;
@@ -2239,6 +2292,33 @@
     </div>
   </div>
 
+  <!-- 본인 비밀번호 변경 팝업 -->
+  <div id="changePwBackdrop" class="popup-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="popup-modal sm">
+      <div class="popup-head">
+        <h3>🔑 내 비밀번호 변경</h3>
+        <button id="closeChangePwBtn" class="btn-mini" type="button">닫기</button>
+      </div>
+      <div class="form-group">
+        <label for="curPwInput">현재 비밀번호</label>
+        <input type="password" id="curPwInput" placeholder="현재 비밀번호 입력" autocomplete="current-password" />
+      </div>
+      <div class="form-group">
+        <label for="newPwInput">새 비밀번호 (4자 이상)</label>
+        <input type="password" id="newPwInput" placeholder="새 비밀번호 입력" autocomplete="new-password" />
+      </div>
+      <div class="form-group">
+        <label for="newPwConfirmInput">새 비밀번호 확인</label>
+        <input type="password" id="newPwConfirmInput" placeholder="새 비밀번호 한 번 더 입력" autocomplete="new-password" />
+      </div>
+      <div id="changePwAlert" class="hidden" style="margin-bottom: 12px;"></div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button id="submitChangePwBtn" class="btn btn-primary" type="button">💾 변경하기</button>
+        <button id="cancelChangePwBtn" class="btn btn-secondary" type="button">취소</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 처음 접속 시 앱 설치 안내 팝업 -->
   <div id="installBackdrop" class="install-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installTitle">
     <div class="install-modal">
@@ -2266,14 +2346,17 @@
       </div>
       <div><span class="auth-badge">🔒 대학원교학팀 전용 접속 인증</span></div>
       <h1 class="auth-title">대학원 AI 어시스턴스</h1>
-      <p class="auth-sub">접속을 위해 대학원교학팀 비밀번호를 입력해 주세요.</p>
+      <p class="auth-sub">접속을 위해 아이디와 비밀번호를 입력해 주세요.</p>
 
+      <div class="auth-input-wrap" style="margin-bottom: 10px;">
+        <input type="text" id="authUsernameInput" placeholder="아이디 입력 (예: admin)" autocomplete="username" />
+      </div>
       <div class="auth-input-wrap">
         <input type="password" id="authPasswordInput" placeholder="비밀번호 입력" autocomplete="current-password" />
         <button id="togglePwBtn" class="pw-toggle" type="button" title="비밀번호 보기/숨기기">👁️</button>
       </div>
 
-      <button id="authLoginBtn" class="btn btn-primary auth-submit" type="button">🔓 접속하기</button>
+      <button id="authLoginBtn" class="btn btn-primary auth-submit" type="button">🔓 로그인</button>
       <div id="authError" class="hidden" style="text-align: left;"></div>
       <div class="auth-foot">인증 후 12시간 동안 자동 유지됩니다.</div>
     </div>
@@ -2329,9 +2412,26 @@
             <span class="nav-icon">🗂️</span><span>상담 기록</span>
           </button>
         </div>
+
+        <div id="adminNavGroup" class="nav-group hidden">
+          <div class="nav-group-label">관리자</div>
+          <button type="button" class="nav-item" data-view="users">
+            <span class="nav-icon">👥</span><span>계정 관리</span>
+          </button>
+        </div>
       </nav>
 
       <div class="sidebar-footer">
+        <div id="sidebarUserCard" class="sidebar-user-card hidden">
+          <div class="sidebar-user-top">
+            <span id="sidebarUserName" class="sidebar-user-name">👤 사용자</span>
+            <span id="sidebarUserRole" class="role-badge staff">직원</span>
+          </div>
+          <div class="sidebar-user-sub">
+            <span id="sidebarUserId">@id</span>
+            <button id="openChangePwBtn" class="sidebar-pw-btn" type="button">🔑 비번 변경</button>
+          </div>
+        </div>
         <button id="headerInstallBtn" class="sidebar-action-btn sidebar-install-btn hidden" type="button">
           📲 앱 설치
         </button>
@@ -2968,6 +3068,96 @@
             </div>
           </div>
         </section>
+
+        <!-- ========== VIEW 5: 👥 관리자 전용 계정 관리 ========== -->
+        <section id="viewUsers" class="wide-container hidden">
+          <div class="consult-summary-strip">
+            <div class="consult-stat-card">
+              <div>
+                <div class="consult-stat-label">전체 등록 계정</div>
+                <div id="userStatTotal" class="consult-stat-val">0명</div>
+              </div>
+              <div class="consult-stat-icon">👥</div>
+            </div>
+            <div class="consult-stat-card gold">
+              <div>
+                <div class="consult-stat-label">관리자 계정</div>
+                <div id="userStatAdmin" class="consult-stat-val">0명</div>
+              </div>
+              <div class="consult-stat-icon">👑</div>
+            </div>
+            <div class="consult-stat-card">
+              <div>
+                <div class="consult-stat-label">일반 직원 계정</div>
+                <div id="userStatStaff" class="consult-stat-val">0명</div>
+              </div>
+              <div class="consult-stat-icon">👤</div>
+            </div>
+          </div>
+
+          <div id="userFormPanel" class="edit-panel hidden">
+            <div class="edit-panel-header">
+              <span id="userFormTitle">➕ 새 사용자 계정 추가</span>
+              <button id="closeUserFormBtn" class="btn-mini" type="button">닫기</button>
+            </div>
+            <div class="grid-3 form-group">
+              <div>
+                <label for="uUsername">아이디 (영문·숫자)</label>
+                <input type="text" id="uUsername" placeholder="예: kim_grad" />
+              </div>
+              <div>
+                <label for="uName">이름 (상담 기록 자동 입력)</label>
+                <input type="text" id="uName" placeholder="예: 김교학" />
+              </div>
+              <div>
+                <label for="uDept">소속 / 담당 업무</label>
+                <input type="text" id="uDept" placeholder="예: 대학원교학팀 · 학적담당" />
+              </div>
+            </div>
+            <div class="grid-2 form-group">
+              <div>
+                <label for="uPassword" id="uPasswordLabel">비밀번호 (4자 이상)</label>
+                <input type="password" id="uPassword" placeholder="비밀번호 입력" autocomplete="new-password" />
+              </div>
+              <div>
+                <label for="uRole">권한</label>
+                <select id="uRole">
+                  <option value="staff">👤 일반 직원</option>
+                  <option value="admin">👑 관리자 (계정 관리 가능)</option>
+                </select>
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button id="saveUserBtn" class="btn btn-primary" type="button">💾 계정 저장</button>
+              <button id="cancelUserBtn" class="btn btn-secondary" type="button">취소</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div id="userAlert" class="hidden" style="margin-top: 0; margin-bottom: 14px;"></div>
+
+            <div class="toolbar-row">
+              <input type="text" id="userSearchInput" placeholder="아이디, 이름, 소속/담당으로 검색..." />
+              <button id="addUserBtn" class="btn btn-gold" type="button">➕ 새 계정 추가</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="med-table">
+                <thead>
+                  <tr>
+                    <th style="width: 150px;">관리</th>
+                    <th>아이디</th>
+                    <th>이름 (상담기록 자동표시)</th>
+                    <th>소속 / 담당</th>
+                    <th>권한</th>
+                    <th>생성일</th>
+                  </tr>
+                </thead>
+                <tbody id="usersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
 
@@ -3148,6 +3338,9 @@
     let calSelectedDate = `${_initNow.getFullYear()}-${String(_initNow.getMonth() + 1).padStart(2, "0")}-${String(_initNow.getDate()).padStart(2, "0")}`;
 
     let passwordEnabled = false;
+    let currentUser = null;
+    let managedUsers = [];
+    let editingUsername = null;
     let serverWritable = false;
     let syncTimerId = null;
     let appInitialized = false;
@@ -3214,6 +3407,9 @@
     }
 
     function openMemoDrawer(showAppliedNotice = false) {
+      if (currentUser && currentUser.name) {
+        $("memoCounselor").value = currentUser.name;
+      }
       $("memoDrawer").classList.add("open");
       $("drawerBackdrop").classList.remove("hidden");
       $("drawerAppliedAlert").classList.toggle("hidden", !showAppliedNotice);
@@ -3524,7 +3720,11 @@
         contacts: "viewContacts",
         schedules: "viewSchedules",
         consultations: "viewConsultations",
+        users: "viewUsers",
       };
+      if (currentView === "users" && (!currentUser || currentUser.role !== "admin")) {
+        currentView = "home";
+      }
       Object.entries(viewMap).forEach(([key, id]) => {
         $(id).classList.toggle("hidden", key !== currentView);
       });
@@ -3565,6 +3765,9 @@
         $("topbarTitle").textContent = "상담 기록";
         renderHistoryTable();
         if (serverWritable) syncFromServer(true);
+      } else if (currentView === "users") {
+        $("topbarTitle").textContent = "계정 관리";
+        loadAdminUsers();
       }
 
       closeMobileSidebar();
@@ -4803,7 +5006,7 @@
     }
 
     async function saveMemo() {
-      const counselor = $("memoCounselor").value.trim();
+      const counselor = $("memoCounselor").value.trim() || (currentUser ? currentUser.name : "");
       const manager = $("memoManager").value.trim();
       const name = $("memoName").value.trim();
       const summary = $("memoSummary").value.trim();
@@ -4864,6 +5067,9 @@
       $("memoDept").value = "";
       $("memoStatus").value = "완료";
       $("memoNotes").value = "";
+      if (currentUser && currentUser.name) {
+        $("memoCounselor").value = currentUser.name;
+      }
       showBanner("saveAlert", "success", "상담 내역이 저장되었습니다! 왼쪽 [상담 기록] 탭에서 언제든 확인·수정할 수 있어요.");
     }
 
@@ -5119,6 +5325,232 @@
       editor.addEventListener("blur", () => commit(true));
     }
 
+    // ========== 👥 관리자 계정 관리 & 본인 비밀번호 변경 ==========
+    function applyCurrentUserUi() {
+      const hasUser = Boolean(currentUser && currentUser.username);
+      const isAdmin = Boolean(currentUser && currentUser.role === "admin");
+      $("adminNavGroup").classList.toggle("hidden", !isAdmin);
+      $("sidebarUserCard").classList.toggle("hidden", !hasUser);
+      if (hasUser) {
+        $("sidebarUserName").textContent = `👤 ${currentUser.name || currentUser.username}`;
+        $("sidebarUserId").textContent = `@${currentUser.username}`;
+        const rb = $("sidebarUserRole");
+        rb.textContent = isAdmin ? "👑 관리자" : "직원";
+        rb.className = `role-badge ${isAdmin ? "admin" : "staff"}`;
+        if (currentUser.name) {
+          $("memoCounselor").value = currentUser.name;
+        }
+      }
+    }
+
+    async function loadAdminUsers() {
+      if (!currentUser || currentUser.role !== "admin") return;
+      try {
+        const res = await fetch("/api/admin/users", { cache: "no-store" });
+        if (res.status === 401) {
+          showLockScreen("로그인 시간이 만료되었어요. 다시 로그인해 주세요.");
+          return;
+        }
+        const data = await res.json();
+        managedUsers = data.users || [];
+        renderUsersTable();
+      } catch (e) {
+        showBanner("userAlert", "error", "계정 목록을 불러오지 못했어요.");
+      }
+    }
+
+    function renderUsersTable() {
+      const kw = ($("userSearchInput").value || "").trim().toLowerCase();
+      const total = managedUsers.length;
+      const admins = managedUsers.filter((u) => u.role === "admin").length;
+      $("userStatTotal").textContent = `${total}명`;
+      $("userStatAdmin").textContent = `${admins}명`;
+      $("userStatStaff").textContent = `${total - admins}명`;
+
+      const filtered = managedUsers.filter((u) => {
+        if (!kw) return true;
+        return [u.username, u.name, u.department, u.role].some((v) => String(v || "").toLowerCase().includes(kw));
+      });
+
+      const tbody = $("usersBody");
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#6b7280; padding:32px;">일치하는 사용자 계정이 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((u) => {
+        const isMe = currentUser && u.username === currentUser.username;
+        const isAdm = u.role === "admin";
+        const rowClass = editingUsername === u.username ? ' class="editing-row"' : "";
+        return `<tr${rowClass}>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="btn-mini edit-user-btn" data-u="${escapeHtml(u.username)}">✏️ 수정</button>
+              ${isMe ? "" : `<button type="button" class="btn-mini danger del-user-btn" data-u="${escapeHtml(u.username)}">삭제</button>`}
+            </div>
+          </td>
+          <td style="font-weight:700; color:var(--suwon-navy);">${escapeHtml(u.username)}${isMe ? ' <span class="cat-pill" style="margin-left:4px;">나</span>' : ""}</td>
+          <td style="font-weight:800;">${escapeHtml(u.name)}</td>
+          <td style="color:var(--ink-muted);">${escapeHtml(u.department || "-")}</td>
+          <td><span class="role-badge ${isAdm ? "admin" : "staff-light"}">${isAdm ? "👑 관리자" : "👤 일반 직원"}</span></td>
+          <td style="color:var(--ink-subtle); font-size:0.86rem;">${escapeHtml(u.created_at || "-")}</td>
+        </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll(".edit-user-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openUserForm(btn.dataset.u));
+      });
+      tbody.querySelectorAll(".del-user-btn").forEach((btn) => {
+        btn.addEventListener("click", () => deleteManagedUser(btn.dataset.u));
+      });
+    }
+
+    function openUserForm(username = null) {
+      editingUsername = username;
+      hideBanner("userAlert");
+      if (!username) {
+        $("userFormTitle").textContent = "➕ 새 사용자 계정 추가";
+        $("uUsername").value = "";
+        $("uUsername").disabled = false;
+        $("uName").value = "";
+        $("uDept").value = "대학원교학팀";
+        $("uPassword").value = "";
+        $("uPasswordLabel").textContent = "초기 비밀번호 (4자 이상)";
+        $("uPassword").placeholder = "초기 비밀번호 입력";
+        $("uRole").value = "staff";
+      } else {
+        const u = managedUsers.find((x) => x.username === username);
+        if (!u) return;
+        $("userFormTitle").textContent = `✏️ '${u.name}(${u.username})' 계정 수정`;
+        $("uUsername").value = u.username;
+        $("uUsername").disabled = true;
+        $("uName").value = u.name || "";
+        $("uDept").value = u.department || "";
+        $("uPassword").value = "";
+        $("uPasswordLabel").textContent = "새 비밀번호 (변경 시에만 입력)";
+        $("uPassword").placeholder = "비워 두면 기존 비밀번호 유지";
+        $("uRole").value = u.role === "admin" ? "admin" : "staff";
+      }
+      $("userFormPanel").classList.remove("hidden");
+      renderUsersTable();
+      $("userFormPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (!username) $("uUsername").focus();
+      else $("uName").focus();
+    }
+
+    function closeUserForm() {
+      editingUsername = null;
+      $("userFormPanel").classList.add("hidden");
+      renderUsersTable();
+    }
+
+    async function saveManagedUser() {
+      const username = $("uUsername").value.trim();
+      const name = $("uName").value.trim();
+      const department = $("uDept").value.trim();
+      const password = $("uPassword").value.trim();
+      const role = $("uRole").value;
+
+      if (!editingUsername && (!username || !name || !password)) {
+        showBanner("userAlert", "error", "아이디, 이름, 초기 비밀번호를 모두 입력해 주세요.");
+        return;
+      }
+      if (editingUsername && !name) {
+        showBanner("userAlert", "error", "표시 이름을 입력해 주세요.");
+        return;
+      }
+
+      try {
+        const url = editingUsername ? `/api/admin/users/${encodeURIComponent(editingUsername)}` : "/api/admin/users";
+        const method = editingUsername ? "PUT" : "POST";
+        const body = editingUsername
+          ? { name, department, role, password: password || null }
+          : { username, name, department, role, password };
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showBanner("userAlert", "error", data.error_message || "계정 저장에 실패했습니다.");
+          return;
+        }
+        managedUsers = data.users || managedUsers;
+        if (currentUser && data.user && currentUser.username === data.user.username) {
+          currentUser = data.user;
+          applyCurrentUserUi();
+        }
+        closeUserForm();
+        showBanner("userAlert", "success", data.message || "계정이 저장되었습니다!");
+      } catch (e) {
+        showBanner("userAlert", "error", "서버 연결을 확인해 주세요.");
+      }
+    }
+
+    async function deleteManagedUser(username) {
+      const target = managedUsers.find((u) => u.username === username);
+      if (!target) return;
+      if (!confirm(`'${target.name}(${target.username})' 계정을 삭제할까요?`)) return;
+      try {
+        const res = await fetch(`/api/admin/users/${encodeURIComponent(username)}`, { method: "DELETE" });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showBanner("userAlert", "error", data.error_message || "계정 삭제에 실패했습니다.");
+          return;
+        }
+        managedUsers = data.users || [];
+        if (editingUsername === username) closeUserForm();
+        else renderUsersTable();
+        showBanner("userAlert", "info", data.message || "계정이 삭제되었습니다.");
+      } catch (e) {
+        showBanner("userAlert", "error", "서버 연결을 확인해 주세요.");
+      }
+    }
+
+    function openChangePwModal() {
+      $("curPwInput").value = "";
+      $("newPwInput").value = "";
+      $("newPwConfirmInput").value = "";
+      hideBanner("changePwAlert");
+      $("changePwBackdrop").classList.remove("hidden");
+      setTimeout(() => $("curPwInput").focus(), 50);
+    }
+
+    function closeChangePwModal() {
+      $("changePwBackdrop").classList.add("hidden");
+    }
+
+    async function submitOwnPasswordChange() {
+      const cur = $("curPwInput").value.trim();
+      const nw = $("newPwInput").value.trim();
+      const cf = $("newPwConfirmInput").value.trim();
+      if (!cur || !nw) {
+        showBanner("changePwAlert", "error", "현재 비밀번호와 새 비밀번호를 입력해 주세요.");
+        return;
+      }
+      if (nw !== cf) {
+        showBanner("changePwAlert", "error", "새 비밀번호와 확인 비밀번호가 일치하지 않습니다.");
+        return;
+      }
+      try {
+        const res = await fetch("/api/auth/change-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ current_password: cur, new_password: nw }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showBanner("changePwAlert", "error", data.error_message || "비밀번호 변경에 실패했습니다.");
+          return;
+        }
+        closeChangePwModal();
+        showToast("✅ 비밀번호가 안전하게 변경되었습니다!");
+      } catch (e) {
+        showBanner("changePwAlert", "error", "서버 연결을 확인해 주세요.");
+      }
+    }
+
     // ========== 인증 / 초기화 / PWA ==========
     function showLockScreen(message = "") {
       $("mainApp").classList.add("hidden");
@@ -5126,20 +5558,25 @@
       $("authPasswordInput").value = "";
       if (message) showBanner("authError", "error", message);
       else hideBanner("authError");
-      setTimeout(() => $("authPasswordInput").focus(), 50);
+      setTimeout(() => {
+        if (!$("authUsernameInput").value.trim()) $("authUsernameInput").focus();
+        else $("authPasswordInput").focus();
+      }, 50);
     }
 
     function showMainApp() {
       $("authScreen").classList.add("hidden");
       $("mainApp").classList.remove("hidden");
       $("logoutBtn").classList.toggle("hidden", !passwordEnabled);
+      applyCurrentUserUi();
     }
 
     async function checkAuthAndBoot() {
       try {
-        const res = await fetch("/api/auth/status");
+        const res = await fetch("/api/auth/status", { cache: "no-store" });
         const data = await res.json();
         passwordEnabled = Boolean(data.password_enabled);
+        currentUser = data.user || null;
         if (passwordEnabled && !data.authenticated) {
           showLockScreen();
           return;
@@ -5155,7 +5592,13 @@
     }
 
     async function handleLogin() {
+      const uname = $("authUsernameInput").value.trim();
       const pw = $("authPasswordInput").value.trim();
+      if (!uname) {
+        showBanner("authError", "error", "아이디를 입력해 주세요.");
+        $("authUsernameInput").focus();
+        return;
+      }
       if (!pw) {
         showBanner("authError", "error", "비밀번호를 입력해 주세요.");
         $("authPasswordInput").focus();
@@ -5169,29 +5612,39 @@
         const res = await fetch("/api/auth/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ password: pw }),
+          body: JSON.stringify({ username: uname, password: pw }),
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
-          showBanner("authError", "error", data.error_message || "비밀번호가 일치하지 않아요.");
+          showBanner("authError", "error", data.error_message || "아이디 또는 비밀번호가 일치하지 않아요.");
           $("authPasswordInput").select();
           return;
         }
+        currentUser = data.user || null;
         showMainApp();
         if (!appInitialized) {
           appInitialized = true;
           await initApp();
+        } else {
+          applyCurrentUserUi();
+          navigateTo("home");
         }
       } catch (err) {
         showBanner("authError", "error", "잠시 연결이 원활하지 않아요. 다시 시도해 주세요.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "🔓 접속하기";
+        btn.textContent = "🔓 로그인";
       }
     }
 
     async function handleLogout() {
       try { await fetch("/api/auth/logout", { method: "POST" }); } catch (e) {}
+      currentUser = null;
+      managedUsers = [];
+      editingUsername = null;
+      $("memoCounselor").value = "";
+      $("adminNavGroup").classList.add("hidden");
+      $("sidebarUserCard").classList.add("hidden");
       closeMemoDrawer();
       showLockScreen("안전하게 로그아웃되었습니다.");
     }
@@ -5220,8 +5673,12 @@
       } catch (e) {}
 
       try {
-        const lastC = localStorage.getItem(COUNSELOR_KEY);
-        if (lastC) $("memoCounselor").value = lastC;
+        if (currentUser && currentUser.name) {
+          $("memoCounselor").value = currentUser.name;
+        } else {
+          const lastC = localStorage.getItem(COUNSELOR_KEY);
+          if (lastC) $("memoCounselor").value = lastC;
+        }
       } catch (e) {}
 
       // A안: 로컬 PC / Cloudflare Tunnel 공유 서버 모드일 때는 서버 파일을 최우선으로 불러옴!
@@ -5363,12 +5820,29 @@
       openInstallModal(true);
     });
     $("authLoginBtn").addEventListener("click", handleLogin);
+    $("authUsernameInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") $("authPasswordInput").focus();
+    });
     $("authPasswordInput").addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
     $("togglePwBtn").addEventListener("click", () => {
       const inp = $("authPasswordInput");
       inp.type = inp.type === "password" ? "text" : "password";
     });
     $("logoutBtn").addEventListener("click", handleLogout);
+
+    // 계정 관리 & 내 비밀번호 변경 이벤트
+    $("userSearchInput").addEventListener("input", renderUsersTable);
+    $("addUserBtn").addEventListener("click", () => openUserForm(null));
+    $("saveUserBtn").addEventListener("click", saveManagedUser);
+    $("cancelUserBtn").addEventListener("click", closeUserForm);
+    $("closeUserFormBtn").addEventListener("click", closeUserForm);
+    $("openChangePwBtn").addEventListener("click", openChangePwModal);
+    $("closeChangePwBtn").addEventListener("click", closeChangePwModal);
+    $("cancelChangePwBtn").addEventListener("click", closeChangePwModal);
+    $("changePwBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("changePwBackdrop")) closeChangePwModal();
+    });
+    $("submitChangePwBtn").addEventListener("click", submitOwnPasswordChange);
 
     $("homeLogoBtn").addEventListener("click", () => navigateTo("home"));
     document.querySelectorAll(".nav-item").forEach((btn) => {
