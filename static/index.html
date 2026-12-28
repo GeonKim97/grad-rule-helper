@@ -2963,7 +2963,6 @@
               <span id="sidebarUserName" class="sidebar-user-name">👤 사용자</span>
               <span id="sidebarUserRole" class="role-badge staff">직원</span>
               <span id="sidebarUserId" class="sidebar-user-id-tag">@id</span>
-              <button id="openChangePwBtn" class="sidebar-pw-btn" type="button">🔑 비번 변경</button>
             </div>
             <button id="syncNowBtn" class="header-util-btn hidden" type="button" title="최신 상담·일정·연락망 불러오기">🔄 동기화</button>
             <button id="openQuickMemoBtn" class="header-util-btn gold" type="button">✏️ 빠른 상담 메모</button>
@@ -7134,7 +7133,7 @@
     $("saveUserBtn").addEventListener("click", saveManagedUser);
     $("cancelUserBtn").addEventListener("click", closeUserForm);
     $("closeUserFormBtn").addEventListener("click", closeUserForm);
-    $("openChangePwBtn").addEventListener("click", openChangePwModal);
+    if ($("openChangePwBtn")) $("openChangePwBtn").addEventListener("click", openChangePwModal);
     $("closeChangePwBtn").addEventListener("click", closeChangePwModal);
     $("cancelChangePwBtn").addEventListener("click", closeChangePwModal);
     $("changePwBackdrop").addEventListener("click", (e) => {
