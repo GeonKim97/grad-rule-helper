@@ -11,12 +11,13 @@ from __future__ import annotations
 
 from dataclasses import asdict
 from datetime import datetime
+import json
 from pathlib import Path
 from typing import Dict, List
 from urllib.parse import quote
 import re
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
@@ -41,7 +42,7 @@ from consultations import (
     save_all_consultations,
 )
 from gemini_helper import ask_regulation_qa, generate_english_email_notice, get_api_key_status
-from law_rag import retrieve_law_context
+from law_rag import build_law_index, clear_law_index_cache, retrieve_law_context
 from office_data import (
     is_data_dir_writable,
     load_contacts,
@@ -74,6 +75,9 @@ LAWS_CACHE_PATH = BASE_DIR / "data" / "laws_cache.json"
 LAWS_INDEX_PATH = BASE_DIR / "data" / "laws_index.json"
 SAMPLE_CSV_PATH = BASE_DIR / "data" / "sample_consultations.csv"
 WORKING_CSV_PATH = BASE_DIR / "data" / "consultations.csv"
+CONTACTS_DIR = BASE_DIR / "data" / "contacts"
+FORMS_DIR = BASE_DIR / "data" / "forms"
+FORMS_META_PATH = BASE_DIR / "data" / "forms_meta.json"
 CONTACTS_JSON_PATH = BASE_DIR / "data" / "contacts.json"
 SCHEDULES_JSON_PATH = BASE_DIR / "data" / "schedules.json"
 FAVORITES_JSON_PATH = BASE_DIR / "data" / "favorites.json"
@@ -370,11 +374,11 @@ def serve_pwa_icon(icon_name: str):
 
 
 def _resolve_pdf_path(filename: str) -> Path | None:
-    """허용된 data 하위 3개 폴더에서만 안전한 PDF 파일 경로를 찾습니다."""
+    """허용된 data 하위 4개 폴더에서만 안전한 PDF 파일 경로를 찾습니다."""
     clean = (filename or "").strip()
     if not clean or Path(clean).name != clean or not clean.lower().endswith(".pdf"):
         return None
-    for folder in (REGULATIONS_DIR, ADMISSIONS_DIR, LAWS_DIR):
+    for folder in (REGULATIONS_DIR, ADMISSIONS_DIR, LAWS_DIR, CONTACTS_DIR):
         candidate = folder / clean
         if candidate.is_file():
             return candidate
@@ -897,3 +901,295 @@ def export_csv(req: ExportCsvRequest):
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+# ================= 📂 서식함 (업무 지원 → 서식) =================
+ALLOWED_FORM_EXTS = {".hwp", ".hwpx", ".pdf", ".docx", ".doc", ".xlsx", ".xls", ".pptx", ".ppt", ".zip"}
+MAX_FORM_BYTES = 30 * 1024 * 1024
+MAX_PDF_BYTES = 50 * 1024 * 1024
+
+
+def _sanitize_upload_filename(raw_name: str, allowed_exts: set[str]) -> str | None:
+    """경로 탈출(../)과 금지 문자를 차단하고 허용된 확장자만 통과시킵니다."""
+    base = Path((raw_name or "").replace("\\", "/")).name.strip()
+    if not base or base in {".", ".."} or "/" in base or "\\" in base:
+        return None
+    base = re.sub(r'[<>:"|?*\x00-\x1f]', "_", base).strip()
+    ext = Path(base).suffix.lower()
+    if ext not in allowed_exts:
+        return None
+    return base
+
+
+def _load_forms_meta() -> Dict[str, Dict[str, str]]:
+    if not FORMS_META_PATH.is_file():
+        return {}
+    try:
+        data = json.loads(FORMS_META_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_forms_meta(meta: Dict[str, Dict[str, str]]) -> None:
+    FORMS_META_PATH.parent.mkdir(parents=True, exist_ok=True)
+    FORMS_META_PATH.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _list_forms_payload() -> List[Dict]:
+    FORMS_DIR.mkdir(parents=True, exist_ok=True)
+    meta = _load_forms_meta()
+    items: List[Dict] = []
+    for f in sorted(FORMS_DIR.iterdir(), key=lambda p: p.stat().st_mtime if p.is_file() else 0, reverse=True):
+        if not f.is_file() or f.name.startswith("."):
+            continue
+        ext = f.suffix.lower()
+        if ext not in ALLOWED_FORM_EXTS:
+            continue
+        m = meta.get(f.name, {})
+        st = f.stat()
+        items.append(
+            {
+                "filename": f.name,
+                "title": (m.get("title") or f.stem).strip(),
+                "category": (m.get("category") or "학적(휴·복학·자퇴)").strip(),
+                "description": (m.get("description") or "").strip(),
+                "ext": ext.lstrip(".").upper(),
+                "size_kb": max(1, round(st.st_size / 1024)),
+                "updated_at": datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M"),
+            }
+        )
+    return items
+
+
+@app.get("/api/forms", dependencies=[Depends(require_auth)])
+def list_forms():
+    """업무 지원 → 서식함에 등록된 신청서·양식 목록을 반환합니다."""
+    return JSONResponse(
+        content={
+            "forms": _list_forms_payload(),
+            "server_writable": is_data_dir_writable(BASE_DIR / "data"),
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/forms/upload", dependencies=[Depends(require_auth)])
+async def upload_form(
+    file: UploadFile = File(...),
+    category: str = Form("학적(휴·복학·자퇴)"),
+    title: str = Form(""),
+    description: str = Form(""),
+):
+    """새 신청서·양식 파일(.hwp, .pdf, .docx, .xlsx 등)을 data/forms/에 업로드합니다."""
+    if not is_data_dir_writable(BASE_DIR / "data"):
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "error_message": "읽기 전용 서버 환경에서는 파일 업로드가 제한됩니다. 로컬/공유 PC 서버에서 이용해 주세요."},
+        )
+    safe_name = _sanitize_upload_filename(file.filename or "", ALLOWED_FORM_EXTS)
+    if not safe_name:
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "error_message": "허용된 서식 파일 형식(.hwp, .hwpx, .pdf, .docx, .xlsx, .pptx, .zip)만 올릴 수 있어요."},
+        )
+    raw = await file.read()
+    if not raw:
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": "비어 있는 파일은 업로드할 수 없어요."})
+    if len(raw) > MAX_FORM_BYTES:
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": "파일 크기는 30MB 이하만 업로드할 수 있어요."})
+
+    FORMS_DIR.mkdir(parents=True, exist_ok=True)
+    target = FORMS_DIR / safe_name
+    target.write_bytes(raw)
+
+    meta = _load_forms_meta()
+    meta[safe_name] = {
+        "title": (title or Path(safe_name).stem).strip(),
+        "category": (category or "학적(휴·복학·자퇴)").strip(),
+        "description": (description or "").strip(),
+    }
+    _save_forms_meta(meta)
+    return {"ok": True, "message": f"'{meta[safe_name]['title']}' 서식이 등록되었습니다!", "forms": _list_forms_payload()}
+
+
+@app.get("/api/forms/download", dependencies=[Depends(require_auth)])
+def download_form(file: str):
+    """서식 파일 다운로드 (한글 파일명 안전 인코딩)"""
+    safe_name = _sanitize_upload_filename(file, ALLOWED_FORM_EXTS)
+    if not safe_name:
+        return JSONResponse(status_code=404, content={"detail": "Form not found"})
+    target = FORMS_DIR / safe_name
+    if not target.is_file():
+        return JSONResponse(status_code=404, content={"detail": "Form not found"})
+    encoded = quote(target.name)
+    return FileResponse(
+        target,
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{encoded}"},
+    )
+
+
+@app.delete("/api/forms", dependencies=[Depends(require_auth)])
+def delete_form(file: str):
+    """서식함에서 선택한 서식 파일을 삭제합니다."""
+    if not is_data_dir_writable(BASE_DIR / "data"):
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": "읽기 전용 서버에서는 삭제할 수 없습니다."})
+    safe_name = _sanitize_upload_filename(file, ALLOWED_FORM_EXTS)
+    if not safe_name:
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": "올바른 파일명이 아닙니다."})
+    target = FORMS_DIR / safe_name
+    if target.is_file():
+        target.unlink()
+    meta = _load_forms_meta()
+    if safe_name in meta:
+        del meta[safe_name]
+        _save_forms_meta(meta)
+    return {"ok": True, "message": f"'{safe_name}' 서식이 삭제되었습니다.", "forms": _list_forms_payload()}
+
+
+# ================= 📤 데이터 → 탭별 PDF 업로드 관리 =================
+PDF_CATEGORIES = {
+    "regulations": ("학사 규정", REGULATIONS_DIR, REGULATIONS_CACHE_PATH),
+    "admissions": ("입시", ADMISSIONS_DIR, ADMISSIONS_CACHE_PATH),
+    "laws": ("고등교육법·법령", LAWS_DIR, LAWS_CACHE_PATH),
+    "contacts": ("내부 연락망 PDF", CONTACTS_DIR, None),
+}
+
+
+def _refresh_category_cache(category: str) -> None:
+    """PDF가 추가·교체·삭제되면 해당 분야의 디스크·메모리 캐시를 즉시 갱신합니다."""
+    global _REGULATION_CACHE, _ADMISSION_CACHE, _LAW_CACHE
+    if category == "regulations":
+        if REGULATIONS_CACHE_PATH.is_file():
+            REGULATIONS_CACHE_PATH.unlink()
+        _REGULATION_CACHE = None
+        _get_regulations()
+    elif category == "admissions":
+        if ADMISSIONS_CACHE_PATH.is_file():
+            ADMISSIONS_CACHE_PATH.unlink()
+        _ADMISSION_CACHE = None
+        _get_admissions()
+    elif category == "laws":
+        if LAWS_CACHE_PATH.is_file():
+            LAWS_CACHE_PATH.unlink()
+        _LAW_CACHE = None
+        clear_law_index_cache()
+        _get_laws()
+
+
+def _list_pdfs_by_category() -> Dict[str, List[Dict]]:
+    grouped: Dict[str, List[Dict]] = {}
+    for key, (_, folder, _) in PDF_CATEGORIES.items():
+        folder.mkdir(parents=True, exist_ok=True)
+        rows: List[Dict] = []
+        for pdf in sorted(folder.glob("*.pdf"), key=lambda p: p.stat().st_mtime, reverse=True):
+            st = pdf.stat()
+            rows.append(
+                {
+                    "filename": pdf.name,
+                    "size_kb": max(1, round(st.st_size / 1024)),
+                    "updated_at": datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M"),
+                }
+            )
+        grouped[key] = rows
+    return grouped
+
+
+@app.get("/api/data/pdfs", dependencies=[Depends(require_auth)])
+def list_data_pdfs():
+    """데이터 → PDF 업로드 화면용 4개 탭별 PDF 목록을 반환합니다."""
+    return JSONResponse(
+        content={
+            "categories": _list_pdfs_by_category(),
+            "server_writable": is_data_dir_writable(BASE_DIR / "data"),
+            "laws_indexed": LAWS_INDEX_PATH.is_file(),
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/data/pdfs/upload", dependencies=[Depends(require_auth)])
+async def upload_data_pdf(
+    category: str = Form(...),
+    file: UploadFile = File(...),
+):
+    """선택한 탭(학사 규정 / 입시 / 고등교육법 / 연락망)에 PDF 파일을 업로드하고 캐시를 자동 갱신합니다."""
+    if not is_data_dir_writable(BASE_DIR / "data"):
+        return JSONResponse(
+            status_code=400,
+            content={"ok": False, "error_message": "읽기 전용 서버 환경에서는 PDF 업로드가 제한됩니다. 로컬/공유 PC 서버에서 이용해 주세요."},
+        )
+    if category not in PDF_CATEGORIES:
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": "올바른 분류 탭을 선택해 주세요."})
+
+    safe_name = _sanitize_upload_filename(file.filename or "", {".pdf"})
+    if not safe_name:
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": "PDF 파일(.pdf)만 업로드할 수 있어요."})
+
+    raw = await file.read()
+    if not raw or not raw.startswith(b"%PDF"):
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": "올바른 PDF 파일이 아닙니다. 파일을 다시 확인해 주세요."})
+    if len(raw) > MAX_PDF_BYTES:
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": "PDF 파일은 50MB 이하만 업로드할 수 있어요."})
+
+    label, folder, _ = PDF_CATEGORIES[category]
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / safe_name
+    existed = target.is_file()
+    target.write_bytes(raw)
+    _refresh_category_cache(category)
+
+    extra_note = " (법령 RAG 정밀검색 반영을 위해 아래 [⚡ 법령 색인 갱신] 버튼을 눌러 주세요!)" if category == "laws" else " 검색에 즉시 반영되었습니다!"
+    action_word = "교체(업데이트)" if existed else "업로드"
+    return {
+        "ok": True,
+        "message": f"[{label}] '{safe_name}' 파일이 {action_word}되었습니다.{extra_note}",
+        "categories": _list_pdfs_by_category(),
+    }
+
+
+@app.delete("/api/data/pdfs", dependencies=[Depends(require_auth)])
+def delete_data_pdf(category: str, file: str):
+    """선택한 분류의 PDF 파일을 삭제하고 캐시를 자동 갱신합니다."""
+    if not is_data_dir_writable(BASE_DIR / "data"):
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": "읽기 전용 서버에서는 삭제할 수 없습니다."})
+    if category not in PDF_CATEGORIES:
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": "올바른 분류 탭이 아닙니다."})
+    safe_name = _sanitize_upload_filename(file, {".pdf"})
+    if not safe_name:
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": "올바른 PDF 파일명이 아닙니다."})
+    label, folder, _ = PDF_CATEGORIES[category]
+    target = folder / safe_name
+    if not target.is_file():
+        return JSONResponse(status_code=404, content={"ok": False, "error_message": "해당 PDF 파일을 찾을 수 없습니다."})
+    target.unlink()
+    _refresh_category_cache(category)
+    return {
+        "ok": True,
+        "message": f"[{label}] '{safe_name}' 파일이 삭제되었고 캐시가 갱신되었습니다.",
+        "categories": _list_pdfs_by_category(),
+    }
+
+
+@app.post("/api/data/laws/reindex", dependencies=[Depends(require_auth)])
+def reindex_laws_rag():
+    """고등교육법·법령 PDF 변경 후 임베딩 RAG 색인(data/laws_index.json)을 다시 생성합니다."""
+    if not is_data_dir_writable(BASE_DIR / "data"):
+        return JSONResponse(status_code=400, content={"ok": False, "error_message": "읽기 전용 서버에서는 색인을 갱신할 수 없습니다."})
+    try:
+        payload = build_law_index(LAWS_DIR, LAWS_INDEX_PATH, LAWS_CACHE_PATH)
+        clear_law_index_cache()
+        global _LAW_CACHE
+        _LAW_CACHE = None
+        _get_laws()
+        return {
+            "ok": True,
+            "message": f"법령 RAG 색인이 완료되었습니다! (총 {len(payload.get('chunks', []))}개 조항·별표 반영)",
+            "chunk_count": len(payload.get("chunks", [])),
+        }
+    except Exception as exc:
+        return JSONResponse(
+            status_code=500,
+            content={"ok": False, "error_message": f"법령 색인 생성 중 오류가 발생했습니다: {exc}"},
+        )

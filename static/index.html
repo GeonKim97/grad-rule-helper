@@ -63,173 +63,112 @@
       min-height: 100vh;
     }
 
-    /* ========== 앱 쉘 ========== */
+    /* ========== 앱 쉘 (기업형 상단 GNB + 호버 드롭다운 포털 레이아웃) ========== */
     .app-shell {
       display: flex;
+      flex-direction: column;
       min-height: 100vh;
     }
 
-    /* ========== 왼쪽 사이드바 (시원하고 읽기 쉬운 큰 탭 메뉴) ========== */
-    .sidebar {
-      width: var(--sidebar-w);
-      flex-shrink: 0;
-      background: linear-gradient(180deg, #082040 0%, #00346b 62%, #073f7b 100%);
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      position: fixed;
+    /* ========== 상단 기업형 헤더 (브랜드 바 + 가로 대메뉴 바) ========== */
+    .corp-header {
+      position: sticky;
       top: 0;
-      bottom: 0;
-      left: 0;
       z-index: 400;
-      box-shadow: 4px 0 24px rgba(7, 30, 61, 0.14);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 6px 24px rgba(7, 30, 61, 0.1);
     }
-
-    .sidebar-brand-btn {
-      width: 100%;
-      text-align: left;
+    .corp-brand-bar {
+      background: linear-gradient(105deg, #061b38 0%, #00346b 58%, #0c4b8e 100%);
+      border-top: 4px solid var(--suwon-gold);
+      color: #ffffff;
+    }
+    .corp-brand-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 11px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .corp-brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
       background: transparent;
       border: none;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 22px 20px 20px;
+      padding: 4px 8px 4px 0;
       cursor: pointer;
-      color: inherit;
+      color: #ffffff;
       font-family: inherit;
-      transition: background 0.16s ease;
+      text-align: left;
+      border-radius: 12px;
+      transition: opacity 0.15s ease;
     }
-    .sidebar-brand-btn:hover {
-      background: rgba(255, 255, 255, 0.06);
-    }
-    .sidebar-brand-btn.home-active {
-      background: rgba(255, 255, 255, 0.09);
-    }
+    .corp-brand-btn:hover { opacity: 0.92; }
     .sidebar-logo-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       background: #ffffff;
-      padding: 8px 14px;
-      border-radius: 12px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-      margin-bottom: 14px;
+      padding: 6px 13px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
     }
     .sidebar-logo-pill img {
-      height: 30px;
+      height: 28px;
       width: auto;
       display: block;
     }
+    .corp-brand-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
     .sidebar-app-name {
       margin: 0;
-      font-size: 1.18rem;
+      font-size: 1.24rem;
       font-weight: 800;
-      line-height: 1.38;
+      line-height: 1.22;
       letter-spacing: -0.025em;
       color: #ffffff;
     }
     .sidebar-app-en {
-      margin-top: 5px;
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       font-weight: 700;
       letter-spacing: 0.11em;
-      color: rgba(233, 184, 0, 0.92);
+      color: rgba(233, 184, 0, 0.94);
       text-transform: uppercase;
     }
 
-    .sidebar-nav {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px 14px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
-    }
-    .sidebar-nav::-webkit-scrollbar {
-      width: 6px;
-    }
-    .sidebar-nav::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .sidebar-nav::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.20);
-      border-radius: 999px;
-    }
-    .sidebar-nav::-webkit-scrollbar-thumb:hover {
-      background: rgba(233, 184, 0, 0.55);
-    }
-
-    .nav-group { margin-bottom: 24px; }
-    .nav-group-label {
-      font-size: 0.84rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: rgba(255, 255, 255, 0.56);
-      padding: 0 12px 9px;
-    }
-
-    .nav-item {
-      width: 100%;
+    .corp-util-right {
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 12px 15px;
-      margin-bottom: 4px;
-      border: none;
-      border-radius: 12px;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.84);
-      font-family: inherit;
-      font-size: 1.04rem;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.16s ease;
-      position: relative;
-    }
-    .nav-item:hover {
-      background: rgba(255, 255, 255, 0.09);
-      color: #ffffff;
-    }
-    .nav-item.active {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      font-weight: 800;
-      box-shadow: inset 4px 0 0 var(--suwon-gold);
-    }
-    .nav-icon {
-      font-size: 1.12rem;
-      width: 22px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-
-    .sidebar-footer {
-      padding: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex;
-      flex-direction: column;
       gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
     .sidebar-user-card {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 10px 12px;
-      color: #ffffff;
-    }
-    .sidebar-user-top {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 5px 12px 5px 13px;
+      color: #ffffff;
     }
     .sidebar-user-name {
-      font-size: 0.94rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: #ffffff;
-      overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    .sidebar-user-id-tag {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.72);
+      display: none;
     }
     .role-badge {
       display: inline-block;
@@ -240,90 +179,305 @@
       white-space: nowrap;
     }
     .role-badge.admin { background: var(--suwon-gold); color: var(--suwon-navy-dark); }
-    .role-badge.staff { background: rgba(255, 255, 255, 0.18); color: #e2ecf9; }
+    .role-badge.staff { background: rgba(255, 255, 255, 0.2); color: #e2ecf9; }
     .role-badge.staff-light { background: var(--suwon-navy-soft); color: var(--suwon-navy); }
     .role-badge.chief-light { background: var(--suwon-gold-soft); color: #7c5b00; }
     .role-badge.assistant-light { background: #dcfce7; color: #166534; }
-    .sidebar-user-sub {
-      margin-top: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.7);
-    }
     .sidebar-pw-btn {
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 6px;
-      color: #e2ecf9;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 999px;
+      color: #eef5ff;
       font-family: inherit;
-      font-size: 0.73rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 3px 9px;
       cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
     }
-    .sidebar-pw-btn:hover { background: rgba(255, 255, 255, 0.14); }
-    .sidebar-action-btn {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 11px;
+    .sidebar-pw-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .header-util-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.16s ease;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 7px;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
     }
-    .sidebar-install-btn {
-      border: 1px solid rgba(233, 184, 0, 0.6);
-      background: rgba(233, 184, 0, 0.15);
-      color: var(--suwon-gold);
+    .header-util-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
     }
-    .sidebar-install-btn:hover {
+    .header-util-btn.gold {
+      background: var(--suwon-gold);
+      border-color: var(--suwon-gold);
+      color: var(--suwon-navy-dark);
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(233, 184, 0, 0.28);
+    }
+    .header-util-btn.gold:hover {
+      background: #f5c614;
+      transform: translateY(-1px);
+    }
+    .header-util-btn.install {
+      border-color: rgba(233, 184, 0, 0.6);
+      background: rgba(233, 184, 0, 0.16);
+      color: #ffe374;
+    }
+    .header-util-btn.install:hover {
       background: var(--suwon-gold);
       color: var(--suwon-navy-dark);
     }
-    .sidebar-logout-btn {
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.07);
-      color: rgba(255, 255, 255, 0.92);
+
+    /* ========== 가로 대메뉴 바 (GNB + 호버 드롭다운) ========== */
+    .corp-gnb-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
     }
-    .sidebar-logout-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
+    .corp-gnb-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+    }
+    .gnb-item {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+    .gnb-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 14px 22px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.018em;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+    .gnb-trigger::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 0;
+      height: 3.5px;
+      border-radius: 3px 3px 0 0;
+      background: transparent;
+      transition: background 0.18s ease;
+    }
+    .gnb-item:hover > .gnb-trigger,
+    .gnb-trigger.active {
+      color: var(--suwon-navy);
+      background: rgba(0, 54, 112, 0.035);
+    }
+    .gnb-trigger.active {
+      font-weight: 800;
+    }
+    .gnb-trigger.active::after {
+      background: linear-gradient(90deg, var(--suwon-navy) 0%, var(--suwon-gold) 100%);
+    }
+    .gnb-item:hover > .gnb-trigger::after {
+      background: var(--suwon-navy);
+    }
+    .gnb-caret {
+      font-size: 0.72rem;
+      color: var(--ink-subtle);
+      transition: transform 0.18s ease;
+    }
+    .gnb-item:hover .gnb-caret {
+      transform: rotate(180deg);
+      color: var(--suwon-navy);
     }
 
+    /* 호버 시 펼쳐지는 기업형 드롭다운 메뉴 */
+    .gnb-dropdown {
+      position: absolute;
+      top: calc(100% + 2px);
+      left: 0;
+      min-width: 280px;
+      background: #ffffff;
+      border: 1px solid var(--line-strong);
+      border-top: 3px solid var(--suwon-navy);
+      border-radius: 0 0 14px 14px;
+      box-shadow: 0 18px 40px rgba(7, 30, 61, 0.16);
+      padding: 8px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      z-index: 500;
+    }
+    .gnb-dropdown::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 0;
+      right: 0;
+      height: 12px;
+    }
+    .gnb-item.align-right .gnb-dropdown {
+      left: auto;
+      right: 0;
+    }
+    .gnb-item:hover > .gnb-dropdown,
+    .gnb-item:focus-within > .gnb-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .gnb-sub-btn {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 11px 13px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .gnb-sub-btn:hover {
+      background: var(--suwon-navy-soft);
+      color: var(--suwon-navy);
+    }
+    .gnb-sub-btn.active {
+      background: #e4eefb;
+      color: var(--suwon-navy);
+    }
+    .gnb-sub-icon {
+      font-size: 1.16rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .gnb-sub-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .gnb-sub-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--suwon-navy-dark);
+    }
+    .gnb-sub-btn:hover .gnb-sub-title,
+    .gnb-sub-btn.active .gnb-sub-title {
+      color: var(--suwon-navy);
+    }
+    .gnb-sub-desc {
+      font-size: 0.78rem;
+      color: var(--ink-subtle);
+      line-height: 1.3;
+      font-weight: 500;
+    }
+
+    /* ========== 모바일 슬라이드 서랍 메뉴 (PC에서는 숨김) ========== */
+    .sidebar {
+      display: none;
+      width: 286px;
+      background: linear-gradient(180deg, #082040 0%, #00346b 65%, #073f7b 100%);
+      color: #ffffff;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 600;
+      box-shadow: 4px 0 24px rgba(7, 30, 61, 0.25);
+      transform: translateX(-100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+    .sidebar-nav::-webkit-scrollbar { width: 6px; }
+    .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 999px; }
+    .nav-group { margin-bottom: 18px; }
+    .nav-group-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.56);
+      padding: 0 12px 6px;
+    }
+    .sidebar .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: 3px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.88);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .sidebar .nav-item:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+    .sidebar .nav-item.active {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: inset 4px 0 0 var(--suwon-gold);
+    }
+    .nav-icon { width: 22px; text-align: center; flex-shrink: 0; }
     .sidebar-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(7, 30, 61, 0.45);
       backdrop-filter: blur(2px);
-      z-index: 350;
+      z-index: 550;
     }
 
-    /* ========== 오른쪽 메인 영역 ========== */
+    /* ========== 메인 콘텐츠 영역 ========== */
     .main-area {
       flex: 1;
-      margin-left: var(--sidebar-w);
       min-width: 0;
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
+      min-height: calc(100vh - 118px);
     }
 
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(245, 247, 251, 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-      padding: 28px 32px 14px;
+      background: transparent;
+      border-bottom: none;
+      padding: 24px 28px 4px;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
@@ -331,53 +485,280 @@
     }
     .topbar-left {
       display: flex;
-      align-items: center;
-      gap: 14px;
+      flex-direction: column;
+      gap: 4px;
       min-width: 0;
+    }
+    .breadcrumb-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--suwon-navy);
+      background: var(--suwon-navy-soft);
+      padding: 3px 11px;
+      border-radius: 999px;
+      width: fit-content;
     }
     .menu-toggle-btn {
       display: none;
       align-items: center;
       justify-content: center;
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
-      border: 1px solid var(--line-strong);
-      background: #ffffff;
-      color: var(--suwon-navy);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
       font-size: 1.25rem;
       cursor: pointer;
     }
     .page-title {
-      margin: 4px 0 0;
-      font-size: 2.3rem;
+      margin: 2px 0 0;
+      font-size: 2.05rem;
       font-weight: 800;
       color: var(--suwon-navy-dark);
-      letter-spacing: -0.035em;
-      line-height: 1.18;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
     }
-    .page-subtitle {
-      display: none;
-    }
+    .page-subtitle { display: none; }
 
     .content-body {
-      padding: 24px 32px 52px;
+      padding: 18px 28px 56px;
       flex: 1;
     }
     .wide-container {
-      max-width: 1440px;
+      max-width: 1460px;
       margin: 0 auto;
+    }
+    .corp-footer {
+      border-top: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink-subtle);
+      font-size: 0.84rem;
+      padding: 16px 28px;
+      text-align: center;
     }
 
     @media (max-width: 980px) {
-      .sidebar { transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); }
-      .main-area { margin-left: 0; }
+      .corp-gnb-bar { display: none; }
+      .sidebar { display: flex; }
       .menu-toggle-btn { display: inline-flex; }
-      .topbar { padding: 20px 18px 12px; align-items: flex-end; }
-      .page-title { font-size: 1.65rem; }
-      .content-body { padding: 18px 16px 40px; }
+      .corp-brand-inner { padding: 10px 14px; }
+      .sidebar-app-en { display: none; }
+      .sidebar-app-name { font-size: 1.04rem; }
+      .sidebar-logo-pill { padding: 5px 9px; }
+      .sidebar-logo-pill img { height: 22px; }
+      .sidebar-user-card { display: none !important; }
+      #headerInstallBtn, #logoutBtn { display: none !important; }
+      .topbar { padding: 16px 16px 4px; }
+      .page-title { font-size: 1.55rem; }
+      .content-body { padding: 14px 14px 40px; }
     }
+
+    /* ========== 📊 상담 통계 차트 & 📂 서식 & 📤 PDF 업로드 전용 스타일 ========== */
+    .subtab-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #e6eef8;
+      padding: 5px;
+      border-radius: 13px;
+      margin-bottom: 18px;
+    }
+    .subtab-btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .subtab-btn:hover { color: var(--suwon-navy); }
+    .subtab-btn.active {
+      background: #ffffff;
+      color: var(--suwon-navy);
+      box-shadow: 0 3px 10px rgba(7, 30, 61, 0.1);
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 980px) {
+      .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(7, 30, 61, 0.04);
+    }
+    .stat-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--suwon-navy-dark);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+    .stat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: var(--suwon-navy-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+    .stat-icon.gold { background: var(--suwon-gold-soft); }
+    .stats-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 980px) {
+      .stats-grid-2 { grid-template-columns: 1fr; }
+    }
+    .vbar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      height: 220px;
+      padding: 18px 10px 6px;
+      border-bottom: 1.5px solid var(--line-strong);
+      overflow-x: auto;
+    }
+    .vbar-col {
+      flex: 1;
+      min-width: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .vbar-val {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--suwon-navy);
+    }
+    .vbar-fill {
+      width: 100%;
+      max-width: 42px;
+      border-radius: 8px 8px 3px 3px;
+      background: linear-gradient(180deg, #0e529a 0%, #003670 100%);
+      min-height: 6px;
+      transition: height 0.3s ease;
+    }
+    .vbar-fill.gold {
+      background: linear-gradient(180deg, #f3c623 0%, #d4a300 100%);
+    }
+    .vbar-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hbar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .hbar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .hbar-track {
+      height: 11px;
+      background: #eaf0f8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .hbar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #003670 0%, #1d63b8 100%);
+    }
+    .hbar-fill.gold {
+      background: linear-gradient(90deg, #d6a400 0%, #f2c938 100%);
+    }
+    .hbar-fill.green {
+      background: linear-gradient(90deg, #15803d 0%, #22c55e 100%);
+    }
+
+    .upload-dropzone {
+      border: 2px dashed #9fb8d8;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #f8fbff 0%, #f1f6fd 100%);
+      padding: 34px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .upload-dropzone:hover,
+    .upload-dropzone.dragover {
+      border-color: var(--suwon-navy);
+      background: #e8f1fc;
+      box-shadow: 0 0 0 4px rgba(0, 54, 112, 0.08);
+    }
+    .upload-drop-icon {
+      font-size: 2.4rem;
+      margin-bottom: 8px;
+    }
+    .upload-drop-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--suwon-navy-dark);
+      margin-bottom: 4px;
+    }
+    .upload-drop-sub {
+      font-size: 0.88rem;
+      color: var(--ink-subtle);
+    }
+    .ext-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: var(--suwon-navy-soft);
+      color: var(--suwon-navy);
+    }
+    .ext-badge.pdf { background: #fee2e2; color: #b91c1c; }
+    .ext-badge.hwp, .ext-badge.hwpx { background: #dbeafe; color: #1d4ed8; }
+    .ext-badge.xlsx, .ext-badge.xls { background: #dcfce7; color: #15803d; }
+    .ext-badge.docx, .ext-badge.doc { background: #ede9fe; color: #6d28d9; }
 
     /* ========== 대표화면 (홈 대시보드) ========== */
     .home-hero {
@@ -2553,100 +2934,233 @@
     </div>
   </div>
 
-  <!-- 메인 앱 쉘 -->
+  <!-- 메인 앱 쉘 (기업형 상단 로고 + 가로 대메뉴 + 호버 드롭다운) -->
   <div id="mainApp" class="app-shell hidden">
     <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
 
-    <!-- ================= 왼쪽 사이드바 ================= -->
-    <aside id="sidebar" class="sidebar" aria-label="주 메뉴">
-      <button id="homeLogoBtn" type="button" class="sidebar-brand-btn home-active" title="대표화면(홈)으로 이동">
-        <span class="sidebar-logo-pill">
-          <img src="/static/suwon-logo.png" alt="수원대학교 로고" />
-        </span>
-        <h1 class="sidebar-app-name">대학원 AI 어시스턴스</h1>
-        <div class="sidebar-app-en">THE UNIVERSITY OF SUWON</div>
-      </button>
+    <!-- ================= 기업형 상단 헤더 (브랜드 바 + 가로 GNB 바) ================= -->
+    <header class="corp-header">
+      <div class="corp-brand-bar">
+        <div class="corp-brand-inner">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <button id="menuToggleBtn" class="menu-toggle-btn" type="button" aria-label="모바일 메뉴 열기">☰</button>
+            <button id="homeLogoBtn" type="button" class="corp-brand-btn home-active" title="대표화면(홈)으로 이동">
+              <span class="sidebar-logo-pill">
+                <img src="/static/suwon-logo.png" alt="수원대학교 로고" />
+              </span>
+              <span class="corp-brand-titles">
+                <span class="sidebar-app-name">대학원 AI 어시스턴스</span>
+                <span class="sidebar-app-en">THE UNIVERSITY OF SUWON · GRADUATE SCHOOL</span>
+              </span>
+            </button>
+          </div>
 
-      <nav class="sidebar-nav">
-        <div class="nav-group">
-          <div class="nav-group-label">규정 검색</div>
-          <button type="button" class="nav-item" data-view="search" data-scope="academic">
-            <span class="nav-icon">📚</span><span>학사 규정</span>
-          </button>
-          <button type="button" class="nav-item" data-view="search" data-scope="admission">
-            <span class="nav-icon">📝</span><span>입시</span>
-          </button>
-          <button type="button" class="nav-item" data-view="search" data-scope="law">
-            <span class="nav-icon">⚖️</span><span>고등교육법</span>
-          </button>
-          <button type="button" class="nav-item" data-view="search" data-scope="compare">
-            <span class="nav-icon">🆚</span><span>학칙·법령 비교</span>
-          </button>
-          <button type="button" class="nav-item" data-view="search" data-scope="all">
-            <span class="nav-icon">🔎</span><span>전체 통합 검색</span>
-          </button>
+          <div class="corp-util-right">
+            <div id="sidebarUserCard" class="sidebar-user-card hidden">
+              <span id="sidebarUserName" class="sidebar-user-name">👤 사용자</span>
+              <span id="sidebarUserRole" class="role-badge staff">직원</span>
+              <span id="sidebarUserId" class="sidebar-user-id-tag">@id</span>
+              <button id="openChangePwBtn" class="sidebar-pw-btn" type="button">🔑 비번 변경</button>
+            </div>
+            <button id="syncNowBtn" class="header-util-btn hidden" type="button" title="최신 상담·일정·연락망 불러오기">🔄 동기화</button>
+            <button id="openQuickMemoBtn" class="header-util-btn gold" type="button">✏️ 빠른 상담 메모</button>
+            <button id="headerInstallBtn" class="header-util-btn install hidden" type="button">📲 앱 설치</button>
+            <button id="logoutBtn" class="header-util-btn hidden" type="button">🔒 로그아웃</button>
+          </div>
         </div>
+      </div>
 
-        <div class="nav-group">
-          <div class="nav-group-label">업무 지원</div>
-          <button type="button" class="nav-item" data-view="contacts">
-            <span class="nav-icon">☎️</span><span>내부 연락망</span>
-          </button>
-          <button type="button" class="nav-item" data-view="schedules">
-            <span class="nav-icon">📅</span><span>학사·입학 일정</span>
-          </button>
-        </div>
+      <!-- 가로 대메뉴 바 (마우스 올리면 하위 탭 펼쳐짐) -->
+      <nav class="corp-gnb-bar" aria-label="주 메뉴">
+        <div class="corp-gnb-inner">
+          <div class="gnb-item">
+            <button type="button" class="gnb-trigger active" data-gnb-group="home" data-view="home">
+              <span>🏠 대시보드</span>
+            </button>
+          </div>
 
-        <div class="nav-group">
-          <div class="nav-group-label">상담 관리</div>
-          <button type="button" class="nav-item" data-view="consultations">
-            <span class="nav-icon">🗂️</span><span>상담 기록</span>
-          </button>
-        </div>
+          <div class="gnb-item">
+            <button type="button" class="gnb-trigger" data-gnb-group="search" data-view="search" data-scope="academic">
+              <span>📚 규정 검색</span><span class="gnb-caret">▾</span>
+            </button>
+            <div class="gnb-dropdown" role="menu">
+              <button type="button" class="gnb-sub-btn nav-item" data-view="search" data-scope="academic">
+                <span class="gnb-sub-icon">📚</span>
+                <span class="gnb-sub-text">
+                  <span class="gnb-sub-title">학사 규정</span>
+                  <span class="gnb-sub-desc">일반·특수대학원 시행세칙 및 학칙 검색</span>
+                </span>
+              </button>
+              <button type="button" class="gnb-sub-btn nav-item" data-view="search" data-scope="admission">
+                <span class="gnb-sub-icon">📝</span>
+                <span class="gnb-sub-text">
+                  <span class="gnb-sub-title">입시</span>
+                  <span class="gnb-sub-desc">2027 전기 내·외국인 입시 요강 및 영문 이메일</span>
+                </span>
+              </button>
+              <button type="button" class="gnb-sub-btn nav-item" data-view="search" data-scope="law">
+                <span class="gnb-sub-icon">⚖️</span>
+                <span class="gnb-sub-text">
+                  <span class="gnb-sub-title">고등교육법</span>
+                  <span class="gnb-sub-desc">고등교육법·시행령·등록금규칙·교원자격검정령</span>
+                </span>
+              </button>
+              <button type="button" class="gnb-sub-btn nav-item" data-view="search" data-scope="compare">
+                <span class="gnb-sub-icon">🆚</span>
+                <span class="gnb-sub-text">
+                  <span class="gnb-sub-title">학칙·법령 비교</span>
+                  <span class="gnb-sub-desc">수원대 학칙 vs 상위 국가법령 4열 비교표</span>
+                </span>
+              </button>
+              <button type="button" class="gnb-sub-btn nav-item" data-view="search" data-scope="all">
+                <span class="gnb-sub-icon">🔎</span>
+                <span class="gnb-sub-text">
+                  <span class="gnb-sub-title">전체 통합 검색</span>
+                  <span class="gnb-sub-desc">학사·입시·고등교육법 한 번에 통합 검색</span>
+                </span>
+              </button>
+            </div>
+          </div>
 
-        <div id="adminNavGroup" class="nav-group hidden">
-          <div class="nav-group-label">관리자</div>
-          <button type="button" class="nav-item" data-view="users">
-            <span class="nav-icon">👥</span><span>계정 관리</span>
-          </button>
+          <div class="gnb-item">
+            <button type="button" class="gnb-trigger" data-gnb-group="support" data-view="contacts">
+              <span>🏢 업무 지원</span><span class="gnb-caret">▾</span>
+            </button>
+            <div class="gnb-dropdown" role="menu">
+              <button type="button" class="gnb-sub-btn nav-item" data-view="contacts">
+                <span class="gnb-sub-icon">☎️</span>
+                <span class="gnb-sub-text">
+                  <span class="gnb-sub-title">내부 연락망</span>
+                  <span class="gnb-sub-desc">행정부서·대학원학과·교수 및 학부 3탭 검색</span>
+                </span>
+              </button>
+              <button type="button" class="gnb-sub-btn nav-item" data-view="schedules">
+                <span class="gnb-sub-icon">🗓️</span>
+                <span class="gnb-sub-text">
+                  <span class="gnb-sub-title">학사·입학 일정</span>
+                  <span class="gnb-sub-desc">연결 가로 바 월별 달력 및 일정 관리</span>
+                </span>
+              </button>
+              <button type="button" class="gnb-sub-btn nav-item" data-view="forms">
+                <span class="gnb-sub-icon">📂</span>
+                <span class="gnb-sub-text">
+                  <span class="gnb-sub-title">서식</span>
+                  <span class="gnb-sub-desc">휴학·논문대체·자퇴 등 자주 쓰는 신청서 양식함</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="gnb-item">
+            <button type="button" class="gnb-trigger" data-gnb-group="consult" data-view="consultations">
+              <span>💬 상담 관리</span><span class="gnb-caret">▾</span>
+            </button>
+            <div class="gnb-dropdown" role="menu">
+              <button type="button" class="gnb-sub-btn nav-item" data-view="consultations">
+                <span class="gnb-sub-icon">🗂️</span>
+                <span class="gnb-sub-text">
+                  <span class="gnb-sub-title">상담 기록</span>
+                  <span class="gnb-sub-desc">누적 상담 대장 조회·바로 수정·엑셀 다운로드</span>
+                </span>
+              </button>
+              <button type="button" class="gnb-sub-btn nav-item" data-view="stats">
+                <span class="gnb-sub-icon">📊</span>
+                <span class="gnb-sub-text">
+                  <span class="gnb-sub-title">상담 통계</span>
+                  <span class="gnb-sub-desc">월별·대학원별·유형별·담당자별 민원 통계 분석</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="gnb-item">
+            <button type="button" class="gnb-trigger" data-gnb-group="data" data-view="data_upload">
+              <span>💾 데이터</span><span class="gnb-caret">▾</span>
+            </button>
+            <div class="gnb-dropdown" role="menu">
+              <button type="button" class="gnb-sub-btn nav-item" data-view="data_upload">
+                <span class="gnb-sub-icon">📤</span>
+                <span class="gnb-sub-text">
+                  <span class="gnb-sub-title">PDF 업로드</span>
+                  <span class="gnb-sub-desc">학사 규정·입시·고등교육법·연락망 탭별 PDF 관리</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div id="adminNavGroup" class="gnb-item align-right hidden">
+            <button type="button" class="gnb-trigger" data-gnb-group="admin" data-view="users">
+              <span>👑 관리자</span><span class="gnb-caret">▾</span>
+            </button>
+            <div class="gnb-dropdown" role="menu">
+              <button type="button" class="gnb-sub-btn nav-item" data-view="users">
+                <span class="gnb-sub-icon">👥</span>
+                <span class="gnb-sub-text">
+                  <span class="gnb-sub-title">계정 관리</span>
+                  <span class="gnb-sub-desc">팀장·직원·조교 계정 발급·수정·즉시 차단</span>
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
       </nav>
+    </header>
 
-      <div class="sidebar-footer">
-        <div id="sidebarUserCard" class="sidebar-user-card hidden">
-          <div class="sidebar-user-top">
-            <span id="sidebarUserName" class="sidebar-user-name">👤 사용자</span>
-            <span id="sidebarUserRole" class="role-badge staff">직원</span>
-          </div>
-          <div class="sidebar-user-sub">
-            <span id="sidebarUserId">@id</span>
-            <button id="openChangePwBtn" class="sidebar-pw-btn" type="button">🔑 비번 변경</button>
-          </div>
+    <!-- ================= 모바일 전용 슬라이드 서랍 메뉴 ================= -->
+    <aside id="sidebar" class="sidebar" aria-label="모바일 주 메뉴">
+      <div style="padding:18px 18px 14px; border-bottom:1px solid rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:space-between;">
+        <span style="font-weight:800; font-size:1.06rem;">대학원 AI 어시스턴스</span>
+        <button id="closeMobileNavBtn" type="button" style="background:rgba(255,255,255,0.14); border:none; color:#fff; width:32px; height:32px; border-radius:8px; cursor:pointer; font-size:1rem;">✕</button>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <button type="button" class="nav-item" data-view="home">
+            <span class="nav-icon">🏠</span><span>업무 대시보드</span>
+          </button>
         </div>
-        <button id="headerInstallBtn" class="sidebar-action-btn sidebar-install-btn hidden" type="button">
-          📲 앱 설치
-        </button>
-        <button id="logoutBtn" class="sidebar-action-btn sidebar-logout-btn hidden" type="button">
-          🔒 로그아웃
-        </button>
+        <div class="nav-group">
+          <div class="nav-group-label">규정 검색</div>
+          <button type="button" class="nav-item" data-view="search" data-scope="academic"><span class="nav-icon">📚</span><span>학사 규정</span></button>
+          <button type="button" class="nav-item" data-view="search" data-scope="admission"><span class="nav-icon">📝</span><span>입시</span></button>
+          <button type="button" class="nav-item" data-view="search" data-scope="law"><span class="nav-icon">⚖️</span><span>고등교육법</span></button>
+          <button type="button" class="nav-item" data-view="search" data-scope="compare"><span class="nav-icon">🆚</span><span>학칙·법령 비교</span></button>
+          <button type="button" class="nav-item" data-view="search" data-scope="all"><span class="nav-icon">🔎</span><span>전체 통합 검색</span></button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-label">업무 지원</div>
+          <button type="button" class="nav-item" data-view="contacts"><span class="nav-icon">☎️</span><span>내부 연락망</span></button>
+          <button type="button" class="nav-item" data-view="schedules"><span class="nav-icon">🗓️</span><span>학사·입학 일정</span></button>
+          <button type="button" class="nav-item" data-view="forms"><span class="nav-icon">📂</span><span>서식</span></button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-label">상담 관리</div>
+          <button type="button" class="nav-item" data-view="consultations"><span class="nav-icon">🗂️</span><span>상담 기록</span></button>
+          <button type="button" class="nav-item" data-view="stats"><span class="nav-icon">📊</span><span>상담 통계</span></button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-group-label">데이터</div>
+          <button type="button" class="nav-item" data-view="data_upload"><span class="nav-icon">📤</span><span>PDF 업로드</span></button>
+        </div>
+        <div id="mobileAdminNavGroup" class="nav-group hidden">
+          <div class="nav-group-label">관리자</div>
+          <button type="button" class="nav-item" data-view="users"><span class="nav-icon">👥</span><span>계정 관리</span></button>
+        </div>
+      </nav>
+      <div style="padding:12px 14px; border-top:1px solid rgba(255,255,255,0.12); display:flex; gap:8px;">
+        <button id="mobilePwBtn" type="button" class="header-util-btn" style="flex:1; justify-content:center;">🔑 비번 변경</button>
+        <button id="mobileLogoutBtn" type="button" class="header-util-btn" style="flex:1; justify-content:center;">🔒 로그아웃</button>
       </div>
     </aside>
 
-    <!-- ================= 오른쪽 메인 콘텐츠 ================= -->
+    <!-- ================= 메인 콘텐츠 ================= -->
     <div class="main-area">
-      <header class="topbar">
+      <div class="topbar">
         <div class="topbar-left">
-          <button id="menuToggleBtn" class="menu-toggle-btn" type="button" aria-label="메뉴 열기">☰</button>
-          <div>
-            <h2 id="topbarTitle" class="page-title">대학원교학팀 업무 대시보드</h2>
-            <div id="topbarSub" class="page-subtitle hidden"></div>
-          </div>
+          <span id="topbarBreadcrumb" class="breadcrumb-pill">🏠 홈 · 대시보드</span>
+          <h2 id="topbarTitle" class="page-title">대학원교학팀 업무 대시보드</h2>
+          <div id="topbarSub" class="page-subtitle hidden"></div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-          <button id="syncNowBtn" class="btn btn-secondary hidden" type="button" title="최신 상담·일정·연락망 불러오기">🔄 동기화</button>
-          <button id="openQuickMemoBtn" class="btn btn-gold" type="button">✏️ 빠른 상담 메모</button>
-        </div>
-      </header>
+      </div>
 
       <main class="content-body">
         <!-- ========== VIEW 0: 대표화면 (홈 대시보드) ========== -->
@@ -3365,7 +3879,196 @@
             </div>
           </div>
         </section>
+
+        <!-- ========== VIEW 6: 📂 서식 (업무 지원 › 서식) ========== -->
+        <section id="viewForms" class="wide-container hidden">
+          <div class="subtab-bar" role="tablist" aria-label="서식 분류 탭">
+            <button type="button" class="subtab-btn active" data-form-cat="전체">📁 전체 서식</button>
+            <button type="button" class="subtab-btn" data-form-cat="학적(휴·복학·자퇴)">📝 학적(휴·복학·자퇴)</button>
+            <button type="button" class="subtab-btn" data-form-cat="논문·졸업">🎓 논문·졸업</button>
+            <button type="button" class="subtab-btn" data-form-cat="입학·장학">📋 입학·장학</button>
+            <button type="button" class="subtab-btn" data-form-cat="시험·기타">📌 시험·기타</button>
+          </div>
+
+          <div id="formUploadPanel" class="edit-panel hidden">
+            <div class="edit-panel-header">
+              <span>➕ 새 신청서·서식 업로드</span>
+              <button id="closeFormUploadBtn" class="btn-mini" type="button">닫기</button>
+            </div>
+            <div class="grid-3 form-group">
+              <div>
+                <label for="formCategorySelect">서식 분류</label>
+                <select id="formCategorySelect">
+                  <option value="학적(휴·복학·자퇴)">학적(휴·복학·자퇴)</option>
+                  <option value="논문·졸업">논문·졸업</option>
+                  <option value="입학·장학">입학·장학</option>
+                  <option value="시험·기타">시험·기타</option>
+                </select>
+              </div>
+              <div>
+                <label for="formTitleInput">서식 이름 (비우면 파일명 사용)</label>
+                <input type="text" id="formTitleInput" placeholder="예: 휴학원, 논문대체 학점이수 신청서" />
+              </div>
+              <div>
+                <label for="formDescInput">간단 안내 / 제출처 메모</label>
+                <input type="text" id="formDescInput" placeholder="예: 소속 학과장 날인 후 대학원교학팀 제출" />
+              </div>
+            </div>
+            <div id="formDropzone" class="upload-dropzone" style="margin-bottom: 14px;">
+              <div class="upload-drop-icon">📂</div>
+              <div id="formDropLabel" class="upload-drop-title">여기를 클릭하거나 서식 파일을 끌어다 놓으세요</div>
+              <div class="upload-drop-sub">지원 형식: HWP · HWPX · PDF · DOCX · XLSX · PPTX · ZIP (최대 30MB)</div>
+              <input type="file" id="formFileInput" accept=".hwp,.hwpx,.pdf,.docx,.doc,.xlsx,.xls,.pptx,.ppt,.zip" class="hidden" />
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button id="submitFormUploadBtn" class="btn btn-primary" type="button">⬆️ 서식 등록하기</button>
+              <button id="cancelFormUploadBtn" class="btn btn-secondary" type="button">취소</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div id="formsAlert" class="hidden" style="margin-top:0; margin-bottom:14px;"></div>
+            <div class="toolbar-row">
+              <input type="text" id="formSearchInput" placeholder="서식 이름, 파일명, 제출 안내로 검색..." />
+              <button id="openFormUploadBtn" class="btn btn-gold" type="button">➕ 새 서식 올리기</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="med-table">
+                <thead>
+                  <tr>
+                    <th style="width: 225px;">관리</th>
+                    <th style="width: 155px;">분류</th>
+                    <th style="width: 82px;">형식</th>
+                    <th>서식 이름 / 파일명</th>
+                    <th>제출 안내 · 비고</th>
+                    <th style="width: 140px;">등록일 / 용량</th>
+                  </tr>
+                </thead>
+                <tbody id="formsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW 7: 📊 상담 통계 (상담 관리 › 상담 통계) ========== -->
+        <section id="viewStats" class="wide-container hidden">
+          <div class="card" style="padding: 16px 20px; margin-bottom: 18px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+              <div class="subtab-bar" style="margin-bottom:0;" role="tablist" aria-label="통계 기간 선택">
+                <button type="button" class="subtab-btn active" data-stats-period="all">전체 기간</button>
+                <button type="button" class="subtab-btn" data-stats-period="month">이번 달</button>
+                <button type="button" class="subtab-btn" data-stats-period="30d">최근 30일</button>
+                <button type="button" class="subtab-btn" data-stats-period="6m">최근 6개월</button>
+              </div>
+              <button id="refreshStatsBtn" class="btn btn-secondary" type="button" style="padding:8px 14px;">🔄 통계 새로고침</button>
+            </div>
+          </div>
+
+          <div class="stats-row" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+            <div class="stat-card">
+              <div><div class="stat-label">총 상담 건수</div><div id="statKpiTotal" class="stat-value">0건</div></div>
+              <div class="stat-icon">💬</div>
+            </div>
+            <div class="stat-card">
+              <div><div class="stat-label">처리 완료율</div><div id="statKpiRate" class="stat-value">0%</div></div>
+              <div class="stat-icon">✅</div>
+            </div>
+            <div class="stat-card">
+              <div><div class="stat-label">미처리 (회신·확인)</div><div id="statKpiPending" class="stat-value">0건</div></div>
+              <div class="stat-icon gold">🔔</div>
+            </div>
+            <div class="stat-card">
+              <div><div class="stat-label">최다 문의 대학원</div><div id="statKpiTopSchool" class="stat-value" style="font-size:1.3rem;">-</div></div>
+              <div class="stat-icon">🎓</div>
+            </div>
+          </div>
+
+          <div class="stats-grid-2">
+            <div class="card" style="margin-bottom:0;">
+              <h3 class="section-title"><span>📅 월별 상담 건수 추이</span></h3>
+              <div id="statsMonthlyChart" class="vbar-chart"></div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h3 class="section-title"><span>🎓 대학원별 상담 비중</span></h3>
+              <div id="statsSchoolChart" class="hbar-list"></div>
+            </div>
+          </div>
+
+          <div class="stats-grid-2">
+            <div class="card" style="margin-bottom:0;">
+              <h3 class="section-title"><span>🏷️ 주요 민원 유형 분석</span></h3>
+              <div id="statsTopicChart" class="hbar-list"></div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h3 class="section-title"><span>👥 담당자별 상담·처리 현황</span></h3>
+              <div class="table-wrap">
+                <table class="med-table">
+                  <thead>
+                    <tr>
+                      <th>담당자</th>
+                      <th style="width:76px;">전체</th>
+                      <th style="width:76px;">완료</th>
+                      <th style="width:76px;">미처리</th>
+                      <th style="width:120px;">완료율</th>
+                    </tr>
+                  </thead>
+                  <tbody id="statsStaffBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW 8: 📤 PDF 업로드 (데이터 › PDF 업로드) ========== -->
+        <section id="viewDataUpload" class="wide-container hidden">
+          <div class="subtab-bar" role="tablist" aria-label="PDF 업로드 분류 탭">
+            <button type="button" class="subtab-btn active" data-pdf-cat="regulations">📚 학사 규정 <span id="pdfCnt-regulations" style="opacity:0.75;"></span></button>
+            <button type="button" class="subtab-btn" data-pdf-cat="admissions">📝 입시 <span id="pdfCnt-admissions" style="opacity:0.75;"></span></button>
+            <button type="button" class="subtab-btn" data-pdf-cat="laws">⚖️ 고등교육법·법령 <span id="pdfCnt-laws" style="opacity:0.75;"></span></button>
+            <button type="button" class="subtab-btn" data-pdf-cat="contacts">☎️ 내부 연락망 PDF <span id="pdfCnt-contacts" style="opacity:0.75;"></span></button>
+          </div>
+
+          <div class="card">
+            <div id="pdfCatNotice" class="alert alert-info" style="margin-top:0; margin-bottom:16px;"></div>
+            <div id="pdfUploadAlert" class="hidden" style="margin-top:0; margin-bottom:16px;"></div>
+
+            <div id="pdfDropzone" class="upload-dropzone" style="margin-bottom: 18px;">
+              <div class="upload-drop-icon">📤</div>
+              <div id="pdfDropTitle" class="upload-drop-title">[학사 규정] PDF 파일을 끌어다 놓거나 클릭해서 선택하세요</div>
+              <div class="upload-drop-sub">같은 파일명으로 올리면 최신 버전으로 자동 교체되며 검색 캐시가 즉시 갱신됩니다 (PDF, 최대 50MB)</div>
+              <input type="file" id="pdfUploadInput" accept=".pdf,application/pdf" multiple class="hidden" />
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+              <h3 class="section-title" style="margin:0;">
+                <span id="pdfListHeading">📄 현재 등록된 [학사 규정] PDF 파일</span>
+              </h3>
+              <button id="reindexLawsBtn" class="btn btn-gold hidden" type="button">⚡ 법령 RAG 색인 갱신 (임베딩 재구축)</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="med-table">
+                <thead>
+                  <tr>
+                    <th style="width: 180px;">관리</th>
+                    <th>PDF 파일명</th>
+                    <th style="width: 110px;">용량</th>
+                    <th style="width: 160px;">최종 수정일</th>
+                  </tr>
+                </thead>
+                <tbody id="dataPdfBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </main>
+
+      <footer class="corp-footer">
+        수원대학교 대학원교학팀 · <strong>대학원 AI 어시스턴스</strong> &nbsp;|&nbsp; 학사 규정 · 입시 · 고등교육법 · 업무 지원 · 상담 관리 통합 포털
+      </footer>
     </div>
 
     <!-- ================= 오른쪽 빠른 상담 메모 서랍 ================= -->
@@ -3925,12 +4628,31 @@
         btn.classList.toggle("active", isMatch);
       });
 
+      const groupByView = {
+        home: "home",
+        search: "search",
+        contacts: "support",
+        schedules: "support",
+        forms: "support",
+        consultations: "consult",
+        stats: "consult",
+        data_upload: "data",
+        users: "admin",
+      };
+      const activeGroup = groupByView[currentView] || "home";
+      document.querySelectorAll(".gnb-trigger").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.gnbGroup === activeGroup);
+      });
+
       const viewMap = {
         home: "viewHome",
         search: "viewSearch",
         contacts: "viewContacts",
         schedules: "viewSchedules",
+        forms: "viewForms",
         consultations: "viewConsultations",
+        stats: "viewStats",
+        data_upload: "viewDataUpload",
         users: "viewUsers",
       };
       if (currentView === "users" && (!currentUser || currentUser.role !== "admin")) {
@@ -3940,13 +4662,19 @@
         $(id).classList.toggle("hidden", key !== currentView);
       });
 
+      const crumbEl = $("topbarBreadcrumb");
+      const setPageHead = (crumb, title) => {
+        if (crumbEl) crumbEl.textContent = crumb;
+        $("topbarTitle").textContent = title;
+      };
+
       if (currentView === "home") {
-        $("topbarTitle").textContent = "대학원교학팀 업무 대시보드";
+        setPageHead("🏠 홈 · 대시보드", "대학원교학팀 업무 대시보드");
         renderHomeDashboard();
         if (serverWritable) syncFromServer(true);
       } else if (currentView === "search") {
         const meta = SCOPE_META[currentScope] || SCOPE_META.academic;
-        $("topbarTitle").textContent = meta.title;
+        setPageHead(`📚 규정 검색  ›  ${meta.title}`, meta.title);
         $("questionInput").placeholder = meta.placeholder;
 
         const isAdm = currentScope === "admission";
@@ -3964,23 +4692,36 @@
           renderViewerEmpty();
         }
       } else if (currentView === "contacts") {
-        $("topbarTitle").textContent = "내부 연락망";
+        setPageHead("🏢 업무 지원  ›  내부 연락망", "내부 연락망");
         switchContactTab(currentContactTab);
         if (serverWritable) syncFromServer(true);
       } else if (currentView === "schedules") {
-        $("topbarTitle").textContent = "학사 · 입학 일정";
+        setPageHead("🏢 업무 지원  ›  학사·입학 일정", "학사 · 입학 일정");
         renderScheduleCalendar();
         renderSchedulesTable();
         if (serverWritable) syncFromServer(true);
+      } else if (currentView === "forms") {
+        setPageHead("🏢 업무 지원  ›  서식", "서식 (자주 쓰는 신청서·양식함)");
+        loadForms();
       } else if (currentView === "consultations") {
-        $("topbarTitle").textContent = "상담 기록";
+        setPageHead("💬 상담 관리  ›  상담 기록", "상담 기록");
         renderHistoryTable();
         if (serverWritable) syncFromServer(true);
+      } else if (currentView === "stats") {
+        setPageHead("💬 상담 관리  ›  상담 통계", "상담 통계");
+        renderConsultStats();
+        if (serverWritable) syncFromServer(true);
+      } else if (currentView === "data_upload") {
+        setPageHead("💾 데이터  ›  PDF 업로드", "PDF 업로드 관리");
+        loadDataPdfs();
       } else if (currentView === "users") {
-        $("topbarTitle").textContent = "계정 관리";
+        setPageHead("👑 관리자  ›  계정 관리", "계정 관리");
         loadAdminUsers();
       }
 
+      if (document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+      }
       closeMobileSidebar();
     }
 
@@ -4055,6 +4796,7 @@
           else if (currentView === "contacts") renderContactsTable();
           else if (currentView === "schedules") { renderScheduleCalendar(); renderSchedulesTable(); }
           else if (currentView === "consultations") renderHistoryTable();
+          else if (currentView === "stats") renderConsultStats();
         }
         if (!silent) showToast("✅ 팀 공유 데이터를 최신 상태로 동기화했습니다!");
         return true;
@@ -5855,6 +6597,7 @@
       const hasUser = Boolean(currentUser && currentUser.username);
       const isAdmin = Boolean(currentUser && currentUser.role === "admin");
       $("adminNavGroup").classList.toggle("hidden", !isAdmin);
+      if ($("mobileAdminNavGroup")) $("mobileAdminNavGroup").classList.toggle("hidden", !isAdmin);
       $("sidebarUserCard").classList.toggle("hidden", !hasUser);
       if (hasUser) {
         const pos = currentUser.position || "직원";
@@ -6399,7 +7142,440 @@
     });
     $("submitChangePwBtn").addEventListener("click", submitOwnPasswordChange);
 
+    // ========== 📂 업무 지원 › 서식함 ==========
+    let formsList = [];
+    let currentFormCat = "전체";
+    let selectedFormFile = null;
+
+    async function loadForms() {
+      hideBanner("formsAlert");
+      try {
+        const res = await fetch("/api/forms", { cache: "no-store" });
+        if (res.status === 401) {
+          showLockScreen("로그인 시간이 만료되었어요. 다시 로그인해 주세요.");
+          return;
+        }
+        const data = await res.json();
+        formsList = Array.isArray(data.forms) ? data.forms : [];
+        if (data.server_writable === false) {
+          showBanner("formsAlert", "info", "읽기 전용 서버에서는 다운로드만 가능하며, 서식 업로드·삭제는 로컬/공유 PC 서버에서 이용하실 수 있어요.");
+        }
+        renderFormsTable();
+      } catch (e) {
+        showBanner("formsAlert", "error", "서식 목록을 불러오지 못했어요.");
+      }
+    }
+
+    function renderFormsTable() {
+      const kw = ($("formSearchInput").value || "").trim().toLowerCase();
+      const filtered = formsList.filter((f) => {
+        if (currentFormCat !== "전체" && f.category !== currentFormCat) return false;
+        if (kw && ![f.title, f.filename, f.category, f.description].some((v) => String(v || "").toLowerCase().includes(kw))) return false;
+        return true;
+      });
+
+      const tbody = $("formsBody");
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#6b7280; padding:44px 16px;">등록된 서식이 아직 없습니다. 오른쪽 위 <strong>[➕ 새 서식 올리기]</strong> 버튼으로 휴학원·논문대체 신청서 등을 올려 보세요!</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((f) => {
+        const extCls = (f.ext || "").toLowerCase();
+        const dlUrl = `/api/forms/download?file=${encodeURIComponent(f.filename)}`;
+        return `<tr>
+          <td>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="btn-mini" href="${dlUrl}" style="text-decoration:none; background:var(--suwon-navy); color:#fff; border-color:var(--suwon-navy);">⬇️ 다운로드</a>
+              <button type="button" class="btn-mini form-copy-guide-btn" data-title="${escapeHtml(f.title)}" data-desc="${escapeHtml(f.description || "")}">📋 안내복사</button>
+              <button type="button" class="btn-mini danger form-delete-btn" data-file="${escapeHtml(f.filename)}">🗑️ 삭제</button>
+            </div>
+          </td>
+          <td><span class="cat-pill">${escapeHtml(f.category)}</span></td>
+          <td><span class="ext-badge ${escapeHtml(extCls)}">${escapeHtml(f.ext || "FILE")}</span></td>
+          <td>
+            <div style="font-weight:800; color:var(--suwon-navy-dark);">${escapeHtml(f.title)}</div>
+            <div style="font-size:0.8rem; color:var(--ink-subtle);">${escapeHtml(f.filename)}</div>
+          </td>
+          <td style="color:var(--ink-muted);">${escapeHtml(f.description || "-")}</td>
+          <td style="font-size:0.83rem; color:var(--ink-subtle);">
+            <div>${escapeHtml(f.updated_at || "-")}</div>
+            <div>${escapeHtml(String(f.size_kb || 1))} KB</div>
+          </td>
+        </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll(".form-copy-guide-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const t = btn.dataset.title || "신청서";
+          const d = btn.dataset.desc ? ` (${btn.dataset.desc})` : "";
+          const msg = `[수원대학교 대학원교학팀] '${t}' 서식을 작성하시어 대학원교학팀으로 제출해 주시기 바랍니다.${d} (문의: 031-220-2251, 2252)`;
+          try {
+            await navigator.clipboard.writeText(msg);
+            showToast(`📋 '${t}' 제출 안내 문구가 복사되었습니다!`);
+          } catch (e) {
+            showToast("⚠️ 복사 권한을 확인해 주세요.");
+          }
+        });
+      });
+
+      tbody.querySelectorAll(".form-delete-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const fname = btn.dataset.file;
+          if (!confirm(`'${fname}' 서식을 삭제할까요?`)) return;
+          try {
+            const res = await fetch(`/api/forms?file=${encodeURIComponent(fname)}`, { method: "DELETE" });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              showBanner("formsAlert", "error", data.error_message || "서식 삭제에 실패했습니다.");
+              return;
+            }
+            formsList = data.forms || [];
+            renderFormsTable();
+            showToast("🗑️ 서식이 삭제되었습니다.");
+          } catch (e) {
+            showBanner("formsAlert", "error", "서버 연결을 확인해 주세요.");
+          }
+        });
+      });
+    }
+
+    async function submitFormUpload() {
+      if (!selectedFormFile) {
+        showBanner("formsAlert", "error", "업로드할 서식 파일을 먼저 선택해 주세요.");
+        return;
+      }
+      const fd = new FormData();
+      fd.append("file", selectedFormFile);
+      fd.append("category", $("formCategorySelect").value || "학적(휴·복학·자퇴)");
+      fd.append("title", $("formTitleInput").value.trim());
+      fd.append("description", $("formDescInput").value.trim());
+
+      $("submitFormUploadBtn").disabled = true;
+      try {
+        const res = await fetch("/api/forms/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showBanner("formsAlert", "error", data.error_message || "서식 업로드에 실패했습니다.");
+          return;
+        }
+        formsList = data.forms || [];
+        selectedFormFile = null;
+        $("formFileInput").value = "";
+        $("formTitleInput").value = "";
+        $("formDescInput").value = "";
+        $("formDropLabel").textContent = "여기를 클릭하거나 서식 파일을 끌어다 놓으세요";
+        $("formUploadPanel").classList.add("hidden");
+        renderFormsTable();
+        showBanner("formsAlert", "success", data.message || "서식이 등록되었습니다!");
+      } catch (e) {
+        showBanner("formsAlert", "error", "네트워크 오류로 서식 업로드에 실패했습니다.");
+      } finally {
+        $("submitFormUploadBtn").disabled = false;
+      }
+    }
+
+    // ========== 📊 상담 관리 › 상담 통계 ==========
+    let currentStatsPeriod = "all";
+
+    function classifyConsultTopic(row) {
+      const text = `${row["질문내용"] || ""} ${row["답변요약"] || ""} ${row["근거조항"] || ""}`;
+      if (/논문|학점\s*대체|학위청구|프로포절|심사/.test(text)) return "논문 · 학점대체";
+      if (/휴학|복학|자퇴|제적|재입학|전과|전공\s*변경/.test(text)) return "휴학 · 복학 · 학적";
+      if (/입시|모집|원서|면접|신입|편입|외국인|트랙|아포스티유/.test(text)) return "입시 · 모집요강";
+      if (/등록금|반환|장학|감면|수업료/.test(text)) return "등록금 · 장학";
+      if (/수료|연구등록|졸업|이수학점|수업연한|조기수료/.test(text)) return "수료 · 졸업 · 학점";
+      if (/외국어시험|종합시험|면제|교원자격|무시험검정/.test(text)) return "시험 · 자격검정";
+      return "기타 일반 문의";
+    }
+
+    function filterConsultationsByPeriod(rows, period) {
+      if (period === "all") return rows;
+      const now = new Date();
+      const ymNow = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const cutoff30 = new Date(now.getTime() - 30 * 86400000);
+      const cutoff6m = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+
+      return rows.filter((r) => {
+        const dtStr = String(r["상담일시"] || "").slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dtStr)) return false;
+        if (period === "month") return dtStr.startsWith(ymNow);
+        const d = new Date(`${dtStr}T00:00:00`);
+        if (period === "30d") return d >= cutoff30;
+        if (period === "6m") return d >= cutoff6m;
+        return true;
+      });
+    }
+
+    function renderConsultStats() {
+      const rows = filterConsultationsByPeriod(consultations, currentStatsPeriod);
+      const total = rows.length;
+      const doneCnt = rows.filter((r) => normalizeConsultStatus(r["처리상태"]) === "완료").length;
+      const pendCnt = total - doneCnt;
+      const rate = total ? Math.round((doneCnt / total) * 100) : 0;
+
+      // 대학원별 집계
+      const schoolMap = {};
+      rows.forEach((r) => {
+        const sc = String(r["대학원구분"] || "미지정").trim() || "미지정";
+        schoolMap[sc] = (schoolMap[sc] || 0) + 1;
+      });
+      const schoolSorted = Object.entries(schoolMap).sort((a, b) => b[1] - a[1]);
+      const topSchool = schoolSorted.length ? `${schoolSorted[0][0]} (${schoolSorted[0][1]}건)` : "-";
+
+      $("statKpiTotal").textContent = `${total}건`;
+      $("statKpiRate").textContent = `${rate}%`;
+      $("statKpiPending").textContent = `${pendCnt}건`;
+      $("statKpiTopSchool").textContent = topSchool;
+
+      // 1) 월별 추이 세로 막대 차트
+      const monthMap = {};
+      rows.forEach((r) => {
+        const ym = String(r["상담일시"] || "").slice(0, 7);
+        if (/^\d{4}-\d{2}$/.test(ym)) monthMap[ym] = (monthMap[ym] || 0) + 1;
+      });
+      const months = Object.entries(monthMap).sort((a, b) => a[0].localeCompare(b[0])).slice(-8);
+      const maxM = Math.max(1, ...months.map((m) => m[1]));
+      const mEl = $("statsMonthlyChart");
+      if (!months.length) {
+        mEl.innerHTML = '<div style="width:100%; text-align:center; color:var(--ink-subtle); align-self:center;">표시할 월별 상담 데이터가 없습니다.</div>';
+      } else {
+        mEl.innerHTML = months.map(([ym, cnt], idx) => {
+          const pct = Math.max(8, Math.round((cnt / maxM) * 100));
+          const isLast = idx === months.length - 1;
+          return `<div class="vbar-col">
+            <div class="vbar-val">${cnt}건</div>
+            <div class="vbar-fill ${isLast ? "gold" : ""}" style="height:${Math.round(pct * 1.45)}px;"></div>
+            <div class="vbar-label">${escapeHtml(ym.slice(2))}</div>
+          </div>`;
+        }).join("");
+      }
+
+      // 2) 대학원별 비중 가로 바
+      const scEl = $("statsSchoolChart");
+      if (!schoolSorted.length) {
+        scEl.innerHTML = '<div class="privacy-note">표시할 대학원별 데이터가 없습니다.</div>';
+      } else {
+        scEl.innerHTML = schoolSorted.slice(0, 7).map(([sc, cnt], idx) => {
+          const pct = total ? Math.round((cnt / total) * 100) : 0;
+          return `<div class="hbar-row">
+            <div class="hbar-head"><span>${escapeHtml(sc)}</span><span style="color:var(--suwon-navy);">${cnt}건 (${pct}%)</span></div>
+            <div class="hbar-track"><div class="hbar-fill ${idx === 0 ? "gold" : ""}" style="width:${Math.max(4, pct)}%;"></div></div>
+          </div>`;
+        }).join("");
+      }
+
+      // 3) 주요 민원 유형 가로 바
+      const topicMap = {};
+      rows.forEach((r) => {
+        const tp = classifyConsultTopic(r);
+        topicMap[tp] = (topicMap[tp] || 0) + 1;
+      });
+      const topicSorted = Object.entries(topicMap).sort((a, b) => b[1] - a[1]);
+      const tpEl = $("statsTopicChart");
+      if (!topicSorted.length) {
+        tpEl.innerHTML = '<div class="privacy-note">표시할 민원 유형 데이터가 없습니다.</div>';
+      } else {
+        tpEl.innerHTML = topicSorted.map(([tp, cnt], idx) => {
+          const pct = total ? Math.round((cnt / total) * 100) : 0;
+          return `<div class="hbar-row">
+            <div class="hbar-head"><span>${escapeHtml(tp)}</span><span style="color:var(--suwon-navy);">${cnt}건 (${pct}%)</span></div>
+            <div class="hbar-track"><div class="hbar-fill ${idx === 0 ? "green" : ""}" style="width:${Math.max(4, pct)}%;"></div></div>
+          </div>`;
+        }).join("");
+      }
+
+      // 4) 담당자별 처리 현황 표
+      const staffMap = {};
+      rows.forEach((r) => {
+        const mgr = String(r["업무담당자"] || "").trim();
+        const csl = String(r["담당상담원"] || "").trim();
+        const key = (mgr && mgr !== "미입력" && mgr !== "미지정") ? mgr : (csl || "미지정");
+        if (!staffMap[key]) staffMap[key] = { total: 0, done: 0, pend: 0 };
+        staffMap[key].total += 1;
+        if (normalizeConsultStatus(r["처리상태"]) === "완료") staffMap[key].done += 1;
+        else staffMap[key].pend += 1;
+      });
+      const staffSorted = Object.entries(staffMap).sort((a, b) => b[1].total - a[1].total);
+      const stBody = $("statsStaffBody");
+      if (!staffSorted.length) {
+        stBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#6b7280; padding:26px;">집계할 담당자 데이터가 없습니다.</td></tr>';
+      } else {
+        stBody.innerHTML = staffSorted.map(([name, s]) => {
+          const rPct = s.total ? Math.round((s.done / s.total) * 100) : 0;
+          return `<tr>
+            <td style="font-weight:800; color:var(--suwon-navy-dark);">${escapeHtml(name)}</td>
+            <td style="font-weight:700;">${s.total}건</td>
+            <td style="color:#15803d; font-weight:700;">${s.done}건</td>
+            <td style="color:${s.pend ? "#b45309" : "#94a3b8"}; font-weight:700;">${s.pend}건</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:7px;">
+                <div class="hbar-track" style="flex:1; height:8px;"><div class="hbar-fill green" style="width:${rPct}%;"></div></div>
+                <span style="font-size:0.82rem; font-weight:800; min-width:34px;">${rPct}%</span>
+              </div>
+            </td>
+          </tr>`;
+        }).join("");
+      }
+    }
+
+    // ========== 📤 데이터 › PDF 업로드 ==========
+    let dataPdfsByCat = { regulations: [], admissions: [], laws: [], contacts: [] };
+    let currentPdfCat = "regulations";
+    const PDF_CAT_INFO = {
+      regulations: {
+        label: "학사 규정",
+        notice: "📚 여기에 올린 PDF는 <strong>[규정 검색 › 학사 규정]</strong> 및 <strong>[학칙·법령 비교]</strong>와 오른쪽 원본 PDF 뷰어에 즉시 반영됩니다.",
+      },
+      admissions: {
+        label: "입시",
+        notice: "📝 여기에 올린 PDF는 <strong>[규정 검색 › 입시]</strong> 검색(내국인·외국인 전형 및 영문 이메일 생성)에 즉시 반영됩니다.",
+      },
+      laws: {
+        label: "고등교육법·법령",
+        notice: "⚖️ 여기에 올린 PDF는 <strong>[규정 검색 › 고등교육법]</strong>에 사용됩니다. 새 법령을 추가·교체한 뒤 오른쪽 <strong>[⚡ 법령 RAG 색인 갱신]</strong>을 눌러 주세요.",
+      },
+      contacts: {
+        label: "내부 연락망 PDF",
+        notice: "☎️ 행정부서·대학원학과·교수 및 학부 전화번호부 원본 PDF를 보관·열람하는 폴더입니다.",
+      },
+    };
+
+    async function loadDataPdfs() {
+      hideBanner("pdfUploadAlert");
+      try {
+        const res = await fetch("/api/data/pdfs", { cache: "no-store" });
+        if (res.status === 401) {
+          showLockScreen("로그인 시간이 만료되었어요. 다시 로그인해 주세요.");
+          return;
+        }
+        const data = await res.json();
+        dataPdfsByCat = data.categories || { regulations: [], admissions: [], laws: [], contacts: [] };
+        if (data.server_writable === false) {
+          showBanner("pdfUploadAlert", "info", "읽기 전용 서버에서는 열람만 가능하며, PDF 업로드·삭제는 로컬/공유 PC 서버에서 이용하실 수 있어요.");
+        }
+        renderDataPdfs();
+      } catch (e) {
+        showBanner("pdfUploadAlert", "error", "PDF 목록을 불러오지 못했어요.");
+      }
+    }
+
+    function renderDataPdfs() {
+      Object.keys(PDF_CAT_INFO).forEach((k) => {
+        const el = $(`pdfCnt-${k}`);
+        if (el) el.textContent = `(${(dataPdfsByCat[k] || []).length})`;
+      });
+      const info = PDF_CAT_INFO[currentPdfCat] || PDF_CAT_INFO.regulations;
+      $("pdfCatNotice").innerHTML = info.notice;
+      $("pdfDropTitle").textContent = `[${info.label}] PDF 파일을 끌어다 놓거나 클릭해서 선택하세요`;
+      $("pdfListHeading").textContent = `📄 현재 등록된 [${info.label}] PDF 파일`;
+      $("reindexLawsBtn").classList.toggle("hidden", currentPdfCat !== "laws");
+
+      const list = dataPdfsByCat[currentPdfCat] || [];
+      const tbody = $("dataPdfBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#6b7280; padding:38px 16px;">등록된 [${escapeHtml(info.label)}] PDF 파일이 없습니다. 위 업로드 영역에 파일을 끌어다 놓아 보세요!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((p) => {
+        const previewUrl = `/api/pdf?file=${encodeURIComponent(p.filename)}`;
+        return `<tr>
+          <td>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="btn-mini" href="${previewUrl}" target="_blank" rel="noopener" style="text-decoration:none;">👁️ 미리보기</a>
+              <button type="button" class="btn-mini danger data-pdf-del-btn" data-file="${escapeHtml(p.filename)}">🗑️ 삭제</button>
+            </div>
+          </td>
+          <td style="font-weight:700; color:var(--suwon-navy-dark);">📄 ${escapeHtml(p.filename)}</td>
+          <td>${escapeHtml(String(p.size_kb))} KB</td>
+          <td style="color:var(--ink-subtle);">${escapeHtml(p.updated_at)}</td>
+        </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll(".data-pdf-del-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const fname = btn.dataset.file;
+          if (!confirm(`[${info.label}] '${fname}' PDF를 정말 삭제할까요?`)) return;
+          try {
+            const res = await fetch(`/api/data/pdfs?category=${encodeURIComponent(currentPdfCat)}&file=${encodeURIComponent(fname)}`, {
+              method: "DELETE",
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              showBanner("pdfUploadAlert", "error", data.error_message || "PDF 삭제에 실패했습니다.");
+              return;
+            }
+            dataPdfsByCat = data.categories || dataPdfsByCat;
+            renderDataPdfs();
+            showBanner("pdfUploadAlert", "info", data.message || "PDF가 삭제되었습니다.");
+          } catch (e) {
+            showBanner("pdfUploadAlert", "error", "서버 연결을 확인해 주세요.");
+          }
+        });
+      });
+    }
+
+    async function uploadDataPdfFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      hideBanner("pdfUploadAlert");
+      const info = PDF_CAT_INFO[currentPdfCat];
+      $("pdfDropTitle").textContent = `⏳ [${info.label}] PDF 업로드 및 검색 캐시 갱신 중...`;
+
+      let lastMsg = "";
+      let okCount = 0;
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append("category", currentPdfCat);
+        fd.append("file", file);
+        try {
+          const res = await fetch("/api/data/pdfs/upload", { method: "POST", body: fd });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            showBanner("pdfUploadAlert", "error", data.error_message || `'${file.name}' 업로드 실패`);
+            continue;
+          }
+          dataPdfsByCat = data.categories || dataPdfsByCat;
+          okCount += 1;
+          lastMsg = data.message || "";
+        } catch (e) {
+          showBanner("pdfUploadAlert", "error", `'${file.name}' 업로드 중 네트워크 오류가 발생했습니다.`);
+        }
+      }
+      $("pdfUploadInput").value = "";
+      renderDataPdfs();
+      if (okCount > 0) {
+        showBanner("pdfUploadAlert", "success", okCount > 1 ? `[${info.label}] PDF ${okCount}건이 성공적으로 업로드·반영되었습니다!` : lastMsg);
+      }
+    }
+
+    async function runReindexLaws() {
+      const btn = $("reindexLawsBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ 법령 RAG 임베딩 색인 구축 중... (약 1~2분)";
+      showBanner("pdfUploadAlert", "info", "법령 PDF 전체를 조항·별표 단위로 분할해 임베딩 색인을 새로 만들고 있어요. 잠시만 기다려 주세요...");
+      try {
+        const res = await fetch("/api/data/laws/reindex", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showBanner("pdfUploadAlert", "error", data.error_message || "색인 갱신에 실패했습니다.");
+        } else {
+          showBanner("pdfUploadAlert", "success", data.message || "법령 RAG 색인이 갱신되었습니다!");
+        }
+      } catch (e) {
+        showBanner("pdfUploadAlert", "error", "색인 갱신 중 연결이 끊어졌습니다. 잠시 후 다시 시도해 주세요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚡ 법령 RAG 색인 갱신 (임베딩 재구축)";
+      }
+    }
+
     $("homeLogoBtn").addEventListener("click", () => navigateTo("home"));
+    document.querySelectorAll(".gnb-trigger").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.view) navigateTo(btn.dataset.view, btn.dataset.scope || null);
+      });
+    });
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => navigateTo(btn.dataset.view, btn.dataset.scope || null));
     });
@@ -6407,7 +7583,75 @@
       el.addEventListener("click", () => navigateTo(el.dataset.jumpView, el.dataset.jumpScope || null));
     });
     $("menuToggleBtn").addEventListener("click", openMobileSidebar);
+    if ($("closeMobileNavBtn")) $("closeMobileNavBtn").addEventListener("click", closeMobileSidebar);
+    if ($("mobilePwBtn")) $("mobilePwBtn").addEventListener("click", () => { closeMobileSidebar(); openChangePwModal(); });
+    if ($("mobileLogoutBtn")) $("mobileLogoutBtn").addEventListener("click", () => { closeMobileSidebar(); handleLogout(); });
     $("sidebarBackdrop").addEventListener("click", closeMobileSidebar);
+
+    // 📂 서식함 이벤트
+    document.querySelectorAll("[data-form-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFormCat = btn.dataset.formCat;
+        document.querySelectorAll("[data-form-cat]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderFormsTable();
+      });
+    });
+    $("formSearchInput").addEventListener("input", renderFormsTable);
+    $("openFormUploadBtn").addEventListener("click", () => $("formUploadPanel").classList.toggle("hidden"));
+    $("closeFormUploadBtn").addEventListener("click", () => $("formUploadPanel").classList.add("hidden"));
+    $("cancelFormUploadBtn").addEventListener("click", () => $("formUploadPanel").classList.add("hidden"));
+    $("formDropzone").addEventListener("click", () => $("formFileInput").click());
+    $("formDropzone").addEventListener("dragover", (e) => { e.preventDefault(); $("formDropzone").classList.add("dragover"); });
+    $("formDropzone").addEventListener("dragleave", () => $("formDropzone").classList.remove("dragover"));
+    $("formDropzone").addEventListener("drop", (e) => {
+      e.preventDefault();
+      $("formDropzone").classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        selectedFormFile = e.dataTransfer.files[0];
+        $("formDropLabel").textContent = `✅ 선택된 파일: ${selectedFormFile.name} (${Math.max(1, Math.round(selectedFormFile.size / 1024))} KB)`;
+      }
+    });
+    $("formFileInput").addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        selectedFormFile = e.target.files[0];
+        $("formDropLabel").textContent = `✅ 선택된 파일: ${selectedFormFile.name} (${Math.max(1, Math.round(selectedFormFile.size / 1024))} KB)`;
+      }
+    });
+    $("submitFormUploadBtn").addEventListener("click", submitFormUpload);
+
+    // 📊 상담 통계 이벤트
+    document.querySelectorAll("[data-stats-period]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentStatsPeriod = btn.dataset.statsPeriod;
+        document.querySelectorAll("[data-stats-period]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderConsultStats();
+      });
+    });
+    $("refreshStatsBtn").addEventListener("click", async () => {
+      if (serverWritable) await syncFromServer(true);
+      renderConsultStats();
+      showToast("📊 상담 통계를 최신 데이터로 새로고침했습니다!");
+    });
+
+    // 📤 데이터 › PDF 업로드 이벤트
+    document.querySelectorAll("[data-pdf-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentPdfCat = btn.dataset.pdfCat;
+        document.querySelectorAll("[data-pdf-cat]").forEach((b) => b.classList.toggle("active", b === btn));
+        hideBanner("pdfUploadAlert");
+        renderDataPdfs();
+      });
+    });
+    $("pdfDropzone").addEventListener("click", () => $("pdfUploadInput").click());
+    $("pdfDropzone").addEventListener("dragover", (e) => { e.preventDefault(); $("pdfDropzone").classList.add("dragover"); });
+    $("pdfDropzone").addEventListener("dragleave", () => $("pdfDropzone").classList.remove("dragover"));
+    $("pdfDropzone").addEventListener("drop", (e) => {
+      e.preventDefault();
+      $("pdfDropzone").classList.remove("dragover");
+      uploadDataPdfFiles(e.dataTransfer.files);
+    });
+    $("pdfUploadInput").addEventListener("change", (e) => uploadDataPdfFiles(e.target.files));
+    $("reindexLawsBtn").addEventListener("click", runReindexLaws);
 
     function runHomeSearch() {
       const q = $("homeSearchInput").value.trim();

@@ -375,6 +375,12 @@ def build_law_index(laws_dir: Path, index_path: Path, cache_path: Optional[Path]
 _INDEX_MEMORY_CACHE: Optional[Dict] = None
 
 
+def clear_law_index_cache() -> None:
+    """법령 PDF가 새로 업로드·재색인되었을 때 메모리 색인 캐시를 비웁니다."""
+    global _INDEX_MEMORY_CACHE
+    _INDEX_MEMORY_CACHE = None
+
+
 def load_law_index(index_path: Path) -> Optional[Dict]:
     """미리 만들어 둔 임베딩 색인 파일(`data/laws_index.json`)을 메모리로 불러옵니다."""
     global _INDEX_MEMORY_CACHE
